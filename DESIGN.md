@@ -131,7 +131,11 @@ doing nothing. A student can't fix what they can't see.
 
 * **Catch it at compile time when the compiler can.** A wrong type, a missing
   argument or a misspelled name is an error with the line pointed at, which
-  beats any message at run time. The templates build with warnings as errors,
+  beats any message at run time. The templates build with warnings as errors
+  (the Visual Studio template, like the CMake build of the examples, defines
+  `_CRT_SECURE_NO_WARNINGS`: C's own `fopen`, `scanf` and `strcpy` build as
+  they do on Linux and macOS, instead of stopping at Microsoft's "may be
+  unsafe" warning, C4996, which asks for Windows-only replacements),
   and the functions that load or make something are marked `CP_NODISCARD`, so
   GCC and Clang stop at a result that isn't kept.
 * **At run time, the call does what it already did** (it ignores the request,

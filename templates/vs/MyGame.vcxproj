@@ -98,7 +98,7 @@
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <PreprocessorDefinitions>_MBCS;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_MBCS;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UndefinePreprocessorDefinitions>_CONSOLE</UndefinePreprocessorDefinitions>
       <CallingConvention>Cdecl</CallingConvention>
       <AdditionalOptions>/utf-8 /wd4100 %(AdditionalOptions)</AdditionalOptions>
@@ -123,7 +123,7 @@ xcopy "$(ProjectDir)assets\*" "$(OutDir)assets\" /s /r /y /q</Command>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <PreprocessorDefinitions>_MBCS;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_MBCS;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UndefinePreprocessorDefinitions>_CONSOLE</UndefinePreprocessorDefinitions>
       <CallingConvention>Cdecl</CallingConvention>
       <AdditionalOptions>/utf-8 /wd4100 %(AdditionalOptions)</AdditionalOptions>
@@ -148,7 +148,7 @@ xcopy "$(ProjectDir)assets\*" "$(OutDir)assets\" /s /r /y /q</Command>
       <Optimization>Disabled</Optimization>
       <SDLCheck>true</SDLCheck>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <PreprocessorDefinitions>_MBCS;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_MBCS;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UndefinePreprocessorDefinitions>_CONSOLE</UndefinePreprocessorDefinitions>
       <CallingConvention>Cdecl</CallingConvention>
       <AdditionalOptions>/utf-8 /wd4100 %(AdditionalOptions)</AdditionalOptions>
@@ -173,7 +173,7 @@ xcopy "$(ProjectDir)assets\*" "$(OutDir)assets\" /s /r /y /q</Command>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <PreprocessorDefinitions>_MBCS;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_MBCS;_WINDOWS;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <UndefinePreprocessorDefinitions>_CONSOLE</UndefinePreprocessorDefinitions>
       <CallingConvention>Cdecl</CallingConvention>
       <AdditionalOptions>/utf-8 /wd4100 %(AdditionalOptions)</AdditionalOptions>

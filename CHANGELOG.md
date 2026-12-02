@@ -560,6 +560,16 @@ Each change says what to do in an existing project.
 
 ### Changed
 
+- **The Visual Studio template builds C's file and string functions.** It
+  defines `_CRT_SECURE_NO_WARNINGS`, so `fopen`, `fscanf`, `scanf`,
+  `strcpy` and friends build as they do on Linux and macOS, and as the C
+  course teaches them. Before, each one stopped the build with C4996 ("This
+  function or variable may be unsafe"), an error under the template's
+  warnings as errors, asking for Windows-only `_s` versions. (The CMake
+  build already defined it, so CI didn't see what students saw: found in
+  the pilot of the lessons, saving a high score with `fscanf`.) In an
+  existing project: add `_CRT_SECURE_NO_WARNINGS` to *C/C++*,
+  *Preprocessor*, *Preprocessor Definitions*, or keep the `_s` versions.
 - **CProcessing's messages go to stderr and Visual Studio's Output window,
   once each.** They went to stdout with `printf`, where a Windows program
   usually has nowhere to show them, and a mistake made every frame printed
