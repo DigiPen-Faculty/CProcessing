@@ -236,6 +236,14 @@ Each change says what to do in an existing project.
   and then (the time) says so; the same seed every frame doesn't, since
   redrawing the same random picture that way is on purpose. The gamepad
   functions without "Advanced" stay quiet with no gamepad connected.
+- **A message for pausing or resuming a stopped sound.** `CP_Sound_Resume`
+  or `CP_Sound_Pause` given a sound that `CP_Sound_Stop` ended does nothing,
+  as before, and now says so once: a stopped sound is over, so play it
+  again, or pause it instead of stopping it. (The pilot of the lessons
+  found Lesson 8's "change Pause to Stop" left the music silent with
+  nothing said.) A sound that finished by itself, or was stopped by
+  `CP_Sound_StopAll` or `CP_Sound_StopGroup`, stays quiet, since pausing
+  every sound for a pause menu can reach those.
 - **`CP_Settings_Overlay` and `CP_Settings_NoOverlay`: a color mixed into
   everything drawn**, by the overlay's alpha (255 is all the way, 0 is
   none), after the tint. A tint multiplies, so it can only darken; white at

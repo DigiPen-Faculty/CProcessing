@@ -38,3 +38,14 @@ void test_tier2_sound_no_instance_is_not_playing_and_is_safe(void)
 {
 	TEST_ASSERT_TRUE(tier2_scalars.noInstanceIsNotPlaying);
 }
+
+// Pause and Resume of a sound that CP_Sound_Stop ended: each says so, once,
+// and a sound that ended another way says nothing (see Scn_SoundRoundTrip)
+void test_tier2_sound_pause_or_resume_after_stop_says_so_once(void)
+{
+	const char* messages = tier2_scalars.messageStoppedSound;
+	const int sound = tier2_scalars.soundLoaded ? 1 : 0;
+	TEST_ASSERT_EQUAL_INT_MESSAGE(sound, tier2_CountText(messages, "CProcessing: CP_Sound_Resume was given a sound that CP_Sound_Stop had stopped"), messages);
+	TEST_ASSERT_EQUAL_INT_MESSAGE(sound, tier2_CountText(messages, "CProcessing: CP_Sound_Pause was given a sound that CP_Sound_Stop had stopped"), messages);
+	TEST_ASSERT_EQUAL_INT_MESSAGE(2 * sound, tier2_CountText(messages, "CProcessing: "), messages);
+}

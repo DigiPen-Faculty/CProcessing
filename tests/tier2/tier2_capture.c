@@ -2064,6 +2064,23 @@ static void Scn_SoundRoundTrip(void)
 	CP_Sound_SetPitch(0, 1.0f);
 	tier2_scalars.noInstanceIsNotPlaying = !CP_Sound_IsPlaying(0);
 
+	// Pausing or resuming a sound that CP_Sound_Stop ended does nothing, and
+	// says so, once each. One that ended another way (here StopGroup; a sound
+	// that finished by itself takes the same path) says nothing: pausing
+	// every sound for a pause menu can reach those, and that's no mistake.
+	BeginMessages();
+	CP_SoundInstance stopped = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_SFX);
+	CP_Sound_Stop(stopped);
+	CP_Sound_Resume(stopped);
+	CP_Sound_Pause(stopped);
+	CP_Sound_Resume(stopped);
+	CP_Sound_Pause(stopped);
+	CP_SoundInstance ended = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_MUSIC);
+	CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
+	CP_Sound_Pause(ended);
+	CP_Sound_Resume(ended);
+	EndMessages(tier2_scalars.messageStoppedSound, sizeof(tier2_scalars.messageStoppedSound));
+
 	CP_Sound_PlayAdvanced(sound, 0.1f, 1.0f, false, CP_SOUND_GROUP_SFX);
 	CP_Sound_PauseGroup(CP_SOUND_GROUP_SFX);
 	CP_Sound_ResumeGroup(CP_SOUND_GROUP_SFX);
