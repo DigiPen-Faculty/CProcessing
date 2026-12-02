@@ -41,6 +41,14 @@ Lessons 2 and 4 to 11, and the projects, were written before lessons 1 and 3 had
 * **Projects next to the lessons.** The lessons are one path that ends in a capstone; each builds on the one before. A project is a smaller build that needs only the template (and, for 4 to 6, the projects before it), for the things students want early, often for their first assignments: a splash screen, a score on the screen, a shape that turns, a drawing in a function, a button, and a game split into files. A project uses the same format, the same methods and the same helpers as the lessons and examples, and links to the ones that go further. Its finished program is in `examples/projects/NN_name/`, built by CMake as `Project_NN_name` from every `.c` file in the folder, so a project can be several files (project 6 is nine). Projects go wrong on purpose more than lessons do: each wrong turn shows the real message from the compiler or the screen, so students learn to read it.
 * **The simple button is `Button`.** Projects 5 and 6 build a button positioned by its middle that acts when the mouse button is let go over it (`Button`, with `MouseIsInside`). The mouse example's `DoButton` is stricter (the press and the release must both be on it) and positioned by its corner. They have different names because they are different code: a helper repeated in several programs keeps one name for one piece of code ([DESIGN.md](../../DESIGN.md)).
 * **Format of a lesson.** What you'll make (a picture), what you'll learn, time and prerequisites; small steps, each with a "Try it"; make-it-yours challenges; check-yourself questions; common mistakes. Reference pages are linked, not repeated.
+* **Rules from the first pilot** (2026-11-30, below):
+  * The top of each page says how to work: type along in your own `main.c` (lessons 1 to 3 and the projects), or run the finished program and make the Try its in it (lessons 4 to 11).
+  * A Try it that changes the finished program names the function to change.
+  * A Try it says what to expect when it isn't obvious, above all when the answer is "nothing changes" or a message.
+  * A challenge much bigger than the others says so: "(a bigger one)".
+  * Help with build errors is linked ([When it won't build](Debugging#when-it-wont-build)), not repeated.
+  * The finished program can be built from the steps: no helpers, input or C that the lesson hasn't taught yet (lesson 2's house scene broke this).
+  * **Run every Try it that changes code, in the Visual Studio template, before it's merged.** CI builds only the finished programs, so a Try it nobody ran can't build (project 1's second `timer` stopped at C4459) or show nothing (lesson 11's Save and Restore).
 
 ## Trying the pilot with students
 
@@ -67,6 +75,25 @@ And once for the whole pilot:
 * **From a TA or another expert:** their own snags, and where they expect a first-semester student would get stuck.
 
 Put what you learn here, under a heading with the date and the group, so the later lessons can use it.
+
+### 2026-11-30: an agent pilot of every lesson and project
+
+**Who and how.** An AI agent worked through all 11 lessons and 6 projects from the pilot kit (the template package and the offline docs), on Windows with Visual Studio 2026, driving Visual Studio and the programs with UI automation. It saved every version of `main.c` it built, the build logs, and a review of each page, outside the repository. Its timings mean nothing (automation, interruptions), and its "a beginner would..." points are its opinion; what it built and saw is solid. Each finding was checked against the pages and programs before anything changed.
+
+**What it found, and what changed:**
+
+* **"Copy this file over `main.c`" ran the old program.** A file copied in File Explorer keeps its old date, older than the last build, so Visual Studio skipped building it and ran the previous program, without a word. Every page and example now says to paste the text in place of the code in `main.c` ([Running an example](../../examples/README.md#running-an-example)). Visual Studio's "run the last successful build?" prompt does the same after a failed build: the wiki's Debugging page and Your first program say to answer No once and for all.
+* **CI didn't build what students build.** The CMake build defines `_CRT_SECURE_NO_WARNINGS` and the Visual Studio template didn't, so `fscanf` in lesson 10's high-score challenge stopped at C4996 for students only. The template defines it now.
+* **Mistakes in the pages:** lesson 3 named `CP_Math_Sin` and `CP_Math_Cos`, which don't exist; project 3 said `sinf` doesn't take an angle; lesson 11 said "about sixty lines" (it's 120) and "almost no new C". Fixed.
+* **Try its that couldn't work:** project 1's second `timer` couldn't build; lesson 11's removed Save and Restore changed nothing visible; lesson 3's "try both" lerps had no HSL lerp to try. Rewritten, and each one run.
+* **Program bugs:** project 6 took a click and drew a negative time on the frame its time ran out; project 4's `DrawFace` left its colors set, against its own advice; lesson 6 counted a hit on every frame a ball sat on the start. The first two are fixed. The third stays, as a Try it that shows it, and lesson 10's moment of safety is the answer to it.
+* **Lesson 2 didn't match its steps.** Its finished program was a house scene of helper functions with parameters (project 4's topic) and a paint program (lesson 4's input). It's now a sheet of every shape over the coordinates, built from the steps; the scene is the student's own picture in "Make it yours".
+* **A silent failure:** resuming a sound stopped with `CP_Sound_Stop` did nothing and said nothing. CProcessing now prints a message.
+* **Smaller:** which function to change for each Try it, expected results, hints for the bigger challenges, and the lesson 4 gamepad panel moved up from the window's bottom edge.
+
+**What it suggested that didn't change, and why:** the time estimates (an automated run is no measure of a student); a keyboard stand-in for the gamepad dead zone (a keyboard has no dead zone); a local path beside every GitHub link (the link text already is the path in the template, so one sentence per page says so); full error texts on every page (one Debugging section instead); new slime art to make its flip visible (its eyes already show which way it faces).
+
+**Still to learn from people:** how long each lesson takes a student, which words need explaining, and whether students read or skim. Those need a class or a student pilot.
 
 ## Releases and the live wiki
 
