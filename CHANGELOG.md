@@ -839,6 +839,14 @@ Each change says what to do in an existing project.
   when an image conversion ran out of memory, two undefined-behavior cases,
   HDR images reconstructed with the wrong values, and a slow path in
   progressive JPEGs. Nothing to do in a program.
+- **`tools/build_release_package.bat` stops with exit code 1 instead of
+  writing a broken template package.** Run outside a Developer Command Prompt,
+  its build step failed, the copy step copied no libraries, and it still wrote
+  a zip and reported success. It now stops when devenv isn't found, when a
+  build fails, or when any of the eight DLLs and import libraries is missing.
+  It also writes the zip with .NET's `ZipFile` instead of `Compress-Archive`,
+  which left out any file a virus scanner happened to be reading, with only a
+  warning (2 packages in 12 when tested on a Windows 11 machine).
 
 ## 3.1.0 (2026-11-07)
 
