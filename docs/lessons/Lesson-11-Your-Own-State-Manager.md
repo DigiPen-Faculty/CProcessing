@@ -8,7 +8,7 @@
 
 **Time:** about 60 minutes. This lesson is an extra: you can make games without it.
 
-**You need:** [Lesson 9](Lesson-09-Game-States) and [Lesson 10](Lesson-10-Capstone). There's almost no new C: arrays, structs and `if`. The one new idea is keeping functions in a struct, and you have been giving function names to `CP_Engine_SetNextGameState` since lesson 9.
+**You need:** [Lesson 9](Lesson-09-Game-States) and [Lesson 10](Lesson-10-Capstone). It uses C you may still be meeting in your C course: structs, pointers to them with `->`, `NULL`, an `enum`, and an array of pointers. The one new idea is keeping functions in a struct, and you have been giving function names to `CP_Engine_SetNextGameState` since lesson 9. You need to use these, not master them: step 4 has a table of what each piece is.
 
 The finished program is in your template, and on GitHub, as [examples/lessons/11_state_manager/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/11_state_manager/main.c) ([how to run it](Examples#running-an-example)). Run it first: P pauses, Q in the pause asks about quitting. Watch the line in the bottom left corner while you do.
 
@@ -24,7 +24,7 @@ So why build your own? Three reasons:
 * **To change the rules.** Maybe your game wants a different draw order, or a box that stops everything under it. When you have written the manager, it's yours to change.
 * **Other tools do it.** Game engines have the same thing, often called a scene or state manager. Once you've written one, you know what to look for.
 
-Everything in this lesson is about sixty lines of C, at the top of `main.c`.
+The manager is the first part of `main.c`: about 120 lines of C (150 with its comments). The rest is the game that uses it.
 
 ## Step 2: CProcessing runs one state
 
@@ -74,6 +74,13 @@ int depth = 0;						// how many are on the stack
 
 That's all a stack is. The array holds pointers to screens, the bottom first, and `depth` says how many of the places are in use. The top screen is `stack[depth - 1]`.
 
+| Piece | What it is |
+|---|---|
+| `Screen` | A struct: a name and four slots for functions (`init`, `update`, `draw`, `exit`). A slot can be `NULL`: no function. |
+| `MENU`, `PLAY`, `PAUSE`, ... | One `Screen` each, made once at the top of the game. |
+| `stack` | An array of the *addresses* of screens (`&PAUSE`), the bottom one first. A `Screen*` is "the address of a screen", and `->` reaches into the screen it points at. |
+| `depth` | How many screens are on the stack. `stack[depth - 1]` is the top one, and `stack[depth]` is the next free place. |
+
 Putting a screen on top, and taking the top one off, are two small functions:
 
 ```C
@@ -99,7 +106,7 @@ while (depth > 0) Screens_Leave();
 Screens_Enter(requested);
 ```
 
-> **Try it:** add a `printf` to `Screens_Enter` and `Screens_Leave`, and play: menu, play, pause, quit. Compare the order with what lesson 9's states printed.
+> **Try it:** add a `printf` to `Screens_Enter` and `Screens_Leave` that prints the screen's name (add `#include <stdio.h>` and `CP_System_ShowConsole(true);` as the first line of `main`), and play: menu, play, pause, quit (Q, then Y). You should see the menu entered, then left for play; pause and confirm entered on top; and the quit leave confirm, pause and play, in that order, before the menu is entered again. Compare the order with what lesson 9's states printed.
 
 ## Step 5: Asking, and doing
 
@@ -171,7 +178,7 @@ It doesn't build up to solid black, as a see-through rectangle drawn every frame
 
 Two draw functions that both set the fill color and the text size can upset each other: whatever the game's draw ended with is what the pause's draw starts with. `Screens_Update` wraps every draw in `CP_Settings_Save()` and `CP_Settings_Restore()`, so each starts with the settings it was called with, and anything it changes is put back. The engine does the same for its own states.
 
-> **Try it:** remove the Save and Restore, and play. What changes? Which screens would have to set their own text size, color and alignment before drawing?
+> **Try it:** every draw here sets what it uses, so removing the Save and Restore alone changes nothing you can see. Make one draw rely on what it was given instead: in `play_draw`, take out the `CP_Settings_RectMode(CP_POSITION_CENTER);` before the basket, and play. Pause and unpause: the basket stays put, because the pause's veil set the corner mode inside its own Save and Restore. Now remove the Save and Restore too, and pause again. Where does the basket go after the pause, and why does it stay there? Put both back.
 
 ## What the engine does that this doesn't
 

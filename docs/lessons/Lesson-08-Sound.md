@@ -77,7 +77,7 @@ CP_Sound_IsPlaying(musicInstance);		// true or false
 
 The program does this when you press **M**. Sound effects are over in a moment, so their instances are usually thrown away.
 
-> **Try it:** press M a few times while the game is running. Does the music start from the beginning each time, or carry on? Then change `Pause` to `Stop` and compare.
+> **Try it:** press M a few times while the game is running. Does the music start from the beginning each time, or carry on? Then change `Pause` to `Stop` and compare: press M twice. The music doesn't come back, though the label says it's on. A stopped instance is finished, so `Resume` has nothing to carry on; to hear it again, play it again, as `game_init` does (`musicInstance = CP_Sound_PlayAdvanced(...)`). [examples/music_and_sounds.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/music_and_sounds.c) shows the real state of its music, playing, paused or stopped, next to the keys that change it.
 
 ## Step 4: Groups
 
@@ -150,7 +150,7 @@ Pick two or more.
 
 1. **A miss.** Play a soft sound when a coin lands on the ground uncaught. Which of the three sounds would you use?
 2. **Pitch with the combo.** Make the music itself play faster as the combo gets longer, and go back to normal when the combo ends.
-3. **Pause.** Add a pause with P. Pause the music instance while paused, and stop the things from falling. [examples/sound_control.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/sound_control.c) pauses whole groups instead, for a pause menu with music of its own.
+3. **Pause.** Add a pause with P. Pause the music instance while paused, and stop the things from falling: put the moving, the spawning and the catching in `game_update` inside `if (!paused) { ... }`, and keep the drawing and the P check outside it, so the game is still drawn and P can unpause. [examples/sound_control.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/sound_control.c) pauses whole groups instead, for a pause menu with music of its own.
 4. **Your own sounds.** Record or make a sound (a free tool like Audacity works), put the file in `assets` and use it for the jump.
 5. **A volume that is remembered.** Show the volume of the music as a percentage in the bar. Then make it so that M mutes by setting the volume to 0, and brings back the volume it had before.
 

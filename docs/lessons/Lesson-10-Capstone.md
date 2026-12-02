@@ -37,7 +37,7 @@ The most important idea in this lesson. **Don't write the whole game, and then r
 
 Layers 1 to 5 are the **game**. Layers 6 to 8 are what make it **feel** like a game. You can leave them for the end, and you should: a game with circles that plays well is better than a lovely one that doesn't.
 
-> **Try it:** don't read the code yet. Make layers 1 and 2 on your own, in a fresh `main.c`, and see how far you get. Then compare with the finished program.
+> **Try it:** don't read the code yet. Make layers 1 and 2 on your own, in a fresh `main.c`, and see how far you get. Run it at two checkpoints: first, a circle that moves with the arrow keys or WASD, at the same speed diagonally, and stops at the window's edges; then, a coin that moves somewhere new when the circle touches it, and a score on the screen that goes up by one. Then compare with the finished program.
 
 ## Step 3: A tour of the finished program
 
@@ -72,7 +72,7 @@ CP_Vector RandomSpot(CP_Vector away, float distance, float margin)
 
 A `do ... while` always runs the body at least once, then repeats if the spot was too close. The same function places the balls (far from the slime, so that a new ball can't appear on top of it).
 
-**A hit gives you a moment to get away.** Without it, one ball sitting on the slime would take all three lives in the next 3 frames. After a hit, `safeTimer` is set to 1.6 seconds. It counts down by `dt`, and while it's above 0, balls can't hurt, and the slime is drawn blinking, half see-through every other twelfth of a second:
+**A hit gives you a moment to get away.** This is the problem from lesson 6, where one ball passing the start counted hit after hit. Without it, one ball sitting on the slime would take all three lives in the next 3 frames. After a hit, `safeTimer` is set to 1.6 seconds. It counts down by `dt`, and while it's above 0, balls can't hurt, and the slime is drawn blinking, half see-through every other twelfth of a second:
 
 ```C
 if (safeTimer <= 0.0f && CP_Vector_Distance(slimePosition, ballPositions[i]) <= slimeRadius + ballRadius)
@@ -116,11 +116,11 @@ When something is wrong, **find out what is true, rather than guess**. Print the
 This is the real challenge: **change this game until it's yours.** Pick at least three, in this order of difficulty.
 
 1. **Retheme it.** A different character and color scheme, a different name and menu text, your own sounds. Nothing about how it works has to change.
-2. **A power-up.** A star that appears now and then, and makes you safe for five seconds. (You have the timer already.)
+2. **A power-up.** A star that appears now and then, and makes you safe for five seconds. (You have the timer already.) Show that it's working, and reset the star and its timer in `play_init`, like every value that changes during a game, or the second game starts with the first one's.
 3. **Coins with value.** Coins of different colors, with different points, and a different sound each.
-4. **A level two.** After 20 coins, the arena gets a wall (lesson 6's box and `MoveCircle`) that you and the balls must go round.
-5. **A high score that's remembered.** Save the best score to a file with `fopen`, and load it at the start.
-6. **A new game with the same pieces.** Use the structure (states, a player, things that move and collide, sound for feedback) for a different game: a shooter, a maze, a rhythm game.
+4. **A level two** (a bigger one). After 20 coins, the arena gets a wall (lesson 6's box and `MoveCircle`) that you and the balls must go round.
+5. **A high score that's remembered.** Save the best score to a file with `fopen`, and load it at the start. (A file name with no folder, like `"best.txt"`, is made in the current folder: when you run from Visual Studio, that's the project folder, next to `main.c`.)
+6. **A new game with the same pieces** (a bigger one). Use the structure (states, a player, things that move and collide, sound for feedback) for a different game: a shooter, a maze, a rhythm game.
 
 ## Check yourself
 
