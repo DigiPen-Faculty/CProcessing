@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/04_input/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/04_input/main.c) ([how to run it](Examples#running-an-example)). Run it first and play with every panel, then read how each one works.
 
+**How to work:** make the "Try it" changes in the finished program. Each panel is one function, `DoKeyboard`, `DoMouse`, `DoTyping` and `DoGamepad`, and each Try it says which one to change.
+
 ---
 
 ## Step 1: Triggered, Down and Released
@@ -47,7 +49,7 @@ triggeredLampUntil = CP_System_GetSeconds() + 0.25f;
 DrawLamp("Triggered", x, y, CP_System_GetSeconds() < triggeredLampUntil, color);
 ```
 
-> **Try it:** add `printf("triggered\n");` inside the `Triggered` check and `printf("down\n");` inside the `Down` check (and `CP_System_ShowConsole(true);` in `main`). Tap the key, then hold it. How many lines of each?
+> **Try it:** in `DoKeyboard`, add `printf("triggered\n");` inside the `Triggered` check and `printf("down\n");` inside the `Down` check (and `#include <stdio.h>` at the top, and `CP_System_ShowConsole(true);` as the first line of `main`). Tap the key, then hold it. How many lines of each?
 
 ## Step 2: The mouse
 
@@ -85,7 +87,7 @@ A few more questions you can ask: `CP_Input_MouseMoved()`, `CP_Input_MouseDouble
 
 The ring uses what you know about frames. Each ring remembers its age, grows and fades as the age goes up (`CP_System_GetDt()` is how long the last frame took, in seconds), and is thrown away at half a second. [Moving with delta time](Moving-with-delta-time) explains `dt`.
 
-> **Try it:** make a click with the **right** button start a ring too, in a different color. Then make the ball bigger while the right button is held.
+> **Try it:** in `DoMouse`, make a click with the **right** button start a ring too, in a different color. A ring is drawn for half a second after its click, so it has to remember which button made it: add a third array next to `ringPosition` and `ringAge`, `bool ringRight[RING_COUNT];`, set it where a ring starts, and choose the color from it where the rings are drawn. Then make the ball bigger while the right button is held.
 
 ## Step 3: Many keys
 
@@ -109,7 +111,7 @@ if (CP_Input_KeyDown(CP_KEY_LEFT_SHIFT))
 }
 ```
 
-> **Try it:** in the keyboard panel, make the "Down" lamp light for *either* the space bar or the Enter key.
+> **Try it:** in `DoKeyboard`, make the "Down" lamp light for *either* the space bar or the Enter key.
 
 ## Step 4: Keys are not typing
 
@@ -142,7 +144,7 @@ if (CP_Input_KeyTriggered(CP_KEY_BACKSPACE) && strlen(typedText) > 0)
 
 (`'\0'` is the end of a string, so putting one on the last letter cuts it off.) This version only handles plain letters. [examples/text_input.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/text_input.c) also deletes accented letters correctly, finishes with Enter and draws a blinking cursor.
 
-> **Try it:** make the text turn red when it gets longer than 10 letters.
+> **Try it:** in `DoTyping`, make the text turn red when it gets longer than 10 letters.
 
 ## Step 5: The gamepad
 
@@ -175,7 +177,7 @@ The triggers are numbers too: `CP_Input_GamepadLeftTrigger()` and `GamepadRightT
 
 If more than one gamepad is plugged in, the functions that end in `Advanced` take a gamepad number, like `CP_Input_GamepadDownAdvanced(CP_GAMEPAD_A, 1)`. [examples/gamepad.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/gamepad.c) shows up to four gamepads at once, with a player for each.
 
-> **Try it:** if you have a gamepad, draw a ball and add the left stick's x and y to its position each frame (try `* 5.0f` so it moves fast enough to see). Let go of the stick: the ball stops. That's the dead zone at work. (Remember the y sign from above.)
+> **Try it:** if you have a gamepad (no gamepad? skip this one: nothing else needs one), draw a ball and add the left stick's x and y to its position each frame (try `* 5.0f` so it moves fast enough to see). Let go of the stick: the ball stops. That's the dead zone at work. (Remember the y sign from above.)
 
 ## Step 6: Offering more than one way
 

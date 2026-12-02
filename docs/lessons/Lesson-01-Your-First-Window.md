@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/01_first_window/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/01_first_window/main.c) ([how to run it](Examples#running-an-example)). Try writing it yourself first, in small steps, and use it to check your work.
 
+**How to work:** type along in the template's `main.c`, one step at a time. Keep its three functions and `main`, and change what's inside them. Your night sky replaces the template's dark grey, and the moon (step 5) replaces its orange circle.
+
 ---
 
 ## Step 1: Meet the three functions
@@ -31,7 +33,7 @@ CProcessing then calls them for you:
 
 You never call these yourself. Think of `game_update` as a flip book: each frame, you draw one page.
 
-> **Try it:** add `printf("init\n");` to `game_init` and `printf("update\n");` to `game_update`, and add `CP_System_ShowConsole(true);` as the first line of `main`. Run it. How many times does each one print in a second? (`printf` needs `#include <stdio.h>` at the top.)
+> **Try it:** add `printf("init\n");` to `game_init` and `printf("update\n");` to `game_update`, and uncomment the line `CP_System_ShowConsole(true);` in `main` (the template has it). Run it. Which one prints once, and which one over and over? (`printf` needs `#include <stdio.h>` at the top.) Then take the two `printf` lines out again, or `update` fills the console and hides what step 6 prints. Keep the console line.
 
 ## Step 2: Set up the window
 
@@ -85,7 +87,7 @@ CP_Graphics_DrawCircle(CP_Input_GetMouseX(), CP_Input_GetMouseY(), 80.0f);
 
 It moves because `game_update` runs again and again. Each frame it paints the sky, draws the star, reads the mouse, and draws the moon in the new place.
 
-> **Try it:** delete the `ClearBackground` line and run it. What happens, and why? Put it back.
+> **Try it:** delete the `ClearBackground` line and run it. What happens, and why? (You may see flickering patches of old colors too: the window keeps two pictures and swaps between them, and nothing paints over either.) Put it back.
 
 ## Step 6: Say it with the console
 
@@ -109,9 +111,9 @@ On Windows, `CP_System_ShowConsole(true);` in `main` opens the console. On Linux
 Pick two or more.
 
 1. **A better night.** Give the sky a color you chose on purpose. Add at least ten stars. Where does each one go?
-2. **Phases of the moon.** Make the moon bigger while the left mouse button is held down. (Look at `CP_Input_MouseDown`.)
-3. **A city.** Draw some buildings along the bottom with `CP_Graphics_DrawRect`. Note where `DrawRect` puts the rectangle: the middle, or a corner? Try `CP_Settings_RectMode`. [Coordinates and position modes](Coordinates-and-position-modes) explains.
-4. **Your signature.** Show your name in the corner with `CP_Font_DrawText`.
+2. **Phases of the moon.** Make the moon bigger while the left mouse button is held down. (Look at [CP_Input_MouseDown](Input/#CP_Input_MouseDown).)
+3. **A city.** Draw some buildings along the bottom with [CP_Graphics_DrawRect](Graphics/#CP_Graphics_DrawRect). Note where `DrawRect` puts the rectangle: the middle, or a corner? Try [CP_Settings_RectMode](Settings/#CP_Settings_RectMode)`(CP_POSITION_CORNER)`: then x and y are the top left corner, so a building 200 tall standing on the bottom of a 600 tall window has its top at y = 400. [Coordinates and position modes](Coordinates-and-position-modes) explains.
+4. **Your signature.** Show your name in the corner with [CP_Font_DrawText](Font/#CP_Font_DrawText).
 
 ## Check yourself
 

@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/03_color/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/03_color/main.c) ([how to run it](Examples#running-an-example)). The sliders in the picture below are the **color picker**, [examples/color_picker.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/color_picker.c). It shows everything on this page, so keep it open while you read: unzip the template a second time, into another folder, and run the picker there, the same way as any example. (Or try the picker first, close it, and then run the lesson program.)
 
+In the lesson program, three of the four corners follow the mouse: move it left and right, and each one turns how far across the window it is into a number, an alpha, a hue, or a point between two colors.
+
 ![The color picker](images/color-picker.png)
 
 ---
@@ -113,7 +115,7 @@ for (int i = 0; i < 10; i++)
 
 Lerp isn't only for colors. It works for any number, and it's how things fade, glide and blend. The lesson program uses the mouse's across-ness from step 2 as `t`, so you slide between the colors by hand.
 
-> **Try it:** in the color picker, press A, change the color, press B, and look at the ten boxes between them. Then pick two colors that are far apart on the color wheel, like red and green. Is the middle what you expected? (It's a dull olive, darker than both: lerp averages the red, green and blue numbers. Lerping hue with `CP_ColorHSL_Lerp` goes around the color wheel instead. Try both. [Using color](Using-color) has more on lerp.)
+> **Try it:** in the color picker, press A, change the color, press B, and look at the ten boxes between them. Then pick two colors that are far apart on the color wheel, like red and green. Is the middle what you expected? (It's a dull olive, darker than both: lerp averages the red, green and blue numbers. Lerping with `CP_ColorHSL_Lerp` goes around the color wheel instead, through yellow. [examples/gradients.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/gradients.c) draws the two side by side: run it and look at the two bars that go from green to red. [Using color](Using-color) has more on lerp.)
 
 ---
 
@@ -122,7 +124,7 @@ Lerp isn't only for colors. It works for any number, and it's how things fade, g
 Pick two or more.
 
 1. **A sunset.** Change the Lerp corner's two colors to make a sunset, and draw it as a tall sky with a bar at each pixel row, or ten bands.
-2. **A color wheel.** Draw 36 circles in a ring (you'll need `CP_Math_Sin` and `CP_Math_Cos`), each one 10 degrees of hue further around.
+2. **A color wheel.** Draw 36 circles in a ring, each one 10 degrees of hue further around. A point on a ring is `cx + cosf(angle) * radius` across and `cy + sinf(angle) * radius` down, with `cosf` and `sinf` from `<math.h>`. They take the angle in radians, so turn degrees into radians with [CP_Math_Radians](Math/#CP_Math_Radians). [Using color](Using-color#hsl-hue-saturation-and-lightness) draws a ring of 12.
 3. **Day and night.** Make the background color Lerp from a day sky to a night sky as `CP_System_GetSeconds()` goes up. How can you make it go back again, and repeat?
 4. **Palette.** Choose four colors that go well together using only HSL, and draw four boxes in them. What did you keep the same?
 

@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/05_movement/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/05_movement/main.c) ([how to run it](Examples#running-an-example)). Run it first and press 1, 2 and 3.
 
+**How to work:** the Try its that start "make a ball" are small programs of your own: start each from the template's `main.c`. The others change the lesson program.
+
 ---
 
 ## Step 1: Moving is changing a position
@@ -32,13 +34,15 @@ void game_update(void)
 
 The amount a position changes in a unit of time is its **velocity**. Here the velocity is 5 pixels per frame. It works, so what's the trap?
 
-> **Try it:** make a ball move across the window. Then make it turn round at the right edge instead of leaving (use `CP_System_GetWindowWidth()`, and a second variable that is +5 or -5).
+> **Try it:** make a ball move across the window. Then make it turn round at the right edge instead of leaving (use `CP_System_GetWindowWidth()`, and a second variable that is +5 or -5). The ball's x is its middle, so turn round when `x + radius` reaches the width, not `x`, or half the ball leaves first. On the left, turn round when `x - radius` reaches 0.
 
 ## Step 2: The trap
 
 Not every computer runs your game at 60 frames a second. A gaming monitor may run at 144, and a slow laptop at 30. At **5 pixels a frame**, your ball crosses the window more than twice as fast on the first, and half as fast on the second. Your game plays differently on every machine.
 
-The top half of the lesson program shows it. Two balls cross the window. The red one moves a fixed step every frame. Press **1**, **2** and **3** to run the game at 15, 30 and 60 frames a second, and watch the red ball: it slows to a crawl at 15, while the green one doesn't change.
+The top half of the lesson program shows it. Two balls cross the window. The red one moves a fixed step every frame. Press **1**, **2** and **3** to run the game at 15, 30 and 60 frames a second, and watch the red ball: it slows to a crawl at 15, while the green one doesn't change. (The two drift apart, so compare how fast each one goes, not where it is.)
+
+Both balls are moved by one function, `MoveAndBounce(&dtBall, &dtDirection, ...)`. The `&` here and the `*` in the function let it change the variables it's given (they're **pointers**, which your C course covers). You don't need to change it to follow the lesson.
 
 ## Step 3: Delta time
 
@@ -83,7 +87,7 @@ CP_Vector step = CP_Vector_Scale(velocity, CP_System_GetDt());		// pixels this f
 playerPosition = CP_Vector_Add(playerPosition, step);
 ```
 
-> **Try it:** make a ball move toward the mouse at 200 pixels a second. The direction from the ball to the mouse is `CP_Vector_Normalize(CP_Vector_Subtract(mouse, ball))`. What does the ball do when it gets there? (It shakes. Why? How could you stop it?)
+> **Try it:** make a ball move toward the mouse at 200 pixels a second. The direction from the ball to the mouse is `CP_Vector_Normalize(CP_Vector_Subtract(mouse, ball))`. What does the ball do when it gets there? (It shakes. Why? How could you stop it? A hint: normalizing gives a direction, not a stopping point, so each frame it jumps a whole step and overshoots. Compare the distance left with this frame's step, `200 * dt`: when the distance is smaller, put the ball on the mouse instead of moving it.)
 
 ## Step 5: Which way?
 
