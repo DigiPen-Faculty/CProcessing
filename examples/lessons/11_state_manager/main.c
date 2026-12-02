@@ -28,7 +28,9 @@
 //   the stack list the names of the screens are drawn in the corner: it
 //                  is how you can see the stack working
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Let a screen say whether the one under it keeps updating, so a box can

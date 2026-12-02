@@ -8,7 +8,9 @@
 // function, DrawFace, each in its own place, and the middle one with a
 // wobbling mouth.
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Give DrawFace a parameter for the head color.

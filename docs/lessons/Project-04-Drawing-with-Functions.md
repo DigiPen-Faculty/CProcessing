@@ -12,7 +12,7 @@ A face is a head, two eyes and a mouth: four shapes. A character, a tree or a bu
 
 **You need:** the CProcessing template, built and running once ([Your first program](Your-first-program)). The face is the one from [Project 3](Project-03-Turning-and-Rounding-Shapes). Do that project first if you haven't, because this one reuses its mouth.
 
-The finished program is in the repository as [examples/projects/04_drawing_functions/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/04_drawing_functions/main.c). The [shapes example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/shapes.c) is full of drawing functions like this one, with parameters for where, how big and how turned: `DrawStar`, `DrawHeart`, `DrawFlag`.
+The finished program is in your template, and on GitHub, as [examples/projects/04_drawing_functions/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/04_drawing_functions/main.c) ([how to run it](Examples#running-an-example)). The [shapes example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/shapes.c) is full of drawing functions like this one, with parameters for where, how big and how turned: `DrawStar`, `DrawHeart`, `DrawFlag`.
 
 ---
 

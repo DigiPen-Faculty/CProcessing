@@ -11,7 +11,9 @@
 //   bottom left   HSL: hue, saturation and lightness (move the mouse left and right)
 //   bottom right  Lerp: the colors between two colors (move the mouse left and right)
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Change the two colors in the Lerp corner, then find a pair that

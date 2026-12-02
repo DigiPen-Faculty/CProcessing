@@ -35,7 +35,9 @@
 // turning things; easing.c, for moving along a line with style; noise.c,
 // for hills and other wavy lines.
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 DigiPen Institute of Technology and CProcessing contributors

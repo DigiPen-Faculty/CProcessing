@@ -15,7 +15,9 @@
 //
 // To run it, copy all nine files next to the template's main.c (replacing
 // it), and add the .c and .h files to the Visual Studio project with
-// Add > Existing Item. The CMake starter builds every .c file next to
+// Add > Existing Item. Then choose Build > Rebuild Solution once: copied
+// files keep their old dates, so a plain build can skip the new main.c and
+// run the old program. The CMake starter builds every .c file next to
 // main.c by itself.
 //
 // Try this:

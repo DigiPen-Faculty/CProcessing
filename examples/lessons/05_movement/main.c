@@ -16,7 +16,9 @@
 //   WASD, the arrow keys or the left stick of a gamepad   move
 //   N                  turn the diagonal fix on and off, and watch the speed
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Make the player bigger while Shift is held, and faster too.

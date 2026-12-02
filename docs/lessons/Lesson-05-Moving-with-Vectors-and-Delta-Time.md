@@ -10,7 +10,7 @@
 
 **You need:** [Lesson 1](Lesson-01-Your-First-Window) and [Lesson 4](Lesson-04-Input) (you'll use `KeyDown`).
 
-The finished program is in the repository as [examples/lessons/05_movement/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/05_movement/main.c). Run it first and press 1, 2 and 3.
+The finished program is in your template, and on GitHub, as [examples/lessons/05_movement/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/05_movement/main.c) ([how to run it](Examples#running-an-example)). Run it first and press 1, 2 and 3.
 
 ---
 

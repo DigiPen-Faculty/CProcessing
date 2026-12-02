@@ -7,7 +7,9 @@
 // This is the finished program from the project: a face whose rounded mouth
 // has a tilt chosen once at the start, and a wobble that changes with time.
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Make the eyes blink by changing their height over time.

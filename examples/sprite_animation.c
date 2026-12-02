@@ -23,7 +23,9 @@
 //
 // See also: rotation.c, for turning a sprite around its feet; lesson 7.
 //
-// To run it, copy this file over the template's main.c. It needs
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself). It needs
 // SlimeSheet.png in the assets folder, which the template includes.
 //
 // SPDX-License-Identifier: MIT

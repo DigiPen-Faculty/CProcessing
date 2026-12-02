@@ -10,7 +10,7 @@
 
 **You need:** the CProcessing template, built and running once. [Your first program](Your-first-program) shows how to get it. When you see a circle follow your mouse, you're ready.
 
-The finished program is in the repository as [examples/lessons/01_first_window/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/01_first_window/main.c). Try writing it yourself first, in small steps, and use it to check your work.
+The finished program is in your template, and on GitHub, as [examples/lessons/01_first_window/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/01_first_window/main.c) ([how to run it](Examples#running-an-example)). Try writing it yourself first, in small steps, and use it to check your work.
 
 ---
 
@@ -127,5 +127,6 @@ Pick two or more.
 * **Nothing appears.** Drawing happens in `game_update`. A `DrawCircle` in `game_init` is erased by the first frame's `ClearBackground`.
 * **A number with a decimal point is passed to `int`, or the other way round.** Positions are `float`s, so write `650.0f`. Colors are `int`s, so write `255`.
 * **No `printf` output.** On Windows, call `CP_System_ShowConsole(true);`.
+* **You changed the code, and nothing changed.** The build probably failed, and Visual Studio ran the last program that built. Look for errors, and never say Yes to running the last successful build: [When it won't build](Debugging#when-it-wont-build).
 
 **Next:** [Lesson 2: Shapes and the coordinate system](Lesson-02-Shapes-and-Coordinates), or jump to [Lesson 3: Color](Lesson-03-Color).

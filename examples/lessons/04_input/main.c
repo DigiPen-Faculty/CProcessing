@@ -11,7 +11,9 @@
 //   bottom left   typing: the letters the player types (type, Backspace, Enter)
 //   bottom right  gamepad: sticks, buttons and triggers (plug in a gamepad)
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Add lamps for a second key.

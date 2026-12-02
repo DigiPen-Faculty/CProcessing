@@ -25,9 +25,11 @@
 // See also: state_effects.c, for music that goes quiet under a pause and
 // sound in slow motion; lesson 8.
 //
-// To run it, copy this file over the template's main.c. It needs Music.wav,
-// Coin.wav, Jump.wav and Hit.wav in the assets folder, which the template
-// includes.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself). It needs
+// Music.wav, Coin.wav, Jump.wav and Hit.wav in the assets folder, which the
+// template includes.
 //
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 DigiPen Institute of Technology and CProcessing contributors

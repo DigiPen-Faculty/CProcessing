@@ -12,7 +12,7 @@ A button is a rectangle with a promise: *if you click here, something happens.* 
 
 **You need:** the CProcessing template, built and running once ([Your first program](Your-first-program)), and [Project 4](Project-04-Drawing-with-Functions), whose function and prototype ideas this project uses. Showing the score uses `snprintf` from [Project 2](Project-02-Text-and-Numbers).
 
-The finished program is in the repository as [examples/projects/05_buttons_and_restart/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/05_buttons_and_restart/main.c). [Lesson 6](Lesson-06-Collision) has a button too, and the [mouse example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/mouse.c) has a stricter one to copy (step 3 says how it differs).
+The finished program is in your template, and on GitHub, as [examples/projects/05_buttons_and_restart/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/05_buttons_and_restart/main.c) ([how to run it](Examples#running-an-example)). [Lesson 6](Lesson-06-Collision) has a button too, and the [mouse example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/mouse.c) has a stricter one to copy (step 3 says how it differs).
 
 ---
 

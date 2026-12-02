@@ -12,7 +12,7 @@ Most shapes in a game don't sit still and square. A mouth smiles, an arm swings,
 
 **You need:** the CProcessing template, built and running once ([Your first program](Your-first-program)). This project explains all it needs about turning. [Transforms](Transforms) is the page to read afterwards: it covers scaling, turning around other points, and a camera.
 
-The finished program is in the repository as [examples/projects/03_turning_shapes/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/03_turning_shapes/main.c). The [rotation example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/rotation.c) turns shapes and sprites around any point, with helpers to copy.
+The finished program is in your template, and on GitHub, as [examples/projects/03_turning_shapes/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/03_turning_shapes/main.c) ([how to run it](Examples#running-an-example)). The [rotation example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/rotation.c) turns shapes and sprites around any point, with helpers to copy.
 
 ---
 
