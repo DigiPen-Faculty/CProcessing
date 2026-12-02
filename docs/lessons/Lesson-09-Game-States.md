@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/09_game_states/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/09_game_states/main.c) ([how to run it](Examples#running-an-example)). The [game states example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/game_states.c) is a different game with the same structure. Play both.
 
+**How to work:** make the Try its in the finished program. A game ends after three missed bubbles, so to try the pause, press P straight after Enter.
+
 ---
 
 ## Step 1: A game is several programs
@@ -59,7 +61,7 @@ The switch doesn't happen on the spot. At the **start of the next frame**, CProc
 
 Because it waits, **the last request in a frame wins**, if two are made. That matters in the next steps.
 
-> **Try it:** add a `printf` to each init, update and exit (the update one only once, so the console isn't flooded), and play through: menu, play, pause. What order do they come in?
+> **Try it:** add a `printf` to each init, update and exit, and play through: menu, play, pause. What order do they come in? (Add `#include <stdio.h>`, and uncomment `CP_System_ShowConsole(true);` in `main` or add it. Print in each update only once, or the console floods: give each state a counter, set it to 0 in its init, and write `if (frames++ == 0) printf("play_update\n");`.) [Game states](Game-states#what-runs-when) has a table of what runs for each kind of switch, to check against.
 
 ## Step 4: Values that every state shares
 
@@ -173,7 +175,7 @@ It is a small thing, but it makes the switches feel like they were meant.
 
 Pick two or more.
 
-1. **How to play.** Add a state reached from the menu with H. It needs three functions, a declaration at the top, and a way back. Should it be a new card, or a card on top of the menu?
+1. **How to play.** Add a state reached from the menu with H. It needs three functions, a declaration at the top, and a way back. Should it be a new card, or a card on top of the menu? (A card on top is drawn over the menu, so give it a background that covers what's under it, or its words land on the menu's.)
 2. **Faster over time.** Make the bubbles grow faster the longer the game lasts. (Keep a timer in `play_init`, and add to it with `dt`.)
 3. **Bubble types.** Make some bubbles gold: rarer, small, worth ten times as much.
 4. **Pick a mode.** Put two buttons on the menu, "Easy" and "Hard" (lesson 6's point in a box, and its `CP_Input_MouseClicked()`), that change `growSpeed` and the lives.

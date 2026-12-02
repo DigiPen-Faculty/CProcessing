@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/07_images/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/07_images/main.c) ([how to run it](Examples#running-an-example)). The [sprite animation example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/sprite_animation.c) shows the animation part on its own. Run both. The slime and its sprite sheet, `SlimeSheet.png`, are in the `assets` folder of the project template.
 
+**How to work:** make the Try its in the finished program. In order, it has: the sprite sheet's sizes and `framesPerSecond` near the top, then the easing functions and `tripTime`, then `game_init`, which loads the sheet. `game_update` walks the slime, moves the animation timer and the orb, and then draws, ending with the sheet in the corner. `game_exit` frees the sheet.
+
 ---
 
 ## Step 1: Load once, draw many times
@@ -107,7 +109,7 @@ if (facingLeft)
 }
 ```
 
-`facingLeft` is a variable that remembers the last way the slime moved across. It's only changed when the slime is moving across, so going straight up doesn't turn it round.
+`facingLeft` is a variable that remembers the last way the slime moved across. It's only changed when the slime is moving across, so going straight up doesn't turn it round. The slime's eyes look the way it faces, so watch them when it turns.
 
 > **Try it:** make the slime face the mouse instead of the way it's walking.
 
@@ -166,7 +168,7 @@ Pick two or more.
 1. **A follower.** Draw a second slime that follows the first, a little behind. (It needs its own frame timer, or it will walk in step.)
 2. **Fade out.** Make the orb fade out as it arrives, by easing its alpha. You need a color with an alpha, from lesson 3.
 3. **A scene.** Draw a picture of your own behind the slime. Put a `.png` in `assets`, load it in init and free it in exit.
-4. **Jump.** When Space is pressed, make the slime hop up and come down over half a second, using `EaseOutQuad` for going up and `EaseInQuad` for coming down.
+4. **Jump** (a bigger one). When Space is pressed, make the slime hop up and come down over half a second, using `EaseOutQuad` for going up and `EaseInQuad` for coming down. You need a jump timer that starts at Space, and a height worked out from it each frame (eased up for the first quarter second, eased down for the second). Draw the slime that much higher, and don't start a jump while one is going.
 5. **Flash.** Make the slime flash white for a fifth of a second when you press a key. Call `CP_Settings_Overlay` with white just before drawing the slime, and `CP_Settings_NoOverlay` just after, so nothing else flashes. Then fade the flash out, by lowering the overlay color's alpha as the time runs out.
 
 ## Check yourself

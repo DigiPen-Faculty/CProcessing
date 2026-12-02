@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/06_collision/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/06_collision/main.c) ([how to run it](Examples#running-an-example)). The [collision example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/collision.c) shows the same checks, with shapes that turn red when touched. Run both.
 
+**How to work:** the Try its in steps 2 and 3 are small programs of your own; the others change the lesson program, and say where.
+
 ---
 
 ## Step 1: Touching is a question about numbers
@@ -53,7 +55,7 @@ The middle plus or minus half the size gives each edge. `&&` means "and": all fo
 
 A button counts a click when the mouse is over it **and** the click happens: `PointInBox(mouse, button) && CP_Input_MouseClicked()`. `CP_Input_MouseClicked()` is true on the frame the left button is *let go*, which is when buttons in the programs you use act. If you press, change your mind and slide off, nothing happens. (Lesson 1 used `MouseTriggered`, the frame the button goes *down*, which suits a click that should act at once, like popping a bubble.)
 
-> **Try it:** draw a button in the middle of the window that changes color when the mouse is over it, and counts a click only when the mouse is over it. Then press on it, slide off while holding, and let go: does it count? Swap `MouseClicked()` for `MouseTriggered(CP_MOUSE_LEFT)` and try again.
+> **Try it:** draw a button in the middle of the window that changes color when the mouse is over it, and counts a click only when the mouse is over it. (The lesson program's "Start again" button is one to copy from: `resetButton` is a `Box`, `game_update` checks it with `PointInBox`, and the end of `game_update` draws it.) Then press on it, slide off while holding, and let go: does it count? Swap `MouseClicked()` for `MouseTriggered(CP_MOUSE_LEFT)` and try again.
 
 ## Step 3: Circle and circle
 
@@ -92,7 +94,7 @@ If the circle's center is *inside* the box, the clamp changes nothing, the close
 
 A box and another box (the check [collision.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/collision.c) calls `BoxesTouch`) touch when they overlap in **both** x and y.
 
-> **Try it:** in the lesson program, draw the point `closest` as a small dot for one wall, and move the player around it. Where is it when the player is above the wall? At a corner?
+> **Try it:** in the lesson program, draw the point `closest` as a small dot for one wall, and move the player around it. Work it out in the drawing part at the end of `game_update`, after the walls are drawn, with the two clamp lines from `CircleTouchesBox`, the player's position and `walls[0]`. (Drawing inside `CircleTouchesBox` wouldn't show: it runs before the frame's `ClearBackground`, and for every wall and ball.) Where is it when the player is above the wall? At a corner?
 
 ## Step 5: Collect
 
@@ -146,7 +148,7 @@ if (CanBeAt(next, radius)) { position->y = next.y; }
 
 Why separately? If the player pushes diagonally into a wall and you checked the whole move at once, the whole move would be refused, and the player would **stick** to the wall. Checked apart, the step into the wall is refused and the step along the wall is allowed: the player **slides** along it, which feels right.
 
-> **Try it:** change `MoveCircle` to check the whole move at once. Push into a wall diagonally. What happens? Change it back.
+> **Try it:** change `MoveCircle` to check the whole move at once (one `CanBeAt` with both parts added, instead of one for each). Push into a wall diagonally. What happens? The balls use `MoveCircle` too, so watch them bounce as well. Change it back.
 
 ## Step 7: Bounce
 
@@ -168,6 +170,8 @@ The window's edges are walls too (`CanBeAt` checks them), so the same two lines 
 
 When the player touches a ball, the player goes back to the start and the hit counter goes up.
 
+> **Try it:** start the game and don't touch anything. Watch the hit counter when a ball passes over the start. Why can one ball count many hits? (Every frame that the ball and the player touch is a hit, and the player is sent back to where the ball is.) [Lesson 10](Lesson-10-Capstone) fixes it with a moment of safety after each hit.
+
 ## Step 8: When it goes wrong
 
 Collision checks run once a frame, so a fast, thin thing can **jump over** a wall between two frames, because on neither frame was it touching. This is called *tunneling*. It happens when speed times `dt` is bigger than the wall is thick, for example after a long frame when you drag the window. Two fixes: keep walls thicker than a frame's step, and limit `dt` (lesson 5).
@@ -178,8 +182,8 @@ Collision checks run once a frame, so a fast, thin thing can **jump over** a wal
 
 Pick two or more.
 
-1. **Lives.** Give the player three lives. Each hit costs one, and the game ends when they're gone. (You'll want to remember a `gameOver` flag, and lesson 9 turns that into game states.)
-2. **A moving wall.** Make one wall slide up and down. What happens if the player is in the way?
+1. **Lives.** Give the player three lives. Each hit costs one, and the game ends when they're gone. (You'll want to remember a `gameOver` flag, and lesson 9 turns that into game states.) Watch out for the repeated hits above: a ball sitting on the start takes every life in a few frames. Give the player a second or two of safety after a hit, counting down by `dt`, as lesson 10 does.
+2. **A moving wall** (a bigger one). Make one wall slide up and down. What happens if the player is in the way? (`CanBeAt` only stops the player moving *into* a wall: a wall that moves into the player needs a check of its own, such as pushing the player out, or stopping the wall.)
 3. **Coin values.** Make the coins different sizes, and worth their size in points.
 4. **A goal.** Add a door at one side that only opens, drawing differently, once every coin is taken. What check tells you the player went through it?
 5. **A box player.** Make the player a rectangle. You need a box-against-box check, and a box-against-circle check for the coins and balls. (`CircleTouchesBox` will do the second.)
