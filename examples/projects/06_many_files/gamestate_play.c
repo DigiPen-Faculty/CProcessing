@@ -36,7 +36,11 @@ void gamestate_play_update(void)
 	timeLeft -= CP_System_GetDt();
 	if (timeLeft <= 0.0f)
 	{
+		// Time's up: back to the menu. The switch happens at the start of the
+		// next frame, so stop here, or this frame would still take a click
+		// and draw a time below zero.
 		CP_Engine_SetNextGameState(gamestate_menu_init, gamestate_menu_update, gamestate_menu_exit);
+		return;
 	}
 
 	CP_Vector mouse = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());

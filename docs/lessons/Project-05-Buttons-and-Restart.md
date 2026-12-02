@@ -109,7 +109,7 @@ They feel different. Buttons everywhere in programs you use do their thing when 
 
 > **Try it:** change `CP_Input_MouseClicked()` to `CP_Input_MouseTriggered(CP_MOUSE_LEFT)`. Press and *hold* on the button: the count goes up the moment you press. Now put it back to `MouseClicked`, press on the button, slide off while still holding, and let go. Does it count? Press and slide back on and let go over it?
 
-`MouseClicked` is the one to use for buttons. (A stricter button counts only if the press *and* the release are both on it. The [mouse example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/mouse.c) has that recipe, `DoButton`, to copy when you want it. This project's function is called `Button`, so the two don't get mixed up: they work differently, and `DoButton` places its button by the top left corner.)
+`MouseClicked` is the one to use for buttons. It only asks where the mouse is when the button is let go, so a press somewhere else, dragged onto the button and let go there, counts too: that's this simple button working as written, not a bug. (A stricter button counts only if the press *and* the release are both on it. The [mouse example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/mouse.c) has that recipe, `DoButton`, to copy when you want it. This project's function is called `Button`, so the two don't get mixed up: they work differently, and `DoButton` places its button by the top left corner.)
 
 ## Step 4: A function for a button
 
@@ -252,7 +252,7 @@ int main(void)
 }
 ```
 
-`score` and `ballX` are set in `game_init`, which runs again at each restart, so the game starts over from the start.
+`score` and `ballX` are set in `game_init`, which runs again at each restart, so the game starts over from the start. To check: click Add point twice, then Restart. The score should be back to 0 and the ball back on the left. (The ball moves 100 pixels a second from x = 100, so after about 7 seconds it has left the window: that's not a drawing bug, and the bounce challenge below fixes it.)
 
 Three things to try, each one a thing that goes wrong:
 
@@ -267,7 +267,7 @@ Three things to try, each one a thing that goes wrong:
 Pick two or more.
 
 * Make Restart a different color from Add point, or give it a symbol.
-* Make the Add point button *hard*: it moves to a random place, with [CP_Random_RangeFloat](Random/#CP_Random_RangeFloat), every time it is clicked. The place has to be kept in variables, set in `game_init`, so that it doesn't jump every frame.
+* Make the Add point button *hard*: it moves to a random place, with [CP_Random_RangeFloat](Random/#CP_Random_RangeFloat), every time it is clicked. The place has to be kept in variables, set in `game_init`, so that it doesn't jump every frame. Choose it from a part of the window away from Restart, or a random place can land on top of it.
 * Make the ball bounce back when it hits the edge of the window, and speed up with the score.
 * Draw the whole game only while `score` is below 10, then show "You win!" and *only* the Restart button.
 * Add a Quit button that calls `CP_Engine_Terminate()`.

@@ -112,7 +112,7 @@ int main(void)
 
 Build and run. You see "My Game", and it stays.
 
-> **Try it:** a file that exists isn't always part of the program. Take `gamestate_splash.c` out of the build: in Visual Studio right-click it and choose *Remove* (it stays on the disk); with CMake, move it to another folder. Build. The message is `unresolved external symbol gamestate_splash_init referenced in function main`. The header *promised* the function, and nothing provided it. This error is called a **linker error**, and it nearly always means a file isn't in the project. Put the file back.
+> **Try it:** a file that exists isn't always part of the program. Take `gamestate_splash.c` out of the build: in Visual Studio right-click it and choose *Remove* (it stays on the disk); with CMake, move it to another folder. Build. The messages are three of `unresolved external symbol gamestate_splash_init referenced in function main` (one for each of `_init`, `_update` and `_exit`, as LNK2019), then `LNK1120: 3 unresolved externals`, which only counts them. The header *promised* the functions, and nothing provided them. This error is called a **linker error**, and it nearly always means a file isn't in the project: look at the first name it gives, and check that the `.c` file it lives in is in the project ([When it won't build](Debugging#when-it-wont-build)). Put the file back.
 
 ## Step 3: A second state, and moving on by itself
 
@@ -356,7 +356,11 @@ void gamestate_play_update(void)
 	timeLeft -= CP_System_GetDt();
 	if (timeLeft <= 0.0f)
 	{
+		// Time's up: back to the menu. The switch happens at the start of the
+		// next frame, so stop here, or this frame would still take a click
+		// and draw a time below zero.
 		CP_Engine_SetNextGameState(gamestate_menu_init, gamestate_menu_update, gamestate_menu_exit);
+		return;
 	}
 
 	CP_Vector mouse = CP_Vector_Set(CP_Input_GetMouseX(), CP_Input_GetMouseY());
@@ -414,16 +418,20 @@ and these to `gamestate_menu_update`, after the title and before the Quit button
 
 Build and run. The splash, the menu, Play, ten seconds of targets, and back to the menu with your score. Escape quits from anywhere.
 
+If it doesn't build, check what's in the project. In Visual Studio's Solution Explorer there should be five `.c` files, `main.c`, `gamestate_splash.c`, `gamestate_menu.c`, `gamestate_play.c` and `score.c`, and their four headers, `gamestate_splash.h`, `gamestate_menu.h`, `gamestate_play.h` and `score.h`. `gamestate_template.c` and `.h` stay out of the project: they're only there to copy.
+
+To check the whole program, play it through once: start it, and after two seconds the menu shows "Last score: 0". Click Play, click one target, and wait for the time to run out: the menu shows "Last score: 1". Play again without clicking: the game starts at 0, and the menu shows "Last score: 0". Then check that Escape quits from the game, and Quit from the menu.
+
 > **Try it:** what does "Last score" show before you have played? (`score` started at 0.) Play twice with different scores: does the menu show the latest one? Where is the score set back to 0, and what would go wrong if that line were missing?
 
 ## Make it yours
 
 Pick two or more.
 
-* **A fourth state: game over.** When time runs out, go to a state that shows the final score and has a Play again button and a Menu button, before the menu. Make the pair, add it to the project, and decide which file includes which header.
+* **A fourth state: game over** (a bigger one). When time runs out, go to a state that shows the final score and has a Play again button and a Menu button, before the menu. Make the pair, add it to the project, and decide which file includes which header.
 * Replace the splash's text with the logo from [Project 1](Project-01-Splash-Screen): the logo's own code goes in `gamestate_splash.c`.
 * Keep a best score in `score.c` with `GetBestScore`, so the menu shows the best of all games.
-* Move `MouseIsInside` and `Button` into a pair of their own, `ui.c` and `ui.h` (not `static` any more, with their prototypes in the header), so every state can have buttons.
+* (A bigger one.) Move `MouseIsInside` and `Button` into a pair of their own, `ui.c` and `ui.h` (not `static` any more, with their prototypes in the header), so every state can have buttons.
 * A Pause: press P in the game to freeze it (see [Game states](Game-states) for a pushed state).
 * Add a state before the menu that asks for something, such as a name or a difficulty, and keep the answer in a file of its own, as the score is.
 

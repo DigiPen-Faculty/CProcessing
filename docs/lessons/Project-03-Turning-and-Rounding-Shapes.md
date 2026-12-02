@@ -102,7 +102,7 @@ The mouth becomes:
 	CP_Settings_Restore();                  // everything back to how it was
 ```
 
-> **Try it:** the mouth turns around its own middle, and the eyes stay put. Now try taking things away one at a time. First take out the `Restore` line: what happens to the eyes? (They are drawn after the mouth, so they get moved and turned too.) Put it back. Then take out the `Translate` line: where is the mouth now? Which step was that problem from? Last, change 400 and 370 and move the mouth around.
+> **Try it:** the mouth turns around its own middle, and the eyes stay put. Now try taking things away one at a time. First take out the `Restore` line: what happens to the eyes? (They are drawn after the mouth, so they get moved and turned too. CProcessing notices as well: Visual Studio's *Output* window says `CP_Settings_Save had no CP_Settings_Restore by the end of the frame`.) Put it back. Then take out the `Translate` line: where is the mouth now? Which step was that problem from? Last, change 400 and 370 and move the mouth around.
 
 The order of the lines matters. **Translate first, then Rotate.** Swap those two lines, with the angle at 30, to see what changes.
 
@@ -118,7 +118,7 @@ A mouth that is tilted by 30 is stuck at 30. For it to move, the angle has to ch
 	CP_Settings_Rotate(wobble);
 ```
 
-`sinf` of the time swings between -1 and 1. Multiplying by 20 makes it swing between -20 and 20 degrees. The number inside `sinf` is how fast it swings.
+`sinf` of the time swings between -1 and 1. Multiplying by 20 makes it swing between -20 and 20 degrees. The number inside `sinf` is an angle too, but in **radians**, not degrees: a whole turn is 360 degrees, or about 6.28 radians. So the wave goes once back and forth each time the number inside grows by 6.28. With the seconds times 2, that's about every 3 seconds: the 2 is how fast it swings.
 
 > **Try it:** change the `2.0f` to 0.5f and then 10.0f, and the `20.0f` to 5.0f and 60.0f. Which number sets how fast, and which sets how far?
 
@@ -186,7 +186,7 @@ int main(void)
 
 Pick two or more.
 
-* Make the eyes blink: change the height of the eyes over time, with `sinf` or a timer ([Moving with delta time](Moving-with-delta-time)).
+* Make the eyes blink: change the height of the eyes over time, with `sinf` or a timer ([Moving with delta time](Moving-with-delta-time)). A circle has only one size, so draw the eyes with [CP_Graphics_DrawEllipse](Graphics/#CP_Graphics_DrawEllipse)`(x, y, width, height)` instead.
 * Make the mouth open and close by changing its height with the wobble instead of its angle.
 * Give the face a nose with [CP_Graphics_DrawTriangle](Graphics/#CP_Graphics_DrawTriangle), and eyebrows that tilt with `Rotate`.
 * Make the face follow the mouse: put `CP_Input_GetMouseX()` and `GetMouseY()` in the place of 400 and 300, and move every part with them.
@@ -207,7 +207,7 @@ Pick two or more.
 * **The shape swings around the corner of the window.** `Rotate` turns around (0, 0), which starts at the window's top left. Use `Translate` to put it on the shape first, and draw the shape at `(0, 0)`.
 * **Everything drawn afterwards is turned too.** Put `CP_Settings_Save` before and `CP_Settings_Restore` after, so only the one shape turns.
 * **Translate after Rotate.** The order matters: translate first.
-* **Degrees, not radians.** `Rotate(3.14f)` is barely a 3 degree turn. For `sinf`, the number inside is a plain number of your choice, not an angle in degrees.
+* **Degrees or radians?** Both measure angles. `CP_Settings_Rotate` takes degrees, and `sinf` and `cosf` take radians. A half turn is 180 degrees, or about 3.14 radians (π), and a whole turn is 360 degrees, or about 6.28. So `Rotate(3.14f)` is barely a 3 degree nudge, while `sinf(3.14f)` is already half a turn around its wave: a small number of radians is a big turn. [CP_Math_Radians](Math/#CP_Math_Radians) and [CP_Math_Degrees](Math/#CP_Math_Degrees) turn one into the other.
 * **A rounded rectangle that looks like an oval.** Keep the radius at or under half of the shorter side. A bigger one stretches the corners.
 * **A random angle that jitters.** A random number made every frame changes every frame. Make it once in `game_init` if it should stay the same.
 * **Forgetting `#include <math.h>`.** `sinf` needs it.
