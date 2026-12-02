@@ -283,17 +283,17 @@ void DoGamepad(float cellX, float cellY)
 	DrawStick("Right stick", CP_Input_GamepadRightStick(), cellX + 300.0f, cellY + 110.0f);
 
 	// The buttons are like keys: Triggered, Down and Released
-	DrawButton("A", CP_Input_GamepadDown(CP_GAMEPAD_A), cellX + 70.0f, cellY + 250.0f);
-	DrawButton("B", CP_Input_GamepadDown(CP_GAMEPAD_B), cellX + 130.0f, cellY + 250.0f);
-	DrawButton("X", CP_Input_GamepadDown(CP_GAMEPAD_X), cellX + 190.0f, cellY + 250.0f);
-	DrawButton("Y", CP_Input_GamepadDown(CP_GAMEPAD_Y), cellX + 250.0f, cellY + 250.0f);
+	DrawButton("A", CP_Input_GamepadDown(CP_GAMEPAD_A), cellX + 70.0f, cellY + 235.0f);
+	DrawButton("B", CP_Input_GamepadDown(CP_GAMEPAD_B), cellX + 130.0f, cellY + 235.0f);
+	DrawButton("X", CP_Input_GamepadDown(CP_GAMEPAD_X), cellX + 190.0f, cellY + 235.0f);
+	DrawButton("Y", CP_Input_GamepadDown(CP_GAMEPAD_Y), cellX + 250.0f, cellY + 235.0f);
 
 	// The triggers are not on or off: they give 0.0 to 1.0, how far they are pressed
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	CP_Settings_NoStroke();
 	CP_Settings_Fill(CP_Color_Create(90, 180, 250, 255));
-	CP_Graphics_DrawRect(cellX + 300.0f, cellY + 235.0f, 80.0f * CP_Input_GamepadLeftTrigger(), 12.0f);
-	CP_Graphics_DrawRect(cellX + 300.0f, cellY + 255.0f, 80.0f * CP_Input_GamepadRightTrigger(), 12.0f);
+	CP_Graphics_DrawRect(cellX + 300.0f, cellY + 220.0f, 80.0f * CP_Input_GamepadLeftTrigger(), 12.0f);
+	CP_Graphics_DrawRect(cellX + 300.0f, cellY + 240.0f, 80.0f * CP_Input_GamepadRightTrigger(), 12.0f);
 }
 
 //---------------------------------------------------------
