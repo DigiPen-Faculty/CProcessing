@@ -31,7 +31,9 @@
 // edge; text_effects.c, for glowing text and the space between letters and
 // lines; text_input.c, for typing.
 //
-// To run it, copy this file over the template's main.c. It needs
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself). It needs
 // Exo2-LightItalic.ttf in the assets folder, which the template includes.
 //
 // SPDX-License-Identifier: MIT

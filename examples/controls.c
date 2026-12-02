@@ -26,7 +26,9 @@
 // See also: text_input.c, for typing text; movement.c, for moving with
 // held keys and a gamepad.
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 DigiPen Institute of Technology and CProcessing contributors

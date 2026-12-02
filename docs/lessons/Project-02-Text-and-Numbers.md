@@ -12,7 +12,7 @@ Text is how a program talks to the player: a score, a timer, a title, a message.
 
 **You need:** the CProcessing template, built and running once ([Your first program](Your-first-program)).
 
-The finished program is in the repository as [examples/projects/02_text_and_numbers/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/02_text_and_numbers/main.c). The [score and text example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/score_and_text.c) places a score, a timer and wrapped text the same way, and the [Font](Font) page has every text function.
+The finished program is in your template, and on GitHub, as [examples/projects/02_text_and_numbers/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/02_text_and_numbers/main.c) ([how to run it](Examples#running-an-example)). The [score and text example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/score_and_text.c) places a score, a timer and wrapped text the same way, and the [Font](Font) page has every text function.
 
 ---
 

@@ -7,7 +7,9 @@
 // This is the finished program from the lesson: a night sky with a moon
 // that follows the mouse. Clicking prints where you clicked to the console.
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Change the window size and the sky color.

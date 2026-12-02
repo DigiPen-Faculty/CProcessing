@@ -16,7 +16,9 @@
 //   circle and a box    the player and a wall, or a ball and a wall
 //   bouncing            a ball turns round when it hits a wall
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Give the player three lives, and end the game when they are gone.

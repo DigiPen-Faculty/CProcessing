@@ -14,7 +14,9 @@
 //   mouse wheel                  change the brush size
 //   C                            clear the painting
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Add a second tree, a moon, or a car on the path.

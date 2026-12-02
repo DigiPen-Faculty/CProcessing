@@ -30,7 +30,9 @@
 // See also: movement.c, for moving with the keyboard or a gamepad's stick;
 // controls.c, for keys a player can change; lesson 4.
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2019-2026 DigiPen Institute of Technology and CProcessing contributors

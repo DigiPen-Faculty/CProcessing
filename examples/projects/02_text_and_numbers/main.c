@@ -9,7 +9,9 @@
 //
 //   Click anywhere   add one to the click counter
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Count down from 30 seconds instead of up.

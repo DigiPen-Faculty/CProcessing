@@ -2,8 +2,8 @@
 
 Small, complete programs, each about one thing a game needs. Every example
 is one file, with comments that explain each step, and ideas to try at the
-top. To run one, copy it over your project's `main.c` (see
-[Running an example](#running-an-example)).
+top. To run one, paste its text in place of the code in your project's
+`main.c` (see [Running an example](#running-an-example)).
 
 Find an example by what you want to make in the groups below, or look for a
 particular trick in [Looking for...](#looking-for), since many examples show
@@ -205,7 +205,7 @@ Tricks that live inside an example about something bigger.
 ## Examples and lessons
 
 The lessons (in the `lessons` folder, one folder each, `01_first_window` to
-`11_state_manager`, with a `main.c` to copy over your own) build one program
+`11_state_manager`, each with a `main.c` to run the same way) build one program
 step by step, with a page on the wiki that explains each step. An example
 is a short recipe to copy from once you know the idea. Where a lesson has an
 example, both use the same method, so what you learn in one reads straight
@@ -253,9 +253,24 @@ you want: [state_effects.c](state_effects.c),
 
 ## Running an example
 
-Each example is a whole program, with its own `main`. To run one, copy it
-over your project's `main.c` (keep a copy of your own first), then build
-and run.
+Each example is a whole program, with its own `main`. In a release
+package, they're in the `examples` folder next to your `main.c`. To run
+one:
+
+1. Open the example (in Visual Studio, or any text editor) and your
+   project's `main.c`. To keep your own code, save a copy of it first.
+2. In the example, select all the text and copy it (Ctrl+A, Ctrl+C).
+3. In `main.c`, select all the text and paste over it (Ctrl+A, Ctrl+V).
+4. Save (Ctrl+S), then build and run (F5).
+
+**Copy the text, not the file.** Copying the example's file over `main.c`,
+in File Explorer for example, keeps the example's old date, older than your
+last build. Visual Studio then decides `main.c` hasn't changed, doesn't
+build it, and runs your old program without a word. If that happens, choose
+*Build*, *Rebuild Solution*.
+
+Project 6 is nine files: [its page](../docs/lessons/Project-06-A-Game-in-Many-Files.md)
+says how to add them to the project.
 
 The examples load files from the `assets` folder that comes with the
 templates: `SlimeSheet.png`, `Music.wav`, `Coin.wav`, `Jump.wav` and

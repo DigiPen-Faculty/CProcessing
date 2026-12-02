@@ -533,6 +533,15 @@ Each change says what to do in an existing project.
   `examples/projects` (the last one is nine files), and goes wrong on
   purpose along the way, with the real error message, so you learn to read
   it. The pages are in `docs/lessons`, next to the lessons.
+- **How to run an example, and what to do when a program won't build.**
+  Every example, lesson and project says to paste its text in place of the
+  code in `main.c`, not to copy the file over it: a copied file keeps its
+  old date, so Visual Studio can skip building it and run the old program
+  without a word (found in the pilot of the lessons). A new section of the
+  wiki's Debugging page, "When it won't build", reads the messages students
+  meet most (C2220 and the warning after it, C2065, C4013, LNK2019), and
+  says to answer No, once and for all, when Visual Studio offers to run the
+  last successful build.
 - **A color picker, `examples/color_picker.c`**, the companion to lesson 3:
   drag red, green, blue, hue, saturation, lightness and alpha sliders and
   watch the color, its code (including the eight-digit number for

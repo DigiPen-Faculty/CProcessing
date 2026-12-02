@@ -14,7 +14,7 @@ This project builds a small game that way: a splash screen that moves on by itse
 
 **You need:** the CProcessing template, built and running once ([Your first program](Your-first-program)), [Project 4](Project-04-Drawing-with-Functions) (prototypes) and [Project 5](Project-05-Buttons-and-Restart) (the buttons used here). [Game states](Game-states) explains what a game state is.
 
-The finished program is in the repository as the folder [examples/projects/06_many_files](https://github.com/DigiPen-Faculty/CProcessing/tree/main/examples/projects/06_many_files): nine files, with a note at the top of its `main.c` on how to run them. [Lesson 9](Lesson-09-Game-States) builds a game with states in one file, and adds a pause on top of the game.
+The finished program is in your template, and on GitHub, as the folder [examples/projects/06_many_files](https://github.com/DigiPen-Faculty/CProcessing/tree/main/examples/projects/06_many_files): nine files, with a note at the top of its `main.c` on how to run them. [Lesson 9](Lesson-09-Game-States) builds a game with states in one file, and adds a pause on top of the game.
 
 ---
 

@@ -52,6 +52,10 @@ $packageRoot = Join-Path $workRoot 'package'
 if (Test-Path $packageRoot) { Remove-Item -Recurse -Force $packageRoot }
 New-Item -ItemType Directory -Force -Path (Join-Path $packageRoot 'site') | Out-Null
 Copy-Item (Join-Path $workRoot 'site\*') (Join-Path $packageRoot 'site') -Recurse -Force
+# MkDocs makes a 404 page for a web server, with links from the server's root
+# (/assets/...), which point nowhere from a folder on disk. Opened from disk,
+# a missing page shows the browser's own "file not found", so leave it out.
+Remove-Item (Join-Path $packageRoot 'site\404.html') -Force -ErrorAction SilentlyContinue
 Copy-Item (Join-Path $offlineRoot 'student\*') $packageRoot -Force
 
 $pdfPath = Join-Path $outputRoot 'CProcessing-Documentation.pdf'

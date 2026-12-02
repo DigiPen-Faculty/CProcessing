@@ -19,9 +19,11 @@
 //   pitch           a combo makes each coin chime higher; a hit dips the music
 //   groups          music and effects each have their own volume
 //
-// To run it, copy this file over the template's main.c. It needs Music.wav,
-// Coin.wav, Jump.wav and Hit.wav in the assets folder, which the template
-// includes.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself). It needs
+// Music.wav, Coin.wav, Jump.wav and Hit.wav in the assets folder, which the
+// template includes.
 //
 // Try this:
 // - Play a soft sound when a coin lands on the ground and is missed.

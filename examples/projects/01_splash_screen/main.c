@@ -7,7 +7,9 @@
 // This is the finished program from the project: the DigiPen logo fades in,
 // holds still for two seconds, then slides up and shrinks.
 //
-// To run it, copy this file over the template's main.c.
+// To run it, copy all of this text and paste it in place of everything in
+// the template's main.c, then save and run ("Running an example" in
+// examples/README.md says why not to copy the file itself).
 //
 // Try this:
 // - Change the background from one color to another with CP_Color_Lerp.
