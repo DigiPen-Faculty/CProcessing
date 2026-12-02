@@ -41,6 +41,17 @@ static CP_VoiceGroup_Struct voice_groups[CP_SOUND_GROUP_MAX] = { 0 };
 // The own volume and pitch of each playing sound (see Internal_SoundLogic.h)
 static CP_SVL_Table voice_table;
 
+// The instances most recently stopped with CP_Sound_Stop, so that Pause and
+// Resume can say a stopped sound can't carry on (a pilot of the lessons
+// found Resume after Stop silent, with nothing said). A sound that finished
+// by itself says nothing: pausing every sound for a pause menu can reach
+// some of those, and that isn't a mistake. A SoLoud handle has a count of
+// plays in it, so it isn't used again for about a million plays, and a match
+// is that same play of the sound.
+#define CP_STOPPED_REMEMBERED 16
+static CP_SoundInstance stopped_instances[CP_STOPPED_REMEMBERED];
+static unsigned int stopped_next = 0;
+
 //------------------------------------------------------------------------------
 // SoLoud Helper Functions:
 //------------------------------------------------------------------------------
@@ -65,6 +76,23 @@ static bool CP_VoiceIsAlive(void* user, unsigned int handle)
 {
 	(void)user;
 	return Soloud_isValidVoiceHandle(_soloud_system, handle) != 0;
+}
+
+// Was this instance playing until CP_Sound_Stop ended it?
+static bool CP_WasStopped(CP_SoundInstance instance)
+{
+	if (Soloud_isValidVoiceHandle(_soloud_system, instance))
+	{
+		return false;
+	}
+	for (int i = 0; i < CP_STOPPED_REMEMBERED; ++i)
+	{
+		if (stopped_instances[i] == instance)
+		{
+			return true;
+		}
+	}
+	return false;
 }
 
 // Give SoLoud a voice's own volume times its group's
@@ -420,6 +448,11 @@ CP_API void CP_Sound_Stop(CP_SoundInstance instance)
 {
 	if (_soloud_system && instance != 0)
 	{
+		if (Soloud_isValidVoiceHandle(_soloud_system, instance))
+		{
+			stopped_instances[stopped_next % CP_STOPPED_REMEMBERED] = instance;
+			++stopped_next;
+		}
 		Soloud_stop(_soloud_system, instance);
 		CP_SVL_Remove(&voice_table, instance);
 	}
@@ -429,6 +462,10 @@ CP_API void CP_Sound_Pause(CP_SoundInstance instance)
 {
 	if (_soloud_system && instance != 0)
 	{
+		if (CP_WasStopped(instance))
+		{
+			CP_WARN_ONCE("CP_Sound_Pause was given a sound that CP_Sound_Stop had stopped, so nothing happened. A stopped sound is over: there's nothing to pause. To pause and carry on later, use CP_Sound_Pause instead of CP_Sound_Stop.");
+		}
 		Soloud_setPause(_soloud_system, instance, true);
 	}
 }
@@ -437,6 +474,10 @@ CP_API void CP_Sound_Resume(CP_SoundInstance instance)
 {
 	if (_soloud_system && instance != 0)
 	{
+		if (CP_WasStopped(instance))
+		{
+			CP_WARN_ONCE("CP_Sound_Resume was given a sound that CP_Sound_Stop had stopped, so nothing happened. A stopped sound is over and can't carry on: play it again, or pause it with CP_Sound_Pause instead of stopping it.");
+		}
 		Soloud_setPause(_soloud_system, instance, false);
 	}
 }

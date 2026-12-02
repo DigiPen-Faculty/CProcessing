@@ -431,6 +431,7 @@ typedef struct
 	char messageLoadBeforeRun[1024]; // loads in tier2_RunCaptureOnce, before CP_Engine_Run
 	char messageErrorPaths[4096];    // Scn_ErrorPaths: missing and unreadable files, NULL handles
 	char messageLoadedOften[1024];   // Scn_ErrorPaths: one image loaded 1001 times
+	char messageStoppedSound[1024];  // Scn_SoundRoundTrip: Pause and Resume after Stop
 	bool loadsBeforeRunAreNull;
 	char messageDrawBeforeRun[2048]; // draws and a transform in tier2_RunCaptureOnce
 	char messageDrawing[4096];       // Scn_DrawingMessages

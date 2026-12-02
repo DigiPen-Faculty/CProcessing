@@ -173,6 +173,7 @@ void test_tier2_sound_group_volume_roundtrips(void);
 void test_tier2_sound_group_pitch_roundtrips(void);
 void test_tier2_sound_play_returns_an_instance_that_stops_one_sound(void);
 void test_tier2_sound_no_instance_is_not_playing_and_is_safe(void);
+void test_tier2_sound_pause_or_resume_after_stop_says_so_once(void);
 
 // test_tier2_input.c -- Tier 2: CP_Input (quiescent-state defaults only).
 void test_tier2_input_gamepad_default_is_index_0_and_indexes_have_no_gaps(void);
