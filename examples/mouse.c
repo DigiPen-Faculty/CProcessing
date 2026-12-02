@@ -15,7 +15,8 @@
 //   from
 // - read the wheel (CP_Input_MouseWheel)
 // - know the mouse moved (CP_Input_MouseMoved), how far
-//   (CP_Input_GetMouseDeltaX and Y), and how fast
+//   (CP_Input_GetMouseDeltaX and Y), where it was last frame
+//   (CP_Input_GetMousePreviousX and Y), and how fast
 //
 // Each panel says what to do in it.
 //
@@ -470,6 +471,12 @@ void DoMovement(float dt)
 	DrawSmallText(text, x, y + 120.0f);
 	snprintf(text, sizeof(text), "Speed: %.0f pixels a second", speed);
 	DrawSmallText(text, x, y + 145.0f);
+
+	// Where it was last frame: the move above is where it is now minus this.
+	// A line from here to where it is now joins up a stroke drawn by a fast
+	// mouse, which jumps many pixels between frames.
+	snprintf(text, sizeof(text), "Last frame at %.0f, %.0f", CP_Input_GetMousePreviousX(), CP_Input_GetMousePreviousY());
+	DrawSmallText(text, x, y + 170.0f);
 }
 
 //---------------------------------------------------------
