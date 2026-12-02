@@ -502,7 +502,8 @@ Each change says what to do in an existing project.
   NULL or freed image fills nothing. `examples/tiled_fill.c` has hills of
   dirt, brick walls with windows, a moving platform, clouds, water in a
   porthole, a striped loading bar and pixel art, with every tile drawn in
-  code.
+  code. Space makes it night: the scene is drawn under a dark blue
+  `CP_Settings_Tint`, and the lit windows after `CP_Settings_NoTint`.
 - **Saving images:** `CP_Image_Save(img, "picture.png")` saves any image as
   a PNG file: one loaded, one drawn into, or a screenshot. It returns
   `true` when the file was written, and when it can't save (no image, a
