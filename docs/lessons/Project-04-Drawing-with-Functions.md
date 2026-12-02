@@ -113,7 +113,7 @@ int main(void)
 
 Now the wrong turn. The computer reads the file from the top, so a function has to be known before it is used.
 
-> **Try it:** cut the whole `DrawFace` function and paste it *below* `game_update`. Build. Read the messages. One says `'DrawFace' undefined; assuming extern returning int`: when `game_update` called `DrawFace`, the computer had never heard of it. Fix it by moving the function back above `game_update`.
+> **Try it:** cut the whole `DrawFace` function and paste it *below* `game_update`. Build. Read the messages. One says `'DrawFace' undefined; assuming extern returning int` (C4013; a `C2371: redefinition` for `DrawFace` comes with it, the same mistake seen from the function's own line): when `game_update` called `DrawFace`, the computer had never heard of it. Fix it by moving the function back above `game_update`.
 >
 > There is another fix. Leave the function below, and add this line above `game_update`: `void DrawFace(void);`. That line is called a **prototype**: it tells the computer that `DrawFace` exists, with this shape, and that the full function comes later. Try both, and decide which one you prefer. Programs with many functions, or many files, use prototypes.
 
@@ -163,22 +163,27 @@ The parameters can be anything the function needs. A third number can set the an
 // Draws a face with its middle at (x, y), and its mouth turned by mouthTilt degrees
 void DrawFace(float x, float y, float mouthTilt)
 {
+	// Remember the settings now, and put them back at the end, so the
+	// colors and the turn set here don't change what's drawn after a face
+	CP_Settings_Save();
+
 	// The head
 	CP_Settings_Fill(CP_Color_Create(255, 210, 60, 255));
 	CP_Graphics_DrawCircle(x, y, 160.0f);
-
-	// The mouth, turned around its own middle
-	CP_Settings_Fill(CP_Color_Create(150, 30, 30, 255));
-	CP_Settings_Save();
-	CP_Settings_Translate(x, y + 45.0f);
-	CP_Settings_Rotate(mouthTilt);
-	CP_Graphics_DrawRoundedRect(0.0f, 0.0f, 70.0f, 14.0f, 7.0f);
-	CP_Settings_Restore();
 
 	// The eyes
 	CP_Settings_Fill(CP_Color_Create(30, 30, 30, 255));
 	CP_Graphics_DrawCircle(x - 28.0f, y - 22.0f, 22.0f);
 	CP_Graphics_DrawCircle(x + 28.0f, y - 22.0f, 22.0f);
+
+	// The mouth, turned around its own middle. It's drawn last, so its turn
+	// doesn't reach the eyes, and the Restore takes the turn away again.
+	CP_Settings_Fill(CP_Color_Create(150, 30, 30, 255));
+	CP_Settings_Translate(x, y + 45.0f);
+	CP_Settings_Rotate(mouthTilt);
+	CP_Graphics_DrawRoundedRect(0.0f, 0.0f, 70.0f, 14.0f, 7.0f);
+
+	CP_Settings_Restore();
 }
 
 void game_init(void)
@@ -209,7 +214,7 @@ int main(void)
 }
 ```
 
-The `Save` and `Restore` are inside the function, so the turning of one face can't leak into the next, and the caller never has to think about it.
+The `Save` is the function's first line and the `Restore` its last, so nothing it sets, the colors or the turn, leaks out to the next face or to whatever is drawn after it, and the caller never has to think about it. The mouth is drawn last for the same reason as in [Project 3](Project-03-Turning-and-Rounding-Shapes): what comes after the turn is turned too.
 
 > **Try it:** change the head color in one place. How many faces change? Then add a fourth face that follows the mouse: `DrawFace(CP_Input_GetMouseX(), CP_Input_GetMouseY(), 0.0f);`. Then give the middle face a mouth that turns the other way.
 

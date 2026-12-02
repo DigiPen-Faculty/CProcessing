@@ -27,22 +27,27 @@
 // Draws a face with its middle at (x, y), and its mouth turned by mouthTilt degrees
 void DrawFace(float x, float y, float mouthTilt)
 {
+	// Remember the settings now, and put them back at the end, so the
+	// colors and the turn set here don't change what's drawn after a face
+	CP_Settings_Save();
+
 	// The head
 	CP_Settings_Fill(CP_Color_Create(255, 210, 60, 255));
 	CP_Graphics_DrawCircle(x, y, 160.0f);
-
-	// The mouth, turned around its own middle
-	CP_Settings_Fill(CP_Color_Create(150, 30, 30, 255));
-	CP_Settings_Save();
-	CP_Settings_Translate(x, y + 45.0f);
-	CP_Settings_Rotate(mouthTilt);
-	CP_Graphics_DrawRoundedRect(0.0f, 0.0f, 70.0f, 14.0f, 7.0f);
-	CP_Settings_Restore();
 
 	// The eyes
 	CP_Settings_Fill(CP_Color_Create(30, 30, 30, 255));
 	CP_Graphics_DrawCircle(x - 28.0f, y - 22.0f, 22.0f);
 	CP_Graphics_DrawCircle(x + 28.0f, y - 22.0f, 22.0f);
+
+	// The mouth, turned around its own middle. It's drawn last, so its turn
+	// doesn't reach the eyes, and the Restore takes the turn away again.
+	CP_Settings_Fill(CP_Color_Create(150, 30, 30, 255));
+	CP_Settings_Translate(x, y + 45.0f);
+	CP_Settings_Rotate(mouthTilt);
+	CP_Graphics_DrawRoundedRect(0.0f, 0.0f, 70.0f, 14.0f, 7.0f);
+
+	CP_Settings_Restore();
 }
 
 void game_init(void)

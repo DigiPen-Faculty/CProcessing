@@ -93,7 +93,7 @@ int score = 5;
 CP_Font_DrawText(score, 100.0f, 100.0f);
 ```
 
-> **Try it:** put those two lines in `game_update` and build. Read the messages. One of them mentions `const char *` and `int`: the function asked for text and was handed a number. Take the lines back out.
+> **Try it:** put those two lines in `game_update` and build. Read the messages. The first, `C2220: the following warning is treated as an error`, only says the template stops at warnings. The ones after it say what's wrong: one mentions `const char *` and `int` (C4047): the function asked for text and was handed a number. [When it won't build](Debugging#when-it-wont-build) has the messages you'll meet most. Take the lines back out.
 
 A number has to be turned into text first. **`snprintf`** does that. It works like a form with blanks: you write the text you want, with a code where each number goes, and it fills in the blanks and puts the result in a `char` array that you can draw.
 
@@ -133,7 +133,7 @@ Now try three things that go wrong:
 >
 > Make the buffer small: `char text[8]`. The text is cut off, and nothing breaks. That is what `sizeof(text)` is for. Make it big again.
 >
-> Draw `text` *before* the `snprintf` in the same frame. What do you see, and why? (The array is empty until `snprintf` fills it.)
+> Draw `text` *before* the `snprintf` in the same frame. What do you see, and why? (`char text[50] = { 0 };` makes the array empty, all zeros, every frame, and it stays empty until `snprintf` fills it.)
 
 ## Step 5: Put it together
 

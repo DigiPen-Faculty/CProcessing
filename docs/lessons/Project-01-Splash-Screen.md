@@ -94,7 +94,9 @@ void game_update(void)
 }
 ```
 
-> **Try it:** add `float timer = 0.0f;` as the first line of `game_update` as well, so there are two. Print `timer` (or draw it, see [Debugging](Debugging)). What does it show now, and why? Then take the line back out.
+> **Try it:** see why `timer` lives outside the functions. Move it into `game_update`: delete `float timer;` at the top and `timer = 0.0f;` in `game_init`, and make the first line of `game_update` `float timer = 0.0f;`. Print it each frame: add `#include <stdio.h>` at the top, uncomment `CP_System_ShowConsole(true);` in `main`, and put `printf("%.2f\n", timer);` after the `+=`. What does it print now, and why? Then put it back the way it was.
+>
+> (Why move it, and not just add a second `timer` inside `game_update`? Try that too: the build stops with `C4459: declaration of 'timer' hides global declaration`. The template treats that warning as an error, because a variable that hides another with the same name is almost always a mistake. If Visual Studio offers to run the last successful build, say No: see [When it won't build](Debugging#when-it-wont-build).)
 
 Setting `timer` in `game_init` means the clock starts again at 0 whenever the state starts again.
 
@@ -203,6 +205,8 @@ int main(void)
 
 > **Try it:** swap the two numbers in the `LerpFloat` for `y` so it slides down instead. Make the logo grow, not shrink. Make it fade out as it moves (what does the alpha need to be?).
 
+The splash ends on its last frame, with the small logo at the top, and stays there. A real splash goes on to a menu: that's the last challenge below, and [Project 6](Project-06-A-Game-in-Many-Files) builds it.
+
 ## Make it yours
 
 Pick two or more.
@@ -211,7 +215,7 @@ Pick two or more.
 * Move the logo sideways, or make it bounce: `sinf(timer)` from `<math.h>` gives a number that swings between -1 and 1 (see [Math](Math/#CP_PI) for the constants and [Moving with delta time](Moving-with-delta-time)).
 * Add a shape or a second image that appears after the hold, and a title that fades in under the logo with [CP_Font_DrawText](Font/#CP_Font_DrawText).
 * Add a third step: after the logo is done, fade the whole picture to black.
-* Switch to another state when the splash is over (see [Game states](Game-states), and [Project 6](Project-06-A-Game-in-Many-Files) for a splash in a file of its own), with the time from `CP_Engine_GetGameStateTime` instead of your own `timer`.
+* (A bigger one.) Switch to another state when the splash is over (see [Game states](Game-states), and [Project 6](Project-06-A-Game-in-Many-Files) for a splash in a file of its own), with the time from `CP_Engine_GetGameStateTime` instead of your own `timer`.
 * Try the red and black logos, and the background colors they look good on.
 
 ## Check yourself
