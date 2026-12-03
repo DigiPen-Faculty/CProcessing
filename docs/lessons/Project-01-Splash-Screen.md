@@ -1,6 +1,6 @@
 # Project 1: A splash screen
 
-![The white DigiPen logo on a dark background, halfway through sliding up and shrinking](images/project-01.png)
+![The white DigiPen logo on a dark background holds still, then slides up and shrinks, and fades in again](images/project-01.gif)
 
 A splash screen is the first thing a program shows: a logo that fades in, stays long enough to read, and then moves on. It is a small project that uses a lot of what makes a program feel alive: an image, a timer, and numbers that change smoothly over time.
 

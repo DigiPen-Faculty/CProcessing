@@ -1,6 +1,6 @@
 # Lesson 10: Capstone
 
-![Slime Snacks: a slime in an arena with a coin and a red ball, a score and three hearts](images/lesson-10.png)
+![Slime Snacks: the menu, then the slime chasing coins past a bouncing red ball as the score and combo climb](images/lesson-10.gif)
 
 **You will make:** a finished little game, **Slime Snacks**. You are a slime. Collect the coins, and keep away from the red balls, which get more crowded as you go. It has a menu, a pause, a game over, music and sound effects.
 

@@ -1,6 +1,6 @@
 # Lesson 5: Moving with vectors and delta time
 
-![The top half races two balls at different frame rates, the bottom half is a player to move](images/lesson-05.png)
+![The top half races two balls at 15 frames a second: the one moved by speed * dt keeps its speed, the one moved a fixed step each frame crawls. The bottom half is a player walking a small square](images/lesson-05.gif)
 
 **You will make:** a window with two parts. The top is an experiment that shows why games measure time. The bottom is a player you move with WASD, the arrow keys or a gamepad, at the same speed in every direction.
 

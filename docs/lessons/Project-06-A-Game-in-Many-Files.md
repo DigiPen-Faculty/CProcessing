@@ -1,6 +1,6 @@
 # Project 6: A game in many files
 
-![The menu of a small game: its name, the last score, and Play and Quit buttons](images/project-06.png)
+![The game being played: the splash, the menu, a click on Play, then target after target clicked as the score goes up](images/project-06.gif)
 
 A game with a splash screen, a menu and a level in a single file is hard to read and harder to share: everything scrolls past, and two people can't edit it at once. Real programs are split into **files**, one for each part. In CProcessing the natural split is one file for each *game state* (see [Game states](Game-states)): a splash screen, a menu, the game.
 

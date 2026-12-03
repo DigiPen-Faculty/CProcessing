@@ -1,6 +1,6 @@
 # Lesson 6: Collision
 
-![A coin collector: a player circle, walls, coins and two bouncing red balls](images/lesson-06.png)
+![A coin collector: the player circle steers round the walls collecting coins while two red balls bounce](images/lesson-06.gif)
 
 **You will make:** a small game. Collect every coin, keep out of the walls, and don't touch the red balls that bounce around.
 
