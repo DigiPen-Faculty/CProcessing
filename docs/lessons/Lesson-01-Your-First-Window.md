@@ -1,6 +1,6 @@
 # Lesson 1: Your first window
 
-![A night sky with a moon that follows the mouse](images/lesson-01.png)
+![A night sky with a moon that follows the mouse round the window](images/lesson-01.gif)
 
 **You will make:** a night sky with a moon that follows your mouse. Clicking prints where you clicked.
 

@@ -1,6 +1,6 @@
 # Project 3: Turning and rounding shapes
 
-![A yellow face with two dark eyes and a red rounded mouth, tilted](images/project-03.png)
+![A yellow face with two dark eyes, its red rounded mouth swinging back and forth](images/project-03.gif)
 
 Most shapes in a game don't sit still and square. A mouth smiles, an arm swings, a button has soft corners. This project builds a face and gives it a mouth that is rounded, tilted, and wobbling, and finds out on the way how *turning* works in CProcessing, since that is the part that surprises people.
 

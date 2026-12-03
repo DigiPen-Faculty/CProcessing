@@ -1,6 +1,6 @@
 # Lesson 7: Images and animation
 
-![A slime walking, with a trail of ghosts showing how an orb eases from the slime to a click](images/lesson-07.png)
+![A slime walks to the right, then an orb eases from the slime to each click, with a trail of ghosts showing the easing](images/lesson-07.gif)
 
 **You will make:** a slime that walks around and hops while it walks, and an orb that glides from the slime to wherever you click, in a style you can change.
 
