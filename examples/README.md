@@ -26,7 +26,7 @@ more than their title.
 | Example | What it shows |
 |---|---|
 | [score_and_text.c](score_and_text.c) | A score, a timer and other text, placed and sized on the screen. |
-| [text_effects.c](text_effects.c) | Glowing and shadowed text: a neon sign, a title with a drop shadow, a halo that keeps small text readable, a title that comes in from wide letter spacing, and a dialog box that fits its text as the line spacing changes. |
+| [text_effects.c](text_effects.c) | Glowing and shadowed text: a flickering neon sign, a title with a drop shadow, a halo that keeps small text readable, a title that comes in from wide letter spacing, and a dialog box that fits its text as the line spacing changes. |
 | [text_input.c](text_input.c) | Typing a name: reading typed characters, Backspace, Enter and a blinking cursor. |
 | [fonts.c](fonts.c) | Fonts: loading one and checking it loaded, choosing it, measuring text, a button that fits its label, a name that shrinks to fit, a wrapped box, and freeing the font. |
 
