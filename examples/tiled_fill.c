@@ -12,6 +12,9 @@
 // - scroll tiles, by moving where they start: water, clouds, a loading bar
 // - make tiles in code, by drawing into an image once (CP_Image_Create and
 //   CP_Image_BeginDrawing), or from a little pixel-art map
+// - make it night: draw the scene under a dark blue CP_Settings_Tint, and
+//   draw lit windows and the text after CP_Settings_NoTint, so they stay
+//   bright
 //
 // An image fill is a fill, like CP_Settings_Fill: every shape after it uses
 // it, until the next fill. Its numbers say where one tile goes and how big
@@ -19,8 +22,11 @@
 // same coordinates as the shapes, so they move, turn and grow with
 // CP_Settings_Translate, Rotate and Scale. Text keeps the last plain color.
 //
-// Left and Right walk through the world. N switches the pixel art between
-// sharp and smooth.
+// A tint multiplies every color drawn after it, image fills and text too,
+// so it can only make colors darker: a dark blue tint turns day into night.
+//
+// Left and Right walk through the world. Space switches between day and
+// night. N switches the pixel art between sharp and smooth.
 //
 // Try this:
 // - Load a tile from a file with CP_Image_Load (search the web for
@@ -56,6 +62,8 @@ CP_Image pixelArt;
 
 float cameraX = 0.0f; // how far into the world the window is
 bool sharpPixels = true;
+bool night = false;
+CP_Color nightTint; // set in game_init
 
 //---------------------------------------------------------
 // Making the tiles. Each is drawn once, into an image, in game_init.
@@ -265,9 +273,31 @@ void DrawWall(float left, float top, float width, float height)
 	CP_Graphics_EndShape();
 }
 
+// A light behind each of a wall's windows, a little bigger than the window.
+// It's drawn before the wall, so the wall covers all of it but what shows
+// through the hole.
+void DrawWindowLights(float left, float top, float width)
+{
+	CP_Settings_NoStroke();
+	CP_Settings_RectMode(CP_POSITION_CORNER);
+	CP_Settings_Fill(CP_Color_Create(255, 210, 110, 255));
+	for (int i = 0; i < 2; ++i)
+	{
+		const float windowLeft = left + 30.0f + i * (width - 100.0f);
+		CP_Graphics_DrawRect(windowLeft - 4.0f, top + 20.0f, 48.0f, 74.0f);
+	}
+}
+
 void DrawScene(void)
 {
 	const float seconds = CP_System_GetSeconds();
+
+	// At night, everything in the scene is drawn darker and bluer. The tint
+	// is a setting like the fill: it stays until it's changed.
+	if (night)
+	{
+		CP_Settings_Tint(nightTint);
+	}
 
 	// The sky (a gradient), and clouds that drift and move a third as fast
 	// as the world when walking, so they look far away. These tiles are in
@@ -286,10 +316,23 @@ void DrawScene(void)
 
 	// Brick walls every 700 pixels. The tiles start at the world's (0, 0),
 	// so the bricks stay put as the walls go by.
+	const float firstWall = floorf(cameraX / 700.0f) * 700.0f + 150.0f;
+
+	// At night, the lights go on: drawn with no tint, so they stay bright,
+	// and then the night tint again for the rest of the scene
+	if (night)
+	{
+		CP_Settings_NoTint();
+		for (float wallX = firstWall - 700.0f; wallX < cameraX + WINDOW_WIDTH; wallX += 700.0f)
+		{
+			DrawWindowLights(wallX, 150, 260);
+		}
+		CP_Settings_Tint(nightTint);
+	}
+
 	CP_Settings_Stroke(CP_Color_Create(50, 35, 35, 255));
 	CP_Settings_StrokeWeight(3.0f);
 	CP_Settings_FillImage(bricks, 0, 0, 64, 32, 255);
-	const float firstWall = floorf(cameraX / 700.0f) * 700.0f + 150.0f;
 	for (float wallX = firstWall - 700.0f; wallX < cameraX + WINDOW_WIDTH; wallX += 700.0f)
 	{
 		DrawWall(wallX, 150, 260, 200);
@@ -326,6 +369,9 @@ void DrawScene(void)
 	CP_Graphics_EndShapeOpen();
 
 	CP_Settings_Restore();
+
+	// The panels and the text below are not part of the night
+	CP_Settings_NoTint();
 }
 
 //---------------------------------------------------------
@@ -411,6 +457,7 @@ void game_init(void)
 {
 	CP_System_SetWindowSize((int)WINDOW_WIDTH, (int)WINDOW_HEIGHT);
 	CP_System_SetWindowTitle("Tiled fill");
+	nightTint = CP_Color_Create(80, 95, 170, 255); // a dark blue
 
 	bricks = MakeBricks();
 	dirt = MakeDirt();
@@ -435,6 +482,10 @@ void game_update(void)
 	{
 		sharpPixels = !sharpPixels;
 	}
+	if (CP_Input_KeyTriggered(CP_KEY_SPACE))
+	{
+		night = !night;
+	}
 
 	CP_Graphics_ClearBackground(CP_Color_Create(15, 15, 25, 255));
 	DrawScene();
@@ -449,7 +500,7 @@ void game_update(void)
 	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
 	CP_Settings_TextSize(20.0f);
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_TOP);
-	CP_Font_DrawText("Left/Right: walk", 12, 10);
+	CP_Font_DrawText(night ? "Left/Right: walk   Space: day" : "Left/Right: walk   Space: night", 12, 10);
 }
 
 void game_exit(void)
