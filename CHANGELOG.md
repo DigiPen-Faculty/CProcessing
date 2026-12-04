@@ -205,6 +205,11 @@ Each change says what to do in an existing project.
   before it is declared, or a variable used before it is set. A program that
   built before may now stop at a warning: fix what it points at. To build an
   older project the old way, copy its `CMakeLists.txt` over the new one.
+  The starter's README builds and runs in one line,
+  `cmake --build build && ./build/bin/MyGame`, so a build that stops
+  doesn't run the game from the last build that worked. On macOS its first
+  step is now `xattr -dr com.apple.quarantine .`, which every downloaded
+  package needs (it was under troubleshooting).
 
 ### Added
 
