@@ -5,7 +5,7 @@
 //
 // Shows how to:
 // - make a neon sign whose glow pulses, with the text drawn blurred and then
-//   sharp on top
+//   sharp on top, and that flickers off twice every 5 seconds, like a tube
 // - give a title a soft drop shadow, and small text a dark halo, so they
 //   stay readable over a busy background
 // - bring a title in from wide letter spacing, and underline text with
