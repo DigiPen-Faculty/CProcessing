@@ -32,19 +32,35 @@ extra packages listed in
 
 ## Build and run
 
-From this folder:
+On macOS, first remove the mark macOS puts on downloaded files, from this
+folder. Without it, macOS blocks the library with "Apple could not verify
+'libCProcessing.dylib' is free of malware", because the library isn't
+signed by Apple:
+
+```sh
+xattr -dr com.apple.quarantine .
+```
+
+Then, from this folder, on any system:
 
 ```sh
 cmake -B build
-cmake --build build
-cd build/bin
-./MyGame          # MyGame.exe on Windows
+cmake --build build && ./build/bin/MyGame
 ```
 
-After editing `main.c`, run `cmake --build build` again. CProcessing looks
-for assets from the current folder, and then next to the game, so the
-`assets` folder in `build/bin` is found however the game is started, from a
-terminal or by double-clicking it.
+The first line sets up the build, once. The second builds the game and runs
+it. After editing `main.c`, run the second line again. The `&&` runs the
+game only if the build worked: when it fails, the game from the last build
+that worked is still in `build/bin`, and running it would look as if your
+change did nothing. Read the errors, fix them, and build again.
+
+On Windows the game is `build\bin\MyGame.exe`. Windows PowerShell 5.1
+doesn't have `&&`: run `cmake --build build`, and run the game only if the
+build ends without errors.
+
+CProcessing looks for assets from the current folder, and then next to the
+game, so the `assets` folder in `build/bin` is found however the game is
+started, from this folder, from `build/bin`, or by double-clicking it.
 
 ## Writing the game in C++
 
@@ -90,8 +106,8 @@ with a message like "Apple could not verify 'libCProcessing.dylib' is free
 of malware that may harm your Mac or compromise your privacy" (older macOS
 versions say it "cannot be opened because the developer cannot be
 verified"). The library isn't signed by Apple, so macOS blocks it because it
-came from the internet. Remove the download quarantine from this folder and
-build again:
+came from the internet. If you skipped the first step in "Build and run",
+remove the download quarantine from this folder and build again:
 
 ```sh
 xattr -dr com.apple.quarantine .
