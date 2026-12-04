@@ -4,9 +4,10 @@
 // Lesson 2: Shapes and the coordinate system.
 // https://github.com/DigiPen-Faculty/CProcessing/wiki/Lesson-02-Shapes-and-Coordinates
 //
-// This is the finished program from the lesson: a sheet of every shape,
-// drawn over the window's coordinates, with a red dot at the x and y each
-// shape was given. Each part of game_update is one step of the lesson:
+// The lesson's steps build a street of your own. This is the program for
+// its "Explore the lesson program" section: a sheet of every shape, drawn
+// over the window's coordinates, with a red dot at the x and y each shape
+// was given. Each part of game_update shows the idea of one step:
 //   the grid            where everything is (step 1)
 //   every shape         what each one's numbers mean (step 2)
 //   two modes           the same x and y, measured from the middle or the corner (step 3)
