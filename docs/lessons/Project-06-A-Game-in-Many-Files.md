@@ -16,6 +16,8 @@ This project builds a small game that way: a splash screen that moves on by itse
 
 The finished program is in your template, and on GitHub, as the folder [examples/projects/06_many_files](https://github.com/DigiPen-Faculty/CProcessing/tree/main/examples/projects/06_many_files): nine files, with a note at the top of its `main.c` on how to run them. [Lesson 9](Lesson-09-Game-States) builds a game with states in one file, and adds a pause on top of the game.
 
+**How to work: build it yourself.** Start from the template's `main.c`, type each step's code where it says, and run it. Some steps go wrong on purpose, so you see the message and learn to fix it. The finished program is there to check your work against.
+
 ---
 
 ## Step 1: Two files for one idea

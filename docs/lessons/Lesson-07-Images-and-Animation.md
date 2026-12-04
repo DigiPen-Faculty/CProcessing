@@ -12,7 +12,7 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/07_images/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/07_images/main.c) ([how to run it](Examples#running-an-example)). The [sprite animation example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/sprite_animation.c) shows the animation part on its own. Run both. The slime and its sprite sheet, `SlimeSheet.png`, are in the `assets` folder of the project template.
 
-**How to work:** make the Try its in the finished program. In order, it has: the sprite sheet's sizes and `framesPerSecond` near the top, then the easing functions and `tripTime`, then `game_init`, which loads the sheet. `game_update` walks the slime, moves the animation timer and the orb, and then draws, ending with the sheet in the corner. `game_exit` frees the sheet.
+**How to work: read along with the finished program,** and make the Try its in it. In order, it has: the sprite sheet's sizes and `framesPerSecond` near the top, then the easing functions and `tripTime`, then `game_init`, which loads the sheet. `game_update` walks the slime, moves the animation timer and the orb, and then draws, ending with the sheet in the corner. `game_exit` frees the sheet.
 
 ---
 

@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/10_capstone/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/10_capstone/main.c) ([how to run it](Examples#running-an-example)). It is about 500 lines, and **you have seen every kind of line in it before**. Run it first, play it for a minute, and then read this page with the code open next to it.
 
+**How to work: play the game, then read along with the finished program.** Each step explains one layer of it. The first Try it has you build the start of the game yourself, in a fresh `main.c`, before you read the code.
+
 ---
 
 ## Step 1: Say what the game is

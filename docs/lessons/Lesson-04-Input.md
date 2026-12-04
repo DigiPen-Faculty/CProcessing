@@ -12,7 +12,7 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/04_input/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/04_input/main.c) ([how to run it](Examples#running-an-example)). Run it first and play with every panel, then read how each one works.
 
-**How to work:** make the "Try it" changes in the finished program. Each panel is one function, `DoKeyboard`, `DoMouse`, `DoTyping` and `DoGamepad`, and each Try it says which one to change.
+**How to work: read along with the finished program,** and make the Try it changes in it. Each panel is one function, `DoKeyboard`, `DoMouse`, `DoTyping` and `DoGamepad`, and each Try it says which one to change.
 
 ---
 

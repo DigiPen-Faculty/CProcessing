@@ -14,6 +14,8 @@ A button is a rectangle with a promise: *if you click here, something happens.* 
 
 The finished program is in your template, and on GitHub, as [examples/projects/05_buttons_and_restart/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/05_buttons_and_restart/main.c) ([how to run it](Examples#running-an-example)). [Lesson 6](Lesson-06-Collision) has a button too, and the [mouse example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/mouse.c) has a stricter one to copy (step 3 says how it differs).
 
+**How to work: build it yourself.** Start from the template's `main.c`, type each step's code where it says, and run it. Some steps go wrong on purpose, so you see the message and learn to fix it. The finished program is there to check your work against.
+
 ---
 
 ## Step 1: A button that notices the mouse
