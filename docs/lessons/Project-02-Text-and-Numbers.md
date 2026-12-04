@@ -14,6 +14,8 @@ Text is how a program talks to the player: a score, a timer, a title, a message.
 
 The finished program is in your template, and on GitHub, as [examples/projects/02_text_and_numbers/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/02_text_and_numbers/main.c) ([how to run it](Examples#running-an-example)). The [score and text example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/score_and_text.c) places a score, a timer and wrapped text the same way, and the [Font](Font) page has every text function.
 
+**How to work: build it yourself.** Start from the template's `main.c`, type each step's code where it says, and run it. Some steps go wrong on purpose, so you see the message and learn to fix it. The finished program is there to check your work against.
+
 ---
 
 ## Step 1: Draw some text

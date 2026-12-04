@@ -12,7 +12,7 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/06_collision/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/06_collision/main.c) ([how to run it](Examples#running-an-example)). The [collision example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/collision.c) shows the same checks, with shapes that turn red when touched. Run both.
 
-**How to work:** the Try its in steps 2 and 3 are small programs of your own; the others change the lesson program, and say where.
+**How to work: read along with the finished program.** The Try its in steps 2 and 3 are small programs of your own; the others change the lesson program, and say where.
 
 ---
 

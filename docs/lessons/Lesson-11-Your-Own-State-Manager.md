@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/11_state_manager/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/11_state_manager/main.c) ([how to run it](Examples#running-an-example)). Run it first: P pauses, Q in the pause asks about quitting. Watch the line in the bottom left corner while you do.
 
+**How to work: read along with the finished program,** and make the Try its in it. Each one says which function to change.
+
 ---
 
 ## Step 1: Why build one

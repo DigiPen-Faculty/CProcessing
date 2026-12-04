@@ -12,7 +12,7 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/01_first_window/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/01_first_window/main.c) ([how to run it](Examples#running-an-example)). Try writing it yourself first, in small steps, and use it to check your work.
 
-**How to work:** type along in the template's `main.c`, one step at a time. Keep its three functions and `main`, and change what's inside them. Your night sky replaces the template's dark grey, and the moon (step 5) replaces its orange circle.
+**How to work: build it yourself.** Type along in the template's `main.c`, one step at a time. Keep its three functions and `main`, and change what's inside them. Your night sky replaces the template's dark grey, and the moon (step 5) replaces its orange circle.
 
 ---
 

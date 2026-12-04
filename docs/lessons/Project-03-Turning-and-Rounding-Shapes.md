@@ -14,6 +14,8 @@ Most shapes in a game don't sit still and square. A mouth smiles, an arm swings,
 
 The finished program is in your template, and on GitHub, as [examples/projects/03_turning_shapes/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/03_turning_shapes/main.c) ([how to run it](Examples#running-an-example)). The [rotation example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/rotation.c) turns shapes and sprites around any point, with helpers to copy.
 
+**How to work: build it yourself.** Start from the template's `main.c`, type each step's code where it says, and run it. Some steps go wrong on purpose, so you see the message and learn to fix it. The finished program is there to check your work against.
+
 ---
 
 ## Step 1: A face with a rounded mouth

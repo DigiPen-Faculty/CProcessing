@@ -12,7 +12,7 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/02_shapes/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/02_shapes/main.c) ([how to run it](Examples#running-an-example)). Each part of its `game_update` is one step below.
 
-**How to work:** type along in your own `main.c`, as in lesson 1, one step at a time. Keep each step's shapes on the screen as you go, and use the finished program to check your work.
+**How to work: read along with the finished program.** Run it, then read each step: it explains one part of the program's `game_update`, with its code. Make the Try its in the finished program, or in a `main.c` of your own when one draws something new.
 
 ---
 

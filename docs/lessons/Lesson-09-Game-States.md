@@ -12,7 +12,7 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/09_game_states/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/09_game_states/main.c) ([how to run it](Examples#running-an-example)). The [game states example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/game_states.c) is a different game with the same structure. Play both.
 
-**How to work:** make the Try its in the finished program. A game ends after three missed bubbles, so to try the pause, press P straight after Enter.
+**How to work: read along with the finished program,** and make the Try its in it. A game ends after three missed bubbles, so to try the pause, press P straight after Enter.
 
 ---
 

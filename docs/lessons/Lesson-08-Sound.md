@@ -12,6 +12,8 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/08_sound/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/08_sound/main.c) ([how to run it](Examples#running-an-example)). The [music and sounds example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/music_and_sounds.c) lets you try each sound and volume without a game around it. The sounds (`Music.wav`, `Coin.wav`, `Jump.wav`, `Hit.wav`) are in the `assets` folder of the project template.
 
+**How to work: read along with the finished program.** Run it and play a round with the sound on, then read each step and make its Try it in the program.
+
 ---
 
 ## Step 1: Two kinds of sound

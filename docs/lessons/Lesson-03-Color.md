@@ -16,6 +16,8 @@ In the lesson program, three of the four corners follow the mouse: move it left 
 
 ![The color picker](images/color-picker.png)
 
+**How to work: read along with the color picker.** Keep it open as you read: each step's Try it is in the picker. Then run the lesson program, which uses the same ideas in its four corners, and read its code.
+
 ---
 
 ## Step 1: Colors are mixed light

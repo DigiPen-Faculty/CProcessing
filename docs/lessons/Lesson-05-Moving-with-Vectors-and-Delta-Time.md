@@ -12,7 +12,7 @@
 
 The finished program is in your template, and on GitHub, as [examples/lessons/05_movement/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/lessons/05_movement/main.c) ([how to run it](Examples#running-an-example)). Run it first and press 1, 2 and 3.
 
-**How to work:** the Try its that start "make a ball" are small programs of your own: start each from the template's `main.c`. The others change the lesson program.
+**How to work: read along with the finished program.** The Try its that start "make a ball" are small programs of your own: start each from the template's `main.c`. The others change the lesson program.
 
 ---
 

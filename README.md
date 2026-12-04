@@ -58,7 +58,7 @@ CProcessing calls `game_init` once at the start, `game_update` every frame, and 
 * Grab a copy of the [Latest Release](https://github.com/DigiPen-Faculty/CProcessing/releases):
   `CProcessingTemplate.zip` for Visual Studio on Windows, or the CMake starter project for Linux (`CProcessingTemplate-linux-x64.zip`) or macOS (`CProcessingTemplate-macos.zip`).
   The macOS package is tested on Apple silicon Macs; Intel Macs haven't been tested yet. Please [report problems](https://github.com/DigiPen-Faculty/CProcessing/issues).
-* Read through the [Documentation](https://github.com/DigiPen-Faculty/CProcessing/wiki). New to CProcessing? [Start here](https://github.com/DigiPen-Faculty/CProcessing/wiki/Start-here), then build a game step by step with the lessons and projects listed on the documentation's home page.
+* Read through the [Documentation](https://github.com/DigiPen-Faculty/CProcessing/wiki). New to CProcessing? [Start here](https://github.com/DigiPen-Faculty/CProcessing/wiki/Start-here), then the lessons and projects listed on the documentation's home page: they go from a first window to a game of your own.
 * Read, run and copy from the [Examples](examples/): small complete programs for movement, collision, sprite animation, a camera, game states, text and sound. They're also in every release package.
 * See what changed in each release in the [Changelog](CHANGELOG.md).
 * Have fun building awesome stuff!
