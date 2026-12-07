@@ -74,7 +74,7 @@ CP_API void				CP_Engine_SetPostUpdateFunction		(CP_FunctionPtr postUpdateFuncti
 CP_API void				CP_System_SetWindowSize				(int width, int height);
 CP_API void				CP_System_SetWindowPosition			(int x, int y);
 CP_API void				CP_System_Fullscreen				(void);
-CP_API void				CP_System_FullscreenAdvanced		(int targetWidth, int targetHeight);	// Switches the monitor to the closest size it has
+CP_API void				CP_System_FullscreenAdvanced		(int width, int height);	// Fullscreen, drawing at this size: stretched to fit the monitor, with black bars if the shape differs
 CP_API bool				CP_System_IsFullscreen				(void);
 CP_API int				CP_System_GetWindowWidth			(void);
 CP_API int				CP_System_GetWindowHeight			(void);

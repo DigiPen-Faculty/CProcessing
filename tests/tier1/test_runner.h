@@ -247,6 +247,13 @@ void test_monitor_center_on_a_second_monitor(void);
 void test_monitor_center_includes_the_title_bar(void);
 void test_monitor_center_too_big_keeps_the_title_bar_on_screen(void);
 void test_monitor_overlap(void);
+void test_monitor_letterbox_wide_canvas_on_a_taller_display(void);
+void test_monitor_letterbox_tall_canvas_on_a_wide_display(void);
+void test_monitor_letterbox_same_shape_has_no_bars(void);
+void test_monitor_letterbox_canvas_bigger_than_the_display_shrinks(void);
+void test_monitor_letterbox_whole_number_scales_are_found(void);
+void test_monitor_letterbox_ignores_bad_sizes(void);
+void test_monitor_letterbox_mouse_position_on_the_canvas(void);
 
 // test_cp_input_logic.c -- Tier 1: pure CP_Input logic (Internal_InputLogic.h).
 void test_inputlogic_triggered_truth_table(void);

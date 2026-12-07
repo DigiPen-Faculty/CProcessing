@@ -230,6 +230,13 @@ int main(void)
 	RUN_TEST(test_monitor_center_includes_the_title_bar);
 	RUN_TEST(test_monitor_center_too_big_keeps_the_title_bar_on_screen);
 	RUN_TEST(test_monitor_overlap);
+	RUN_TEST(test_monitor_letterbox_wide_canvas_on_a_taller_display);
+	RUN_TEST(test_monitor_letterbox_tall_canvas_on_a_wide_display);
+	RUN_TEST(test_monitor_letterbox_same_shape_has_no_bars);
+	RUN_TEST(test_monitor_letterbox_canvas_bigger_than_the_display_shrinks);
+	RUN_TEST(test_monitor_letterbox_whole_number_scales_are_found);
+	RUN_TEST(test_monitor_letterbox_ignores_bad_sizes);
+	RUN_TEST(test_monitor_letterbox_mouse_position_on_the_canvas);
 
 	// test_internal_game_state_logic.c
 	RUN_TEST(test_gamestate_first_set_runs_init);

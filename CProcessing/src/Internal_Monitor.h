@@ -1,6 +1,7 @@
 //------------------------------------------------------------------------------
 // file:	Internal_Monitor.h
-// brief:	Which monitor a window is on, and centering a window on one.
+// brief:	Which monitor a window is on, centering a window on one, and where
+//			a drawing of a chosen size goes when it is stretched to fill one.
 //
 //			Pure functions on rectangles in screen coordinates (no GLFW), so
 //			Tier 1 can test them with any monitor layout; CP_System.c feeds
@@ -85,6 +86,60 @@ static inline void CP_Monitor_Center(CP_ScreenRect area, int width, int height, 
 	top = top > area.y ? top : area.y;
 	*x = left + frame.left;
 	*y = top + frame.top;
+}
+
+// Where a canvas goes in a box (the window's pixels) when it is stretched as
+// large as fits without changing its shape (fullscreen at a chosen size, see
+// CP_System_FullscreenAdvanced): centered, with bars at the sides or at the
+// top and bottom. Positions are in box pixels from the box's top left.
+typedef struct CP_Letterbox
+{
+	int x;
+	int y;
+	int width;
+	int height;
+	float scale; // box pixels per canvas pixel
+} CP_Letterbox;
+
+static inline int CP_Monitor_ClampPixels(int value, int low, int high)
+{
+	return value < low ? low : (value > high ? high : value);
+}
+
+static inline CP_Letterbox CP_Monitor_Letterbox(int boxWidth, int boxHeight, int canvasWidth, int canvasHeight)
+{
+	CP_Letterbox box = { 0, 0, boxWidth, boxHeight, 1.0f };
+	if (boxWidth <= 0 || boxHeight <= 0 || canvasWidth <= 0 || canvasHeight <= 0)
+	{
+		return box;
+	}
+	const float scaleX = (float)boxWidth / (float)canvasWidth;
+	const float scaleY = (float)boxHeight / (float)canvasHeight;
+	box.scale = scaleX < scaleY ? scaleX : scaleY;
+	box.width = CP_Monitor_ClampPixels((int)((float)canvasWidth * box.scale + 0.5f), 1, boxWidth);
+	box.height = CP_Monitor_ClampPixels((int)((float)canvasHeight * box.scale + 0.5f), 1, boxHeight);
+	box.x = (boxWidth - box.width) / 2;
+	box.y = (boxHeight - box.height) / 2;
+	return box;
+}
+
+// True if the canvas is stretched to a whole number of times its size (1, 2,
+// 3...): every canvas pixel then becomes a square of the same size, so
+// nearest-neighbor copying keeps it crisp. At any other scale, a smooth copy
+// keeps the rows and columns from being different thicknesses.
+static inline int CP_Monitor_LetterboxIsWholeNumber(CP_Letterbox box)
+{
+	const float nearest = (float)(int)(box.scale + 0.5f);
+	const float difference = box.scale > nearest ? box.scale - nearest : nearest - box.scale;
+	return box.scale >= 1.0f && difference < 0.001f;
+}
+
+// A point in the box (the mouse, in window pixels from its top left) as a
+// point on the canvas. It can fall outside the canvas, over the bars.
+static inline void CP_Monitor_BoxToCanvas(CP_Letterbox box, double boxX, double boxY, double* canvasX, double* canvasY)
+{
+	*canvasX = (boxX - box.x) / box.scale;
+	*canvasY = (boxY - box.y) / box.scale;
 }
 
 #ifdef __cplusplus
