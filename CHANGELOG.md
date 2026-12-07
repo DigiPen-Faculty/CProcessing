@@ -226,9 +226,7 @@ Each change says what to do in an existing project.
   CProcessing reads, it was given no name, or it was loaded before
   `CP_Engine_Run`. Drawing, playing or choosing a `NULL` image, sound or font
   says so too, once, and so does a file loaded a thousand times without a
-  free (a load in an update function). With GCC and Clang, a load or create
-  whose result isn't kept (`CP_Image_Load("x.png");` on its own line) is a
-  warning, and an error in the CMake starter (`CP_NODISCARD` in the headers).
+  free (a load in an update function).
 - **Messages about drawing and settings.** A NaN or infinite number (from
   a division by zero) given to a drawing function, a transform, the stroke
   weight or the text settings is now ignored, with a message naming the

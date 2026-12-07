@@ -141,9 +141,10 @@ doing nothing. A student can't fix what they can't see.
   (the Visual Studio template, like the CMake build of the examples, defines
   `_CRT_SECURE_NO_WARNINGS`: C's own `fopen`, `scanf` and `strcpy` build as
   they do on Linux and macOS, instead of stopping at Microsoft's "may be
-  unsafe" warning, C4996, which asks for Windows-only replacements),
-  and the functions that load or make something are marked `CP_NODISCARD`, so
-  GCC and Clang stop at a result that isn't kept.
+  unsafe" warning, C4996, which asks for Windows-only replacements).
+  (A compiler attribute that warns when a load's result isn't kept was tried
+  and removed: only GCC and Clang have it, and the list of what was never
+  freed, printed when the program ends, catches the same mistake everywhere.)
 * **At run time, the call does what it already did** (it ignores the request,
   or gives back `NULL` or `false`) **and prints a message.** A message never
   stops the program, and a program that makes no mistakes prints nothing.
