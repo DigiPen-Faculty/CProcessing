@@ -37,6 +37,19 @@ void test_tier2_system_window_icon_survives_good_and_bad_files(void)
 	TEST_ASSERT_EQUAL_INT(SCN_COUNT, tier2_scalars.scenariosCaptured);
 }
 
+// The icon can be chosen before CP_Engine_Run, like the title: it says
+// nothing, and on Windows the window opens with it
+void test_tier2_system_window_icon_before_run_is_used(void)
+{
+	TEST_ASSERT_EQUAL_STRING("", tier2_scalars.messageIconBeforeRun);
+#ifdef _WIN32
+	TEST_ASSERT_TRUE(tier2_scalars.windowIconBeforeRunChecked);
+	TEST_ASSERT_TRUE(tier2_scalars.windowIconBeforeRunSet);
+#else
+	TEST_PASS_MESSAGE("only Windows can be asked for a window's icon");
+#endif
+}
+
 // On Windows the window can say whether it has an icon
 void test_tier2_system_window_icon_is_on_the_window(void)
 {

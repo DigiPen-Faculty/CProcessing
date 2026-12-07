@@ -6,7 +6,8 @@
 // window is minimized.
 //
 // Shows how to:
-// - give the window an icon from a PNG file (CP_System_SetWindowIcon)
+// - give the window an icon from a PNG file (CP_System_SetWindowIcon), here in
+//   main before CP_Engine_Run, like the title (inside game_init works too)
 // - draw an icon in code: draw into an image (CP_Image_BeginDrawing), save it
 //   as a PNG (CP_Image_Save) and give that file to CP_System_SetWindowIcon
 // - go back to the first icon, by giving the file's name again
@@ -80,7 +81,6 @@ void game_init(void)
 	CP_System_SetWindowTitle("Window icon");
 
 	score = 0;
-	CP_System_SetWindowIcon("assets/icon.png");
 }
 
 void game_update(void)
@@ -118,6 +118,9 @@ int main(void)
 {
 	white = CP_Color_Create(255, 255, 255, 255);
 
+	// The icon can be chosen before the window exists: it is used when the
+	// window opens
+	CP_System_SetWindowIcon("assets/icon.png");
 	CP_Engine_SetNextGameState(game_init, game_update, game_exit);
 	CP_Engine_Run();
 	return 0;

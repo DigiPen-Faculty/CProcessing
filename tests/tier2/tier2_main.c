@@ -178,6 +178,7 @@ int main(void)
 	RUN_TEST(test_tier2_system_frame_count_advances);
 	RUN_TEST(test_tier2_system_frame_rate_zero_means_no_limit);
 	RUN_TEST(test_tier2_system_window_icon_survives_good_and_bad_files);
+	RUN_TEST(test_tier2_system_window_icon_before_run_is_used);
 	RUN_TEST(test_tier2_system_window_icon_is_on_the_window);
 	RUN_TEST(test_tier2_system_vsync_and_resizable_chosen_before_run_are_kept);
 	RUN_TEST(test_tier2_system_vsync_and_resizable_getters_follow_the_setters);

@@ -211,13 +211,16 @@ typedef struct
 	bool soundAvailable;
 	bool soundAndStreamDiffer;
 	bool sharedSoundReloadSame;
-	bool frameRateNoLimitSet; // SetFrameRate(0) and (-30) ran
-	bool windowIconRan;       // SetWindowIcon with a picture, no picture and bad paths ran
-	bool windowIconChecked;   // the window could be asked for its icon (Windows only)
-	bool windowIconSet;       // and it had one after a good picture was given
-	float secondsBeforeStall; // CP_System_GetSeconds as the 0.3 s stall began
-	float secondsAfterStall;  // and in the frame after it
-	float dtAfterStall;       // CP_System_GetDt in the frame after the stall
+	bool frameRateNoLimitSet;        // SetFrameRate(0) and (-30) ran
+	bool windowIconRan;              // SetWindowIcon with a picture, no picture and bad paths ran
+	bool windowIconChecked;          // the window could be asked for its icon (Windows only)
+	bool windowIconSet;              // and it had one after a good picture was given
+	bool windowIconBeforeRunChecked; // the same question, once the window opened
+	bool windowIconBeforeRunSet;     // and it had the icon given before CP_Engine_Run
+	char messageIconBeforeRun[256];  // what SetWindowIcon said before CP_Engine_Run (nothing)
+	float secondsBeforeStall;        // CP_System_GetSeconds as the 0.3 s stall began
+	float secondsAfterStall;         // and in the frame after it
+	float dtAfterStall;              // CP_System_GetDt in the frame after the stall
 
 	// System getters (see Scn_SystemGetters)
 	bool vsyncBeforeRun; // set to true before CP_Engine_Run
