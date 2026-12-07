@@ -95,7 +95,7 @@ more than their title.
 
 | Example | What it shows |
 |---|---|
-| [window_options.c](window_options.c) | Fullscreen, a resizable window, the window in the middle of the display, vsync, the frame rate limit, the mouse cursor modes and a console for printf, with keys to change them. The display's size and refresh rate, and the frame count. |
+| [window_options.c](window_options.c) | Fullscreen, fullscreen at a size of your own (stretched to fit the display), a resizable window, the window in the middle of the display, vsync, the frame rate limit, the mouse cursor modes and a console for printf, with keys to change them. The display's size and refresh rate, and the frame count. |
 | [window_icon.c](window_icon.c) | The window's icon from a PNG file, and an icon drawn in code that shows the score, so it can be read in the taskbar while the window is minimized. |
 
 ## Looking for...
@@ -197,6 +197,7 @@ Tricks that live inside an example about something bigger.
 | A color that goes from green to red through yellow, not brown | [gradients.c](gradients.c) (`CP_ColorHSL_Lerp`) |
 | Sharp, cut-off or round corners on an outline | [shapes.c](shapes.c) (`CP_Settings_LineJointMode`) |
 | Fullscreen, a resizable window, the frame rate | [window_options.c](window_options.c) |
+| Fullscreen at a size of your own, the same on every display | [window_options.c](window_options.c) (`CP_System_FullscreenAdvanced`) |
 | The window in the middle of the display; the display's size | [window_options.c](window_options.c) (`CP_System_SetWindowPosition`) |
 | Hiding the mouse cursor; mouse look | [window_options.c](window_options.c) (`CP_System_SetCursorMode`) |
 | A console window for printf | [window_options.c](window_options.c) (`CP_System_ShowConsole`) |

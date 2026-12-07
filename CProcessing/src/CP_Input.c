@@ -273,6 +273,7 @@ void CP_Input_MouseUpdate(void)
 	_pmouseY = _mouseY;
 
 	glfwGetCursorPos(GetCPCore()->window, &mx, &my);
+	CP_System_WindowToCanvas(&mx, &my);
 	_mouseX = (float)mx;
 	_mouseY = (float)my;
 

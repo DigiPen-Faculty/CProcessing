@@ -56,6 +56,17 @@ static bool _deferredSizeChange = false;
 static int _deferredWidth = 0;
 static int _deferredHeight = 0;
 static bool _deferredFullscreen = false;
+// The size asked for with CP_System_FullscreenAdvanced (0 if none)
+static int _deferredVirtualWidth = 0;
+static int _deferredVirtualHeight = 0;
+
+// Fullscreen at a chosen size: the window is fullscreen at the monitor's own
+// size, but everything is drawn on a canvas of this many pixels (and
+// CP_System_GetWindowWidth and the mouse use them too), and the canvas is
+// stretched over the monitor, with black bars where its shape doesn't fit.
+// 0 when the canvas is the size of the window (the usual case).
+static int _virtualWidth = 0;
+static int _virtualHeight = 0;
 
 // Window settings that may be requested before the window exists; they are
 // stored here and applied when CP_Initialize creates the window
@@ -252,7 +263,7 @@ static void CP_UpdatePixelRatio(void)
 static void CP_WindowSizeCallback(GLFWwindow* window, int width, int height)
 {
 	UNREFERENCED_PARAMETER(window);
-	if (width <= 0 || height <= 0)
+	if (width <= 0 || height <= 0 || _virtualWidth > 0)
 	{
 		return;
 	}
@@ -264,7 +275,7 @@ static void CP_WindowSizeCallback(GLFWwindow* window, int width, int height)
 static void CP_FramebufferSizeCallback(GLFWwindow* window, int width, int height)
 {
 	UNREFERENCED_PARAMETER(window);
-	if (width <= 0 || height <= 0)
+	if (width <= 0 || height <= 0 || _virtualWidth > 0)
 	{
 		return;
 	}
@@ -438,7 +449,21 @@ static void CP_Canvas_Present(void)
 	glDisable(GL_SCISSOR_TEST);
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 	glClear(GL_COLOR_BUFFER_BIT);
-	if (_canvas.framebuffer)
+	if (_canvas.framebuffer && _virtualWidth > 0)
+	{
+		// Fullscreen at a chosen size: stretch the canvas over the window as
+		// far as it fits, black bars around it. At a whole number of times
+		// its size, nearest keeps every pixel crisp; at any other size
+		// linear blends them, so no row or column is thicker than the others.
+		const CP_Letterbox box = CP_Monitor_Letterbox(windowFbWidth, windowFbHeight, _canvas.width, _canvas.height);
+		const bool wholeNumber = CP_Monitor_LetterboxIsWholeNumber(box);
+		glBindFramebuffer(GL_READ_FRAMEBUFFER, _canvas.framebuffer);
+		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
+		glBlitFramebuffer(0, 0, _canvas.width, _canvas.height,
+			box.x, box.y, box.x + box.width, box.y + box.height,
+			GL_COLOR_BUFFER_BIT, wholeNumber ? GL_NEAREST : GL_LINEAR);
+	}
+	else if (_canvas.framebuffer)
 	{
 		glBindFramebuffer(GL_READ_FRAMEBUFFER, _canvas.framebuffer);
 		glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
@@ -751,9 +776,35 @@ CP_API void CP_System_Fullscreen(void)
 	CP_SetWindowSizeInternal(0, 0, true);
 }
 
-CP_API void CP_System_FullscreenAdvanced(int targetWidth, int targetHeight)
+CP_API void CP_System_FullscreenAdvanced(int width, int height)
 {
-	CP_SetWindowSizeInternal(targetWidth, targetHeight, true);
+	CP_SetWindowSizeInternal(0, 0, true);
+	if (width > 0 && height > 0)
+	{
+		_deferredVirtualWidth = width;
+		_deferredVirtualHeight = height;
+	}
+}
+
+// Takes a mouse position in the window's own coordinates and puts it in the
+// canvas's, when the canvas is a chosen size stretched over the monitor
+void CP_System_WindowToCanvas(double* x, double* y)
+{
+	int windowWidth = 0, windowHeight = 0, framebufferWidth = 0, framebufferHeight = 0;
+	if (_virtualWidth <= 0 || !_CORE.window)
+	{
+		return;
+	}
+	glfwGetWindowSize(_CORE.window, &windowWidth, &windowHeight);
+	glfwGetFramebufferSize(_CORE.window, &framebufferWidth, &framebufferHeight);
+	if (windowWidth <= 0 || windowHeight <= 0)
+	{
+		return;
+	}
+	const CP_Letterbox box = CP_Monitor_Letterbox(framebufferWidth, framebufferHeight, _virtualWidth, _virtualHeight);
+	const double pixelX = *x * (double)framebufferWidth / (double)windowWidth;
+	const double pixelY = *y * (double)framebufferHeight / (double)windowHeight;
+	CP_Monitor_BoxToCanvas(box, pixelX, pixelY, x, y);
 }
 
 CP_API bool CP_System_IsFullscreen(void)
@@ -1246,9 +1297,8 @@ void CP_Initialize(void)
 	// No OpenGL debug context, in Debug builds either. Nothing here installs
 	// a glDebugMessageCallback, so it reported nothing (Debug builds catch
 	// OpenGL errors with NVG_DEBUG's glGetError checks below, which work in
-	// any context). It also made fullscreen at another size fail far more
-	// often on Intel Iris Xe: CP_System_FullscreenAdvanced(1280, 720)
-	// switched the monitor, then Windows switched it back by itself.
+	// any context). It also made a switch of the monitor's size fail far more
+	// often on Intel Iris Xe: Windows switched the monitor back by itself.
 	glfwWindowHint(GLFW_DOUBLEBUFFER, 1); // persistence comes from the canvas framebuffer
 	glfwWindowHint(GLFW_RESIZABLE, _windowResizable);
 	glfwWindowHint(GLFW_VISIBLE, 0);
@@ -1711,6 +1761,8 @@ void CP_FrameRate_FrameEnd(void)
 
 void CP_SetWindowSizeInternal(int new_width, int new_height, bool isFullscreen)
 {
+	_deferredVirtualWidth = 0;
+	_deferredVirtualHeight = 0;
 	_deferredSizeChange = true;
 	_deferredWidth = new_width;
 	_deferredHeight = new_height;
@@ -1729,16 +1781,38 @@ void CP_DeferredSetWindowSizeInternal(int new_width, int new_height, bool isFull
 		return;
 	}
 
+	// Fullscreen at a chosen size draws on a canvas of that size, as large as
+	// the graphics card allows. It is set before the window changes, because
+	// the window system's size callbacks come while it does.
+	int virtualWidth = 0;
+	int virtualHeight = 0;
+	if (isFullscreen && new_width == 0 && new_height == 0 && _deferredVirtualWidth > 0 && _deferredVirtualHeight > 0)
+	{
+		GLint maxSize = 0;
+		glGetIntegerv(GL_MAX_TEXTURE_SIZE, &maxSize);
+		virtualWidth = _deferredVirtualWidth;
+		virtualHeight = _deferredVirtualHeight;
+		if (maxSize > 0 && (virtualWidth > maxSize || virtualHeight > maxSize))
+		{
+			CP_WARN_ONCE("CP_System_FullscreenAdvanced was given %d x %d, more than the graphics card can draw (%d across at most), so it uses a smaller size.", virtualWidth, virtualHeight, (int)maxSize);
+			virtualWidth = CP_Math_ClampInt(virtualWidth, 1, maxSize);
+			virtualHeight = CP_Math_ClampInt(virtualHeight, 1, maxSize);
+		}
+	}
+	_virtualWidth = virtualWidth;
+	_virtualHeight = virtualHeight;
+
 	// Fullscreen goes to the monitor the window is on now, and a window is
 	// centered on it. (Leaving fullscreen, that's the monitor it was
 	// fullscreen on.)
 	GLFWmonitor* monitor = CP_WindowMonitor();
 	if (!isFullscreen && glfwGetWindowMonitor(_CORE.window))
 	{
-		// Leave fullscreen before measuring the monitor. Fullscreen at a size
-		// other than the monitor's own switches the monitor to the closest
-		// video mode until the window leaves fullscreen, and a window centered
-		// on that mode's size ends up off center on the desktop.
+		// Leave fullscreen before measuring the monitor. A fullscreen window
+		// that isn't at the monitor's own size (a program run by another
+		// version of the library, a driver's choice) changes the monitor's
+		// video mode until the window leaves, and a window centered on that
+		// mode's size ends up off center on the desktop.
 		const CP_ScreenRect fullscreenRect = CP_MonitorRect(monitor);
 		glfwSetWindowMonitor(_CORE.window, NULL, fullscreenRect.x, fullscreenRect.y, new_width, new_height, GLFW_DONT_CARE);
 	}
@@ -1784,7 +1858,17 @@ void CP_DeferredSetWindowSizeInternal(int new_width, int new_height, bool isFull
 	// get and store size values based on the actual window
 	glfwGetFramebufferSize(_CORE.window, &_CORE.canvas_width, &_CORE.canvas_height);
 	glfwGetWindowSize(_CORE.window, &_CORE.window_width, &_CORE.window_height);
-	CP_UpdatePixelRatio();
+	if (_virtualWidth > 0)
+	{
+		// the canvas is the chosen size, one pixel to a unit
+		_CORE.window_width = _CORE.canvas_width = _virtualWidth;
+		_CORE.window_height = _CORE.canvas_height = _virtualHeight;
+		_CORE.pixel_ratio = 1.0f;
+	}
+	else
+	{
+		CP_UpdatePixelRatio();
+	}
 	// update openGL frame size
 	glViewport(0, 0, _CORE.canvas_width, _CORE.canvas_height);
 }

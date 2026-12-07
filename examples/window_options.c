@@ -6,6 +6,10 @@
 // Shows how to:
 // - switch between fullscreen and a window, with CP_System_IsFullscreen to
 //   know which one it is now
+// - go fullscreen with a drawing size of your own, 1280 x 720 here, with
+//   CP_System_FullscreenAdvanced: the game is drawn at that size and stretched
+//   to fit the display, with black bars where its shape doesn't fit, so it
+//   looks the same on every display
 // - read the display's size and refresh rate with CP_System_GetDisplayWidth,
 //   CP_System_GetDisplayHeight and CP_System_GetDisplayRefreshRate
 // - put the window in the middle of the display with
@@ -28,6 +32,7 @@
 //
 // Keys:
 //   F - fullscreen or window       R - resizable or not (try dragging an edge)
+//   G - fullscreen at 1280 x 720, or back to the window
 //   P - the window to the middle of the display
 //   V - vsync on or off            1, 2, 3 - frame rate limit 30, 60, none
 //   M - the mouse cursor mode      H - the cursor shown or hidden
@@ -118,11 +123,23 @@ void game_update(void)
 		}
 		else
 		{
-			// Fullscreen at the display's own size. For a game drawn at a
-			// lower resolution, draw it into an image and stretch that to
-			// fit, rather than switching the monitor to another size (the
-			// wiki's CP_System_FullscreenAdvanced shows how, and why).
+			// Fullscreen at the display's own size: the window is as big as
+			// the display, and so is everything drawn in it
 			CP_System_Fullscreen();
+		}
+	}
+	if (CP_Input_KeyTriggered(CP_KEY_G))
+	{
+		if (CP_System_IsFullscreen())
+		{
+			CP_System_SetWindowSize(WINDOW_WIDTH, WINDOW_HEIGHT);
+		}
+		else
+		{
+			// Fullscreen, with the game drawn at 1280 x 720 whatever the
+			// display is: the window size below says 1280 x 720, and so does
+			// the mouse. The display stretches it to fit.
+			CP_System_FullscreenAdvanced(1280, 720);
 		}
 	}
 	if (CP_Input_KeyTriggered(CP_KEY_R))
@@ -184,6 +201,11 @@ void game_update(void)
 	CP_Settings_Fill(CP_Color_Create(90, 200, 255, 255));
 	CP_Graphics_DrawCircle(across, height - 80.0f, 60.0f);
 
+	// A dot at the mouse. In fullscreen at 1280 x 720 it follows the mouse
+	// exactly, black bars and all, and the bars are outside 0 to 1280.
+	CP_Settings_Fill(CP_Color_Create(255, 120, 120, 255));
+	CP_Graphics_DrawCircle(CP_Input_GetMouseX(), CP_Input_GetMouseY(), 16.0f);
+
 	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
 	char text[100];
 	snprintf(text, sizeof(text), "Window: %d x %d%s", CP_System_GetWindowWidth(), CP_System_GetWindowHeight(),
@@ -201,6 +223,8 @@ void game_update(void)
 	float y = 180.0f;
 	snprintf(text, sizeof(text), "F  Fullscreen: %s", OnOff(CP_System_IsFullscreen()));
 	DrawLine(text, note, 30.0f, y);
+	y += 30.0f;
+	DrawLine("G  Fullscreen at 1280 x 720, stretched to fit", note, 30.0f, y);
 	y += 30.0f;
 	snprintf(text, sizeof(text), "R  Resizable: %s", OnOff(CP_System_GetWindowResizable()));
 	DrawLine(text, note, 30.0f, y);

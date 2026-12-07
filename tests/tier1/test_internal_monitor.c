@@ -105,6 +105,87 @@ void test_monitor_center_too_big_keeps_the_title_bar_on_screen(void)
 	TEST_ASSERT_EQUAL_INT(31, y);
 }
 
+// 1280 x 720 on a 2560 x 1600 display: twice the size across, so 1440 tall
+// and 80 pixels of bar above and below
+void test_monitor_letterbox_wide_canvas_on_a_taller_display(void)
+{
+	const CP_Letterbox box = CP_Monitor_Letterbox(2560, 1600, 1280, 720);
+	TEST_ASSERT_EQUAL_INT(0, box.x);
+	TEST_ASSERT_EQUAL_INT(80, box.y);
+	TEST_ASSERT_EQUAL_INT(2560, box.width);
+	TEST_ASSERT_EQUAL_INT(1440, box.height);
+	TEST_ASSERT_EQUAL_FLOAT(2.0f, box.scale);
+}
+
+// A tall canvas on a wide display has bars at the sides
+void test_monitor_letterbox_tall_canvas_on_a_wide_display(void)
+{
+	const CP_Letterbox box = CP_Monitor_Letterbox(1920, 1080, 500, 1000);
+	TEST_ASSERT_EQUAL_INT(1080, box.height);
+	TEST_ASSERT_EQUAL_INT(0, box.y);
+	TEST_ASSERT_EQUAL_INT(540, box.width);
+	TEST_ASSERT_EQUAL_INT(690, box.x);
+	TEST_ASSERT_EQUAL_FLOAT(1.08f, box.scale);
+}
+
+// The same shape fills the display, with no bars
+void test_monitor_letterbox_same_shape_has_no_bars(void)
+{
+	const CP_Letterbox box = CP_Monitor_Letterbox(1920, 1080, 1280, 720);
+	TEST_ASSERT_EQUAL_INT(0, box.x);
+	TEST_ASSERT_EQUAL_INT(0, box.y);
+	TEST_ASSERT_EQUAL_INT(1920, box.width);
+	TEST_ASSERT_EQUAL_INT(1080, box.height);
+}
+
+// A canvas bigger than the display is shrunk to fit
+void test_monitor_letterbox_canvas_bigger_than_the_display_shrinks(void)
+{
+	const CP_Letterbox box = CP_Monitor_Letterbox(1920, 1080, 3840, 2160);
+	TEST_ASSERT_EQUAL_INT(1920, box.width);
+	TEST_ASSERT_EQUAL_INT(1080, box.height);
+	TEST_ASSERT_EQUAL_FLOAT(0.5f, box.scale);
+	TEST_ASSERT_FALSE(CP_Monitor_LetterboxIsWholeNumber(box));
+}
+
+void test_monitor_letterbox_whole_number_scales_are_found(void)
+{
+	TEST_ASSERT_TRUE(CP_Monitor_LetterboxIsWholeNumber(CP_Monitor_Letterbox(1920, 1080, 960, 540)));    // 2
+	TEST_ASSERT_TRUE(CP_Monitor_LetterboxIsWholeNumber(CP_Monitor_Letterbox(1920, 1080, 1920, 1080)));  // 1
+	TEST_ASSERT_TRUE(CP_Monitor_LetterboxIsWholeNumber(CP_Monitor_Letterbox(2560, 1600, 1280, 720)));   // 2, with bars
+	TEST_ASSERT_FALSE(CP_Monitor_LetterboxIsWholeNumber(CP_Monitor_Letterbox(1920, 1080, 1280, 720)));  // 1.5
+	TEST_ASSERT_FALSE(CP_Monitor_LetterboxIsWholeNumber(CP_Monitor_Letterbox(1920, 1080, 2560, 1440))); // 0.75
+}
+
+// Bad sizes give a plain 1:1 box instead of dividing by 0
+void test_monitor_letterbox_ignores_bad_sizes(void)
+{
+	const CP_Letterbox box = CP_Monitor_Letterbox(1920, 1080, 0, 720);
+	TEST_ASSERT_EQUAL_INT(1920, box.width);
+	TEST_ASSERT_EQUAL_FLOAT(1.0f, box.scale);
+	TEST_ASSERT_EQUAL_FLOAT(1.0f, CP_Monitor_Letterbox(0, 0, 1280, 720).scale);
+}
+
+// The mouse over the middle of the display is the middle of the canvas, over a
+// corner of the canvas it is that corner, and over a bar it is outside
+void test_monitor_letterbox_mouse_position_on_the_canvas(void)
+{
+	const CP_Letterbox box = CP_Monitor_Letterbox(2560, 1600, 1280, 720);
+	double x = 0.0, y = 0.0;
+	CP_Monitor_BoxToCanvas(box, 1280.0, 800.0, &x, &y);
+	TEST_ASSERT_EQUAL_DOUBLE(640.0, x);
+	TEST_ASSERT_EQUAL_DOUBLE(360.0, y);
+	CP_Monitor_BoxToCanvas(box, 0.0, 80.0, &x, &y);
+	TEST_ASSERT_EQUAL_DOUBLE(0.0, x);
+	TEST_ASSERT_EQUAL_DOUBLE(0.0, y);
+	CP_Monitor_BoxToCanvas(box, 2560.0, 1520.0, &x, &y);
+	TEST_ASSERT_EQUAL_DOUBLE(1280.0, x);
+	TEST_ASSERT_EQUAL_DOUBLE(720.0, y);
+	CP_Monitor_BoxToCanvas(box, 100.0, 0.0, &x, &y);
+	TEST_ASSERT_EQUAL_DOUBLE(50.0, x);
+	TEST_ASSERT_EQUAL_DOUBLE(-40.0, y);
+}
+
 void test_monitor_overlap(void)
 {
 	// A work area still sized for a 1920x1200 fullscreen mode, on a monitor
