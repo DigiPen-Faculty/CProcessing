@@ -502,6 +502,24 @@ CP_API void CP_Settings_Rotate(float degrees)
 	CP_Input_SetWorldMouseDirty();
 }
 
+// Turns around the point (x, y) as it is now: the point stays where it is, and
+// everything drawn after it turns around it. The same as Translate(x, y),
+// Rotate(degrees), Translate(-x, -y), and like them it adds to the transform
+// so far, until Restore or ResetMatrix.
+CP_API void CP_Settings_RotateAround(float x, float y, float degrees)
+{
+	NVGcontext* vg = GetCPCore()->nvg;
+	if (!CP_CAN_DRAW() || !CP_CHECK_FINITE(x, y, degrees))
+		return;
+
+	nvgTranslate(vg, x, y);
+	nvgRotate(vg, CP_Math_Radians(degrees));
+	nvgTranslate(vg, -x, -y);
+
+	// World Mouse values are now invalid
+	CP_Input_SetWorldMouseDirty();
+}
+
 CP_API void CP_Settings_Translate(float x, float y)
 {
 	NVGcontext* vg = GetCPCore()->nvg;

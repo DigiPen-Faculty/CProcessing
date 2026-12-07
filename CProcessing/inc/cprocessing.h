@@ -140,6 +140,7 @@ CP_API void				CP_Settings_TextLetterSpacing		(float spacing);	// Extra pixels b
 CP_API void				CP_Settings_TextLineSpacing			(float spacing);	// Extra pixels between the lines of a text box
 CP_API void				CP_Settings_Scale					(float xScale, float yScale);
 CP_API void				CP_Settings_Rotate					(float degrees);	// Clockwise, around (0, 0)
+CP_API void				CP_Settings_RotateAround			(float x, float y, float degrees);	// Clockwise, around (x, y), which stays where it is: Translate, Rotate, Translate back
 CP_API void				CP_Settings_Translate				(float x, float y);
 CP_API void				CP_Settings_ApplyMatrix				(CP_Matrix matrix);
 CP_API void				CP_Settings_ResetMatrix				(void);
