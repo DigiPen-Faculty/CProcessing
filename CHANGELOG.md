@@ -91,6 +91,13 @@ Each change says what to do in an existing project.
   (a struct or union without a name, in your own code) can show up, and only
   in Visual Studio's default C mode: with `/std:c11` a nameless struct is
   standard C and not a warning.
+- **`CP_System_GetWindowFocus` is now `CP_System_IsWindowFocused`.** A function
+  that answers yes or no is `Get...` when there is a matching `Set...`
+  (`CP_System_GetVSync` and `CP_System_SetVSync`) and `Is...` when it can only
+  be read, like `CP_System_IsFullscreen`. Nothing sets the window's focus, so it
+  reads as a question. The rule is in `DESIGN.md` and CI checks it. In an
+  existing project, search and replace the name (whole words only); it works
+  the same.
 - **`CP_MAX_GAMEPADS` is a macro, not a `static const int`**, so it can size
   an array in C: `int connected[CP_MAX_GAMEPADS];` (a compile error before).
 - **`CP_Image_CreateFromData` takes `const CP_Color*`, not `const unsigned char*`**,
