@@ -25,6 +25,12 @@ void game_init(void)
 	// Set up the window, and anything else the game needs before it starts
 	CP_System_SetWindowSize(800, 600);
 	CP_System_SetWindowTitle("My Game");
+
+	// The icon in the window's title bar and taskbar: a PNG in the assets
+	// folder. Replace assets/icon.png with your own. (The game's file in
+	// Explorer gets its icon from icon.ico, which is separate: see "Giving
+	// your game an icon" in the documentation.)
+	CP_System_SetWindowIcon("assets/icon.png");
 }
 
 void game_update(void)

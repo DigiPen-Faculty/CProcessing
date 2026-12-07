@@ -1993,6 +1993,28 @@ static void Scn_SystemEngineState(void)
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture"); // just must not crash
 }
 
+// CP_System_SetWindowIcon must not crash on a good picture, no picture (back to
+// the default), an empty name, a missing file or a file that isn't a picture.
+// On Windows the window can be asked for its icon, so that is checked too.
+static void Scn_SystemWindowIcon(void)
+{
+	CP_Graphics_ClearBackground(WHITE);
+#ifdef _WIN32
+	HWND window = (HWND)CP_System_GetWindowHandle();
+#endif
+	CP_System_SetWindowIcon("assets/quadrants.png");
+#ifdef _WIN32
+	tier2_scalars.windowIconChecked = window != NULL;
+	tier2_scalars.windowIconSet = window != NULL && SendMessageW(window, WM_GETICON, ICON_BIG, 0) != 0;
+#endif
+	CP_System_SetWindowIcon(NULL);
+	CP_System_SetWindowIcon("");
+	CP_System_SetWindowIcon("assets/this_icon_does_not_exist.png");
+	CP_System_SetWindowIcon("assets/beep.wav"); // a sound, not a picture
+	CP_System_SetWindowIcon("assets/quadrants.png");
+	tier2_scalars.windowIconRan = true;
+}
+
 // A frame rate of 0 or less means no limit. 1 / 0 used to make the frame
 // limiter wait forever, so the scenarios after this one would never be
 // captured. ResetToBaseline puts 60 back for the next one.
@@ -2985,6 +3007,7 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_TEXT_LETTER_SPACING] = Scn_TextLetterSpacing,
 	[SCN_TEXT_LINE_SPACING] = Scn_TextLineSpacing,
 	[SCN_SYSTEM_ENGINE_STATE] = Scn_SystemEngineState,
+	[SCN_SYSTEM_WINDOW_ICON] = Scn_SystemWindowIcon,
 	[SCN_SYSTEM_FRAME_RATE_NO_LIMIT] = Scn_SystemFrameRateNoLimit,
 	[SCN_SYSTEM_STALL] = Scn_SystemStall,
 	[SCN_SYSTEM_DT_AFTER_STALL] = Scn_SystemDtAfterStall,

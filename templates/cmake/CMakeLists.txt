@@ -30,6 +30,12 @@ project(MyGame C)
 # when there is a .cpp file).
 file(GLOB GAME_SOURCES CONFIGURE_DEPENDS *.c *.cpp)
 list(FILTER GAME_SOURCES EXCLUDE REGEX "/gamestate_template[.]c$")
+if(WIN32)
+    # MyGame.rc gives the game its icon in Explorer, the taskbar and the title
+    # bar, from icon.ico: see "Giving your game an icon" in the documentation
+    enable_language(RC)
+    list(APPEND GAME_SOURCES MyGame.rc)
+endif()
 if(GAME_SOURCES MATCHES "[.]cpp")
     enable_language(CXX)
 endif()

@@ -29,6 +29,25 @@ void test_tier2_system_frame_rate_zero_means_no_limit(void)
 	TEST_ASSERT_EQUAL_INT(SCN_COUNT, tier2_scalars.scenariosCaptured);
 }
 
+// Scn_SystemWindowIcon gave CP_System_SetWindowIcon a picture, no picture, an
+// empty name, a file that isn't there and a file that isn't a picture
+void test_tier2_system_window_icon_survives_good_and_bad_files(void)
+{
+	TEST_ASSERT_TRUE(tier2_scalars.windowIconRan);
+	TEST_ASSERT_EQUAL_INT(SCN_COUNT, tier2_scalars.scenariosCaptured);
+}
+
+// On Windows the window can say whether it has an icon
+void test_tier2_system_window_icon_is_on_the_window(void)
+{
+#ifdef _WIN32
+	TEST_ASSERT_TRUE(tier2_scalars.windowIconChecked);
+	TEST_ASSERT_TRUE(tier2_scalars.windowIconSet);
+#else
+	TEST_PASS_MESSAGE("only Windows can be asked for a window's icon");
+#endif
+}
+
 // A window size chosen in init applies before the first update. (Where the
 // window system applies sizes later, as X11 and Wayland can, the first update
 // may still see the old one.)

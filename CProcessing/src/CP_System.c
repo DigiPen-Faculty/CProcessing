@@ -17,6 +17,8 @@
 #include "Internal_System.h"
 #include "Internal_Monitor.h"
 #include "Internal_GameStateLogic.h"
+#include "Internal_File.h"
+#include "stb_image.h" // reading the icon (declarations only: nanovg.c has the code)
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -33,6 +35,8 @@
 #elif defined(__APPLE__)
 	#define GLFW_EXPOSE_NATIVE_COCOA
 	#include "glfw3native.h"
+	#include <objc/message.h> // the Dock icon (see CP_SetDockIcon)
+	#include <objc/runtime.h>
 #elif defined(CP_HAS_X11)
 	#define GLFW_EXPOSE_NATIVE_X11
 	#include "glfw3native.h"
@@ -1360,6 +1364,85 @@ CP_API void CP_System_SetWindowTitle(const char* title)
 	}
 }
 
+// The icon asked for with CP_System_SetWindowIcon. It is kept, so a call made
+// before CP_Engine_Run (when there is no window yet) takes effect when the
+// window opens.
+static char _windowIconPath[CP_PATH_MAX] = "";
+
+#if defined(__APPLE__)
+// macOS windows have no icon of their own: the program has one, shown in the
+// Dock and in the app switcher. A program started from the terminal has none
+// unless it's set from code, so this does what [NSApp setApplicationIconImage:]
+// does, through the Objective-C runtime (this file is C).
+static void CP_SetDockIcon(const char* path)
+{
+	id string = ((id (*)(id, SEL, const char*))objc_msgSend)((id)objc_getClass("NSString"), sel_registerName("stringWithUTF8String:"), path);
+	id image = ((id (*)(id, SEL))objc_msgSend)((id)objc_getClass("NSImage"), sel_registerName("alloc"));
+	image = ((id (*)(id, SEL, id))objc_msgSend)(image, sel_registerName("initWithContentsOfFile:"), string);
+	if (image)
+	{
+		id app = ((id (*)(id, SEL))objc_msgSend)((id)objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
+		((void (*)(id, SEL, id))objc_msgSend)(app, sel_registerName("setApplicationIconImage:"), image);
+		((void (*)(id, SEL))objc_msgSend)(image, sel_registerName("release"));
+	}
+}
+#endif
+
+static void CP_ApplyWindowIcon(void)
+{
+	if (!_CORE.window)
+	{
+		return;
+	}
+
+	if (_windowIconPath[0] == '\0')
+	{
+#if !defined(__APPLE__)
+		// Back to the default icon (on Windows, the one in the program's
+		// resources, if it has one)
+		if (glfwGetPlatform() != GLFW_PLATFORM_WAYLAND)
+		{
+			glfwSetWindowIcon(_CORE.window, 0, NULL);
+		}
+#endif
+		return;
+	}
+
+	char resolved[CP_PATH_MAX];
+	const char* path = file_resolveAssetPath(_windowIconPath, resolved, sizeof(resolved));
+	int width = 0;
+	int height = 0;
+	int channels = 0;
+	unsigned char* pixels = stbi_load(path, &width, &height, &channels, 4);
+	if (!pixels)
+	{
+		file_warnLoadFailed("CP_System_SetWindowIcon", _windowIconPath, "an image", "PNG, JPEG, BMP and TGA files");
+		return;
+	}
+
+#if defined(__APPLE__)
+	CP_SetDockIcon(path);
+#else
+	// Wayland has no way to set a window's icon from the program: it takes
+	// it from the program's .desktop file, so there is nothing to do there
+	if (glfwGetPlatform() != GLFW_PLATFORM_WAYLAND)
+	{
+		GLFWimage image;
+		image.width = width;
+		image.height = height;
+		image.pixels = pixels;
+		glfwSetWindowIcon(_CORE.window, 1, &image);
+	}
+#endif
+	stbi_image_free(pixels);
+}
+
+CP_API void CP_System_SetWindowIcon(const char* filepath)
+{
+	CP_StringCopy(_windowIconPath, sizeof(_windowIconPath), filepath ? filepath : "");
+	CP_ApplyWindowIcon();
+}
+
 CP_API bool CP_System_GetWindowFocus(void)
 {
 	return _CORE.window && glfwGetWindowAttrib(_CORE.window, GLFW_FOCUSED);
@@ -1676,6 +1759,7 @@ void CP_Initialize(void)
 	}
 
 	_CORE.hwnd = CP_GetNativeWindowHandle(_CORE.window);
+	CP_ApplyWindowIcon();
 
 	glfwMakeContextCurrent(_CORE.window);
 	// Load GL through GLFW so the right loader is used for whichever context

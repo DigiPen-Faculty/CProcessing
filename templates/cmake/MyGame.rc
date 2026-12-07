@@ -1,0 +1,5 @@
+// The game's icon on Windows. The name has to be GLFW_ICON, exactly: that is
+// the name the window library looks for, and it uses the icon for the game's
+// file in Explorer, the taskbar and the title bar. Replace icon.ico with your
+// own (see "Giving your game an icon" in the documentation).
+GLFW_ICON ICON "icon.ico"
