@@ -31,7 +31,7 @@ FILE_PATTERNS = [
     (re.compile(r"^\.[A-Za-z0-9_.-]+$"), "a dot-file"),
     (re.compile(r"^[A-Z][A-Z0-9_]*(\.[a-z]+)?$"), "a document with an ALL-CAPS name (README.md, LICENSE, ...)"),
     (re.compile(r"^CMakeLists\.txt$"), "CMake looks for this name"),
-    (re.compile(r"^(CProcessing|MyGame)(_[A-Za-z0-9]+)*\.(sln|vcxproj|vcxproj\.filters)$"), "a Visual Studio project, named after the product"),
+    (re.compile(r"^(CProcessing|MyGame)(_[A-Za-z0-9]+)*\.(sln|vcxproj|vcxproj\.filters|rc)$"), "a Visual Studio project or its resource file, named after the product"),
 ]
 
 # Names that mirror the API: CP_Color.c holds CP_Color_* (see check_api_names.py).

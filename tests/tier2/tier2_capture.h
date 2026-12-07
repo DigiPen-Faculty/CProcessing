@@ -133,6 +133,7 @@ typedef enum
 	SCN_TEXT_LETTER_SPACING,
 	SCN_TEXT_LINE_SPACING,
 	SCN_SYSTEM_ENGINE_STATE,
+	SCN_SYSTEM_WINDOW_ICON,
 	// Not last: the frames after it show the frame limiter didn't hang
 	SCN_SYSTEM_FRAME_RATE_NO_LIMIT,
 	SCN_SYSTEM_STALL,
@@ -217,6 +218,9 @@ typedef struct
 	bool soundAndStreamDiffer;
 	bool sharedSoundReloadSame;
 	bool frameRateNoLimitSet; // SetFrameRate(0) and (-30) ran
+	bool windowIconRan;       // SetWindowIcon with a picture, no picture and bad paths ran
+	bool windowIconChecked;   // the window could be asked for its icon (Windows only)
+	bool windowIconSet;       // and it had one after a good picture was given
 	float secondsBeforeStall; // CP_System_GetSeconds as the 0.3 s stall began
 	float secondsAfterStall;  // and in the frame after it
 	float dtAfterStall;       // CP_System_GetDt in the frame after the stall

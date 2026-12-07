@@ -96,6 +96,7 @@ more than their title.
 | Example | What it shows |
 |---|---|
 | [window_options.c](window_options.c) | Fullscreen, a resizable window, the window in the middle of the display, vsync, the frame rate limit, the mouse cursor modes and a console for printf, with keys to change them. The display's size and refresh rate, and the frame count. |
+| [window_icon.c](window_icon.c) | The window's icon from a PNG file, and an icon drawn in code that shows the score, so it can be read in the taskbar while the window is minimized. |
 
 ## Looking for...
 
@@ -199,6 +200,7 @@ Tricks that live inside an example about something bigger.
 | The window in the middle of the display; the display's size | [window_options.c](window_options.c) (`CP_System_SetWindowPosition`) |
 | Hiding the mouse cursor; mouse look | [window_options.c](window_options.c) (`CP_System_SetCursorMode`) |
 | A console window for printf | [window_options.c](window_options.c) (`CP_System_ShowConsole`) |
+| The window's icon in the title bar and taskbar; an icon that changes | [window_icon.c](window_icon.c) (`CP_System_SetWindowIcon`) |
 
 ## Examples and lessons
 

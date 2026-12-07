@@ -220,6 +220,27 @@ Each change says what to do in an existing project.
 
 ### Added
 
+- **A window icon: `CP_System_SetWindowIcon`, and an icon in the templates.**
+  `CP_System_SetWindowIcon("assets/icon.png")` gives the window an icon from
+  a PNG, JPEG, BMP or TGA file (a PNG is best), and can be called before
+  `CP_Engine_Run`, like `CP_System_SetWindowTitle`, or while the program runs.
+  It shows in the title bar and taskbar on Windows and Linux (X11); on macOS,
+  where windows have no icon, it sets the Dock's. Wayland can't set a window's
+  icon from a program, so there it does nothing. A file that is missing or isn't
+  a picture says so, once; `NULL` goes back to the default icon.
+  - The Visual Studio template and the CMake starter now have `icon.ico`,
+    `MyGame.rc` (one line, `GLFW_ICON ICON "icon.ico"`) and
+    `assets/icon.png`: a "CP" in a square, for you to replace. The resource
+    file gives the game's file in Explorer, the taskbar and the title bar their
+    icon before any code runs. The name must be `GLFW_ICON`: Visual Studio's own
+    `IDI_ICON1` is only used for the file in Explorer.
+  - `examples/window_icon.c` draws an icon in code, a badge with the score,
+    saves it as a PNG and gives it to the window.
+  - `tools/make_icon.py` draws the template icon, as `icon.png` and `icon.ico`
+    (16 to 256 pixels).
+  - The wiki's "Giving your game an icon" explains the files, the resource
+    file, an installer's icons, and what an app bundle (macOS) and a `.desktop`
+    file (Linux) are for. Signing a game is described there, not provided.
 - **Messages when an image, sound or font doesn't load.** A load that fails
   still gives `NULL`, and now says why, once for each file: the file isn't
   there (with the folders it looked in), it is there but isn't a kind

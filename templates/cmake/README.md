@@ -11,7 +11,8 @@ Studio template instead (`CProcessingTemplate.zip` on the
 |---|---|
 | `main.c` | Your game. Every `.c` and `.cpp` file in this folder is built into it, except `gamestate_template.c`. |
 | `gamestate_template.c` and `.h` | A blank game state to copy and rename, for a game with a menu, levels and so on. It is built once you rename the copy. See Project 6, "A game in many files", in the documentation. |
-| `assets/` | Images, sounds and fonts. Each build copies it next to the game. |
+| `assets/` | Images, sounds and fonts. Each build copies it next to the game. `assets/icon.png` is the window's icon (see `CP_System_SetWindowIcon` in `main.c`). |
+| `icon.ico` and `MyGame.rc` | The game's icon on Windows: in Explorer, the taskbar and the title bar. Replace `icon.ico` with your own. See "Giving your game an icon" in the documentation. |
 | `CMakeLists.txt` | The build. Change `MyGame` in `project(MyGame C)` to rename the game. |
 | `CProcessing/` | The CProcessing library, already built. Only in the Linux and macOS release packages. |
 | `examples/` | Small complete programs to read, run and copy from. Only in the release packages. |

@@ -83,6 +83,7 @@ CP_API int				CP_System_GetDisplayHeight			(void);
 CP_API int				CP_System_GetDisplayRefreshRate		(void);
 CP_API CP_WindowHandle	CP_System_GetWindowHandle			(void);
 CP_API void				CP_System_SetWindowTitle			(const char* title);
+CP_API void				CP_System_SetWindowIcon				(const char* filepath);	// A PNG file: the window's icon in the title bar and taskbar (the Dock on macOS)
 CP_API bool				CP_System_IsWindowFocused			(void);
 CP_API void				CP_System_SetWindowResizable		(bool resizable);
 CP_API bool				CP_System_GetWindowResizable		(void);
