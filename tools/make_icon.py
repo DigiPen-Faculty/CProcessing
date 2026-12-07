@@ -117,10 +117,10 @@ def main():
         folders = {"ico": [args.out], "png": [args.out]}
     else:
         # The Visual Studio template and the CMake starter each have the .ico;
-        # the PNG is in the assets folder, which the CMake packages copy too
+        # the PNG is in each assets folder (the CMake packages also copy the Visual Studio one)
         folders = {
             "ico": [os.path.join(root, "templates", "vs"), os.path.join(root, "templates", "cmake")],
-            "png": [os.path.join(root, "templates", "vs", "assets")],
+            "png": [os.path.join(root, "templates", "vs", "assets"), os.path.join(root, "templates", "cmake", "assets")],
         }
     for folder in folders["png"]:
         os.makedirs(folder, exist_ok=True)
