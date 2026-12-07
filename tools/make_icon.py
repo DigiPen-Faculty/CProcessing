@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 DigiPen Institute of Technology and CProcessing contributors
+
 """Draws the CProcessing starter icon: a bold "CP" in a rounded square.
 
     python tools/make_icon.py            # rewrites the icon files in templates/
