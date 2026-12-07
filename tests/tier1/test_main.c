@@ -234,26 +234,17 @@ int main(void)
 	// test_internal_game_state_logic.c
 	RUN_TEST(test_gamestate_first_set_runs_init);
 	RUN_TEST(test_gamestate_set_exits_then_inits);
+	RUN_TEST(test_gamestate_the_new_state_is_current_after_a_set);
 	RUN_TEST(test_gamestate_set_to_the_same_state_does_nothing);
 	RUN_TEST(test_gamestate_forced_set_restarts_the_same_state);
-	RUN_TEST(test_gamestate_push_runs_only_the_new_init);
-	RUN_TEST(test_gamestate_pop_runs_only_the_top_exit);
-	RUN_TEST(test_gamestate_pop_with_one_state_is_ignored);
-	RUN_TEST(test_gamestate_set_from_a_pause_exits_every_state_from_the_top);
-	RUN_TEST(test_gamestate_set_with_a_stack_of_the_same_state_still_changes);
-	RUN_TEST(test_gamestate_leave_all_exits_from_the_top);
-	RUN_TEST(test_gamestate_pushes_and_pops_apply_in_order);
-	RUN_TEST(test_gamestate_a_set_drops_what_was_asked_before_it);
-	RUN_TEST(test_gamestate_the_last_set_wins);
+	RUN_TEST(test_gamestate_nothing_is_applied_until_something_is_asked);
+	RUN_TEST(test_gamestate_the_last_request_wins);
+	RUN_TEST(test_gamestate_a_forced_request_replaces_an_earlier_set);
 	RUN_TEST(test_gamestate_requests_without_update_are_ignored);
-	RUN_TEST(test_gamestate_requests_made_while_applying_wait_for_the_next_frame);
-	RUN_TEST(test_gamestate_stack_and_queue_limits);
-	RUN_TEST(test_gamestate_which_states_run);
-	RUN_TEST(test_gamestate_which_states_are_seen);
-	RUN_TEST(test_gamestate_a_set_state_starts_with_the_default_pass_through);
-	RUN_TEST(test_gamestate_pass_throughs_combine);
-	RUN_TEST(test_gamestate_pop_from_below_the_top_takes_the_states_above_too);
-	RUN_TEST(test_gamestate_pop_from_a_state_that_left_does_nothing);
+	RUN_TEST(test_gamestate_an_ignored_request_keeps_the_one_before_it);
+	RUN_TEST(test_gamestate_a_request_made_while_applying_waits_for_the_next_frame);
+	RUN_TEST(test_gamestate_end_runs_the_exit_once);
+	RUN_TEST(test_gamestate_end_with_no_state_does_nothing);
 
 	// test_internal_sound_logic.c
 	RUN_TEST(test_soundlogic_combine_multiplies);

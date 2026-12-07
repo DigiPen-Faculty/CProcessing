@@ -87,18 +87,6 @@ typedef void(*CP_FunctionPtr)(void);
 //			Linux   - X11 Window id (cast to a pointer) or NULL under Wayland
 typedef void* CP_WindowHandle;
 
-//		PassThrough - what a game state lets the states under it do
-//		Input never passes through: only the top state gets it
-//		(Bits, not an enum type, so they combine with | in C++ too)
-typedef unsigned int CP_PASSTHROUGH;
-enum
-{
-	CP_PASSTHROUGH_NONE		= 0,		// the states exist, but don't run and can't be seen
-	CP_PASSTHROUGH_UPDATE	= 1 << 0,	// their update functions keep running
-	CP_PASSTHROUGH_VISIBLE	= 1 << 1,	// Default: they can be seen (frozen picture, if not updating)
-	CP_PASSTHROUGH_ALL		= CP_PASSTHROUGH_UPDATE | CP_PASSTHROUGH_VISIBLE	// they keep running and drawing
-};
-
 
 //---------------------------------------------------------
 // COLOR:

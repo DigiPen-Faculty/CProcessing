@@ -79,9 +79,9 @@ the library in a way that costs them, never just to be tidy.
 * **`Advanced`** means *the same function with every option*: a gamepad
   number, a volume, pitch, loop and group, a window size. The plain function
   is the common case, with sensible defaults.
-* A name says what it means where it's used: `CP_PASSTHROUGH_VISIBLE`
-  describes what passes through to the states below a game state, so it's
-  named after the pass-through, not after a state.
+* A name says what it means where it's used: `CP_POSITION_CENTER`
+  describes where the given position points (the middle), for rectangles
+  and images alike, so it's named after the position, not after a shape.
 
 ### Units
 

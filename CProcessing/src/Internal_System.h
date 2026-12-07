@@ -192,8 +192,6 @@ bool CP_Engine_IsStarted(void);
 // per function (a draw call or transform then does nothing) and gives false.
 bool CP_Engine_CanDraw(const char* function);
 #define CP_CAN_DRAW() CP_Engine_CanDraw(__func__)
-// Forget a freed font in every game state's saved settings (CP_Text.c)
-void CP_GameStates_ForgetFont(CP_Font font);
 void CP_ApplyWindowSizeChosenInInit(void);
 void CP_FrameEnd(void);
 
