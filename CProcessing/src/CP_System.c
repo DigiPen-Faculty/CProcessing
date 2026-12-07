@@ -1360,7 +1360,7 @@ CP_API void CP_System_SetWindowTitle(const char* title)
 	}
 }
 
-CP_API bool CP_System_GetWindowFocus(void)
+CP_API bool CP_System_IsWindowFocused(void)
 {
 	return _CORE.window && glfwGetWindowAttrib(_CORE.window, GLFW_FOCUSED);
 }

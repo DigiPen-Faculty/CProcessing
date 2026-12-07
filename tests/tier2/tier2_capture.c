@@ -1982,7 +1982,7 @@ static void Scn_SystemEngineState(void)
 	tier2_scalars.millisSample = CP_System_GetMillis();
 	tier2_scalars.secondsSample = CP_System_GetSeconds();
 	tier2_scalars.frameRateSample = CP_System_GetFrameRate();
-	tier2_scalars.windowFocusSample = CP_System_GetWindowFocus();
+	tier2_scalars.windowFocusSample = CP_System_IsWindowFocused();
 	tier2_scalars.displayWidth = CP_System_GetDisplayWidth();
 	tier2_scalars.displayHeight = CP_System_GetDisplayHeight();
 	tier2_scalars.displayRefreshRate = CP_System_GetDisplayRefreshRate();
@@ -3145,7 +3145,7 @@ void tier2_RunCaptureOnce(void)
 	tier2_scalars.cursorVisibleBeforeRun = CP_System_GetCursorVisible();
 	tier2_scalars.cursorModeBeforeRun = CP_System_GetCursorMode();
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture");
-	tier2_scalars.windowFocusBeforeRun = CP_System_GetWindowFocus();
+	tier2_scalars.windowFocusBeforeRun = CP_System_IsWindowFocused();
 	tier2_scalars.displayRefreshRateBeforeRun = CP_System_GetDisplayRefreshRate();
 	CP_Engine_Terminate(); // nothing to terminate yet: must not stop the run below
 	CP_System_ShowConsole(true);

@@ -68,8 +68,14 @@ the library in a way that costs them, never just to be tidy.
 * `CP_Area_VerbNoun`: `CP_Graphics_DrawCircle`, `CP_Sound_SetGroupVolume`.
   Everything public starts with `CP_` (checked against the source by
   `tools/check_api_names.py`).
-* `Get` and `Set` come in pairs. A function that answers yes or no reads as a
-  question: `CP_System_IsFullscreen`, `CP_System_GetCursorVisible`.
+* `Get` and `Set` come in pairs. A function that answers yes or no follows one
+  rule: if the thing can be set, the reader is `Get`, to match the setter
+  (`CP_System_GetVSync` with `CP_System_SetVSync`, and `CP_System_GetCursorVisible`
+  with `CP_System_ShowCursor`). If it can only be read, it's a question with
+  `Is`: `CP_System_IsFullscreen`, `CP_System_IsWindowFocused`,
+  `CP_Sound_IsPlaying`. `tools/check_api_names.py` checks this in CI. The input
+  functions are named for what happened instead: `CP_Input_KeyDown`,
+  `CP_Input_MouseClicked`.
 * **`Advanced`** means *the same function with every option*: a gamepad
   number, a volume, pitch, loop and group, a window size. The plain function
   is the common case, with sensible defaults.
