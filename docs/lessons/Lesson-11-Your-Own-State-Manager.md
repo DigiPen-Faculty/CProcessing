@@ -4,7 +4,7 @@
 
 **You will make:** the game states of lesson 9, **written by you**: a small stack of screens, with a menu, a game, a pause, and a "really quit?" box on top of the pause. The game is **Catch**: move the mouse to catch the falling stars.
 
-**You will learn:** how a stack of states works inside, with arrays, structs and functions you already know; why `Push`, `Pop` and `SetNext` only ask for a change; why the top state gets all the input; and what the engine's game states do for you that your own can't.
+**You will learn:** how a stack of states works inside, with arrays, structs and functions you already know; why `Push`, `Pop` and `SetNext` only ask for a change; why the top state gets all the input; and what the engine's game states do for you that your own can't, and what yours can do that they don't.
 
 **Time:** about 60 minutes. This lesson is an extra: you can make games without it.
 
@@ -18,11 +18,11 @@ The finished program is in your template, and on GitHub, as [examples/lessons/11
 
 ## Step 1: Why build one
 
-CProcessing has game states with a stack. You have used them: `SetNextGameState` clears the table and puts down a card, `PushGameState` puts a card on top, `PopGameState` takes it off. They work, and **for most games you should use them.**
+CProcessing has game states, one at a time. You have used them: `SetNextGameState` clears the table and puts down a card, and a pause is a card you go to and come back from without starting the game over (lesson 9). They work, and **for most games you should use them.** What they don't have is a *stack*: a pause doesn't remember what it was put on top of, or a "really quit?" box on top of the pause. The manager you build here does.
 
 So why build your own? Three reasons:
 
-* **To understand it.** A stack of states looks like magic until you have made one. Then you know what a push really is, and why a pause doesn't run the game's exit.
+* **To understand it.** A stack of states looks like magic until you have made one. Then you know what a push really is, and why a pause on a stack doesn't run the game's exit.
 * **To change the rules.** Maybe your game wants a different draw order, or a box that stops everything under it. When you have written the manager, it's yours to change.
 * **Other tools do it.** Game engines have the same thing, often called a scene or state manager. Once you've written one, you know what to look for.
 
@@ -188,12 +188,12 @@ The manager you wrote has the same ideas as the engine's, but not everything. Wh
 
 | | Your manager | CProcessing's states |
 |---|---|---|
-| A paused game stays visible | Every screen's draw is called every frame | Each state's picture is kept on a layer of its own, so a state can draw in its update |
-| Drawing settings | Save and Restore around each draw | Each state has its own |
-| What's under a box | Frozen, or you add a flag | `CP_Engine_SetGameStatePassThrough` chooses stopped or running, visible or hidden |
-| Starting and ending | `Screens_ExitAll` when the program ends | The engine ends every state on the stack |
+| A paused game stays visible | Every screen's draw is called every frame | The canvas keeps the last picture, so a state can draw in its update, and the pause draws over what's there |
+| Several at once | A stack: a box on top of a pause on top of a game | One at a time. Anything more you build, like this |
+| Drawing settings | Save and Restore around each draw | Kept as they are from one state to the next |
+| Starting and ending | `Screens_ExitAll` when the program ends | The engine ends the current state |
 
-The first row is the big one. **The engine's layers are what let lesson 9 draw in `update` at all.** Without them, you need a separate draw function, which is how most game engines are written, and is why the screens here have one.
+The first row is the big one. **The engine's canvas is what lets lesson 9 draw in `update` at all.** Without it, you need a separate draw function, which is how most game engines are written, and is why the screens here have one. The second row is what this lesson gives you back: the engine's states are simpler on purpose, and a stack is one way to add more.
 
 So when would you use your own? When you want a design that isn't the engine's (a different draw order, screens that draw themselves into a texture, ...) or when you want to know how it works. Otherwise, the engine's.
 
@@ -204,7 +204,7 @@ So when would you use your own? When you want a design that isn't the engine's (
 Pick two or more.
 
 1. **How to play.** Add a screen reached from the menu with H, and a way back. It needs its functions, a declaration at the top and a `Screen` variable. Should it be a `Set` or a `Push`?
-2. **A box over a running game.** Add a field `bool coverRuns` to the struct. When the screen on top has it set, `Screens_Update` updates the screen under it too. Make a "level up" box that the game keeps running under, as lesson 9 and the examples do with `CP_PASSTHROUGH_ALL`. (What about input? The screen under it must not see keys.)
+2. **A box over a running game.** Add a field `bool coverRuns` to the struct. When the screen on top has it set, `Screens_Update` updates the screen under it too. Make a "level up" box that the game keeps running under, as `state_effects.c` does with a flag in the game. (What about input? The screen under it must not see keys.)
 3. **A fade.** Give each screen the seconds since it began (an array next to the stack, set to 0 in `Screens_Enter`), and use it to fade the pause's cover in.
 4. **Replace.** Write `Screens_Replace(screen)`: take off the top screen and put another in its place, in one request. When is that different from a Pop and a Push?
 5. **Skip what you can't see.** A screen that covers everything (the menu) makes the draws under it a waste. Add a field `opaque`, and make the draw loop start at the top-most opaque screen.

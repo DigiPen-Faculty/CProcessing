@@ -91,8 +91,7 @@ CP_API void CP_Graphics_ClearBackground(CP_Color c)
 	const float a = c.a / 255.0f;
 	if (CP_Canvas_IsPremultiplied())
 	{
-		// a state pushed on top of another draws on a layer that is blended
-		// over the ones below, with premultiplied alpha, as NanoVG draws
+		// drawing into an image: it holds premultiplied alpha, as NanoVG draws
 		glClearColor(c.r / 255.0f * a, c.g / 255.0f * a, c.b / 255.0f * a, a);
 	}
 	else

@@ -258,36 +258,16 @@ Each change says what to do in an existing project.
   gradients, images and text, like the tint. `sprite_animation.c` flashes
   with it, instead of drawing a white copy of the sprite sheet over the
   sprite (which also left a thin line of the sprite's color at its edges).
-- **A stack of game states, for pause menus and more:** think of states as
-  cards on a table. `CP_Engine_SetNextGameState` clears the table and puts
-  down a new card, as it always has: use it for a new part of the game.
-  `CP_Engine_PushGameState` puts a card on top of the others: use it when the
-  game stays where it is but something comes up, like a pause menu or a
-  dialog box. The states underneath stop, without their exits running, and
-  stay visible behind the new one. `CP_Engine_PopGameState` takes the card
-  off again, and the state underneath carries on where it was, without its
-  init running. So a pause menu is a state of its own that shows the frozen
-  game behind it, with no flags.
-  - `CP_Engine_PopGameState` takes off the state that calls it, with any
-    states above it.
-  - When the program ends, every state on the stack exits, not only the top
-    one.
-  - Each state keeps its own drawing settings while another state draws.
-  - Only the top state gets input.
-  - `CP_Engine_SetGameStatePassThrough` lets a state choose what the states
-    under it do, usually in its init:
-    - `CP_PASSTHROUGH_VISIBLE`, the default: they stop and stay visible;
-    - `CP_PASSTHROUGH_ALL`: they keep running and drawing, without input, for
-      a dialog over a world that keeps moving;
-    - `CP_PASSTHROUGH_NONE`: they stop and can't be seen, for a page that
-      fills the window.
-    
-    The values are bits (`CP_PASSTHROUGH_UPDATE`, `CP_PASSTHROUGH_VISIBLE`),
-    and a state under several gets only what all of them let through.
-  - `CP_Engine_GetGameStateDepth`, `CP_Engine_IsTopGameState` and
-    `CP_Engine_GetGameStateTime` tell a state about itself.
-    `CP_Engine_GetGameStateTime` gives the seconds a state has run, not
-    counting time spent stopped.
+- **Game states: pausing, and a clock for each state.** A pause is a state of
+  its own that you go to and come back from, and what keeps the game as it
+  was is not cleaning it up:
+  - the game's exit function does nothing, so its values are kept, and the
+    canvas still holds its last picture when the pause's init runs, so the
+    pause can draw a cover over it or take a screenshot of it;
+  - the way back is `CP_Engine_SetNextGameState(NULL, game_update,
+    game_exit)`, with `NULL` where the game's init goes, so nothing is reset.
+  - `CP_Engine_GetGameStateTime` gives the seconds since the current state's
+    init ran, counted in `CP_System_GetDt`, so it follows the game.
   - A change asked for in an init or exit function now happens in the next
     frame. Before, it was lost.
 - **Drawing into an image:** `CP_Image_Create(width, height)` makes a blank,
@@ -300,19 +280,15 @@ Each change says what to do in an existing project.
   a minimap, a trail that fades, a picture to save as a screenshot.
   `CP_Image_GetPixelData` and `UpdatePixelData` work on these images as on
   any other.
-- **`examples/state_stack.c`** shows the stack, pass-through, a HUD drawn by
-  a function, and an options page that changes the game under it. **`examples/state_effects.c`**
-  shows effects written with ordinary CProcessing functions: easing into
-  slow motion under a level-up box (a time scale of your own, and the
-  sound's pitch), and turning the music down under a pause, with the
-  frozen game blurred or pixelated behind it (a screenshot in the pause's
-  init is the picture below it, drawn small and stretched back up).
-  **`examples/transitions.c`** animates changes of state (fade, crossfade,
-  slides, and one the program draws) with a small helper to copy: it takes
-  a screenshot of the old state and draws it over the new one from the
-  post-update function. The old state's exit still runs before the new
-  state's init. `examples/game_states.c` now pauses
-  by pushing a state, not with a flag.
+- **`examples/pause_menu.c`** is a game with a pause menu (Resume, Restart,
+  Quit), chosen with the mouse or the keyboard, over a screenshot of the
+  frozen game. **`examples/state_effects.c`** shows effects written with
+  ordinary CProcessing functions: easing into slow motion under a level-up
+  box (a time scale of your own, and the sound's pitch), and turning the
+  music down under a pause, with the frozen game blurred or pixelated
+  behind it (a screenshot in the pause's init, drawn small and stretched
+  back up). `examples/game_states.c` now pauses with a state of its own, not
+  with a flag.
 - **Window and frame rate options:** `CP_System_SetWindowResizable` lets the
   player resize the window (drawing follows the new size), `CP_System_SetVSync`
   turns vsync on, `CP_System_IsFullscreen` tells if the window is fullscreen,
@@ -347,7 +323,7 @@ Each change says what to do in an existing project.
   joined by lines, with a glow from `CP_BLEND_ADD`. The particles are an
   array of structs with a count, added and removed without `malloc`, and
   spawned at the same rate at any frame rate. It replaces the dancing lines
-  demo and the trail in state_stack.c.
+  demo.
 - **Gamepads, `examples/gamepad.c`:** every button, stick and trigger of up
   to 4 gamepads at once, which one the functions without Advanced read,
   what happens to the indexes when one is unplugged, and a player for each
@@ -425,8 +401,6 @@ Each change says what to do in an existing project.
   - `collision.c`: a circle check without a square root (`CP_Math_Square`).
   - `game_states.c`: F11 for fullscreen in every state
     (`CP_Engine_SetPreUpdateFunction`).
-  - `state_stack.c`: the HUD knows when the keys go to the hint
-    (`CP_Engine_IsTopGameState`).
   - `gamepad.c`: A on the default gamepad, counted with
     `CP_Input_GamepadTriggered` and `CP_Input_GamepadReleased`.
 - **Control one sound while it plays:** `CP_Sound_Play` and

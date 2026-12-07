@@ -12,7 +12,7 @@ A splash screen is the first thing a program shows: a logo that fades in, stays 
 
 **You need:** the CProcessing template, built and running once ([Your first program](Your-first-program)). The template's `assets` folder has the DigiPen logo in three colors. Any image works the same way.
 
-The finished program is in your template, and on GitHub, as [examples/projects/01_splash_screen/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/01_splash_screen/main.c) ([how to run it](Examples#running-an-example)). [Lesson 7](Lesson-07-Images-and-Animation) goes further with pictures (sprite sheets and animation), the [easing example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/easing.c) has curves that make a slide start and stop gently, and the [transitions example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/transitions.c) fades from one game state to the next.
+The finished program is in your template, and on GitHub, as [examples/projects/01_splash_screen/main.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/projects/01_splash_screen/main.c) ([how to run it](Examples#running-an-example)). [Lesson 7](Lesson-07-Images-and-Animation) goes further with pictures (sprite sheets and animation), the [easing example](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/easing.c) has curves that make a slide start and stop gently.
 
 **How to work: build it yourself.** Start from the template's `main.c`, type each step's code where it says, and run it. Some steps go wrong on purpose, so you see the message and learn to fix it. The finished program is there to check your work against.
 

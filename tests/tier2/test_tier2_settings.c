@@ -344,7 +344,6 @@ void test_tier2_settings_clip_is_gone_in_the_next_frame(void)
 
 void test_tier2_settings_clip_doesnt_reach_the_next_game_state(void)
 {
-	TEST_ASSERT_TRUE(tier2_scalars.clipStateBelowRanFirst);
 	assertColorWithin(2, kRed, tier2_SamplePixel(SCN_CLIP_NEW_STATE, 10, 100));
 	assertColorWithin(2, kRed, tier2_SamplePixel(SCN_CLIP_NEW_STATE, 100, 100));
 }
