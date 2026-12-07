@@ -33,7 +33,7 @@
 // - Give each particle a spin, and draw it as a small square.
 //
 // See also: random.c, for the random directions and colors; easing.c, to
-// change a particle's size along a curve; state_stack.c, for a game with
+// change a particle's size along a curve; game_states.c, for a game with
 // states to put these in.
 //
 // To run it, copy all of this text and paste it in place of everything in

@@ -474,7 +474,7 @@ void game_update(void)
 	// Leaving the window pauses every sound, and coming back resumes them
 	// all. Resuming everything also resumes what the menu or the player
 	// paused, so ApplyPauses pauses those again.
-	bool focused = CP_System_GetWindowFocus();
+	bool focused = CP_System_IsWindowFocused();
 	if (!focused && wasFocused)
 	{
 		CP_Sound_PauseAll();

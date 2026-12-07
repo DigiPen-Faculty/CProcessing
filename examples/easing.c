@@ -25,8 +25,8 @@
 // - Write your own: what does t * t * t * t look like? And 1 - t?
 // - Combine two: ease in for the first half, bounce for the second.
 //
-// See also: transitions.c and state_effects.c, which use easing for slides
-// and slow motion.
+// See also: state_effects.c, which uses easing for slow motion and fading
+// the music.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in

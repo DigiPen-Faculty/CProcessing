@@ -1982,7 +1982,7 @@ static void Scn_SystemEngineState(void)
 	tier2_scalars.millisSample = CP_System_GetMillis();
 	tier2_scalars.secondsSample = CP_System_GetSeconds();
 	tier2_scalars.frameRateSample = CP_System_GetFrameRate();
-	tier2_scalars.windowFocusSample = CP_System_GetWindowFocus();
+	tier2_scalars.windowFocusSample = CP_System_IsWindowFocused();
 	tier2_scalars.displayWidth = CP_System_GetDisplayWidth();
 	tier2_scalars.displayHeight = CP_System_GetDisplayHeight();
 	tier2_scalars.displayRefreshRate = CP_System_GetDisplayRefreshRate();
@@ -2124,173 +2124,103 @@ static void Scn_SoundRoundTrip(void)
 // gamepad migration, and is unit-tested directly in the Tier 1 project
 // (tests/tier1/test_cp_input_logic.c).
 //-------------------------
-// The game state stack. The harness (the bottom state) draws red and pushes
-// state A, which runs for a few frames while the harness is frozen (the
-// default pass-through):
-//   frame 0  A draws a half-black veil and a green square over the frozen
-//            red harness (captured as this scenario), and pushes B, which
-//            lets CP_PASSTHROUGH_ALL through
-//   frame 1  A runs under B, without input; B pops
-//   frame 2  A has its own settings back, and pushes C, which lets
-//            CP_PASSTHROUGH_NONE through
-//   frame 3  C draws nothing: everything under it is hidden (captured), pops
-//   frame 4  A pushes F, which lets CP_PASSTHROUGH_ALL through
-//   frame 5  A, running under F, pops: F and A both leave, and the harness
-//            carries on in the next frame
-static bool stackAwaitingResume = false;
-static int stackAFrame = 0;
-static const CP_Color kStackHarnessFill = { 10, 20, 30, 255 };
-static const CP_Color kStackAFill = { 0, 0, 255, 255 };
-CP_Color tier2_stackHiddenPixels[TIER2_CANVAS_SIZE * TIER2_CANVAS_SIZE];
+// Changing game states, in the real engine. The harness is one game state
+// and runs one scenario a frame. A scenario that needs states of its own asks
+// for them with CP_Engine_SetNextGameState, and the last one goes back to the
+// harness; the frames in between aren't counted, so the harness carries on
+// with the next scenario.
+static void HarnessInit(void);
+static void HarnessUpdate(void);
+static void HarnessExit(void);
+
+static const CP_Color kHarnessFill = { 10, 20, 30, 255 };
+static const CP_Color kStateAFill = { 0, 0, 255, 255 };
 
 static bool SameColor(CP_Color a, CP_Color b)
 {
 	return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 }
 
-static void StackLog(const char* what)
+static void GoBackToHarness(void)
 {
-	size_t used = strlen(tier2_scalars.stackLog);
-	snprintf(tier2_scalars.stackLog + used, sizeof(tier2_scalars.stackLog) - used, "%s%s", used ? " " : "", what);
+	// (the same three functions as the harness started with, and HarnessInit
+	// does nothing a second time)
+	CP_Engine_SetNextGameState(HarnessInit, HarnessUpdate, HarnessExit);
 }
 
-static void StackB_Init(void)
-{
-	StackLog("B.init");
-	CP_Engine_SetGameStatePassThrough(CP_PASSTHROUGH_ALL);
-	tier2_scalars.stackPushInheritsSettings = SameColor(CP_Settings_GetFill(), kStackAFill);
-}
-static void StackB_Update(void)
-{
-	CP_Settings_Fill(CP_Color_Create(255, 255, 0, 255)); // must not leak back into A
-	tier2_scalars.stackRunningStateIsTop = CP_Engine_IsTopGameState();
-	CP_Engine_PopGameState();
-}
-static void StackB_Exit(void) { StackLog("B.exit"); }
+// The harness draws red, sets a fill, and asks for state A. A runs two frames
+// and asks for B, which runs one frame and goes back to the harness. Each
+// state starts with the picture and the settings the last one left, and with
+// its own clock at zero.
+static CP_Color statePixels[TIER2_CANVAS_SIZE * TIER2_CANVAS_SIZE];
 
-static void StackC_Init(void)
+static void StateLog(const char* what)
 {
-	StackLog("C.init");
-	CP_Engine_SetGameStatePassThrough(CP_PASSTHROUGH_NONE);
+	size_t used = strlen(tier2_scalars.stateLog);
+	snprintf(tier2_scalars.stateLog + used, sizeof(tier2_scalars.stateLog) - used, "%s%s", used ? " " : "", what);
 }
-static void StackC_Update(void)
-{
-	CaptureInto(tier2_stackHiddenPixels);
-	CP_Engine_PopGameState();
-}
-static void StackC_Exit(void) { StackLog("C.exit"); }
 
-static void StackF_Init(void)
+static void StateB_Init(void)
 {
-	StackLog("F.init");
-	CP_Engine_SetGameStatePassThrough(CP_PASSTHROUGH_ALL);
+	StateLog("B.init");
+	tier2_scalars.stateTimeInInit = CP_Engine_GetGameStateTime(); // A has run two frames
+	tier2_scalars.stateStartsWithSettings = tier2_scalars.stateStartsWithSettings && SameColor(CP_Settings_GetFill(), kStateAFill);
 }
-static void StackF_Update(void) {}
-static void StackF_Exit(void) { StackLog("F.exit"); }
+static void StateB_Update(void) { GoBackToHarness(); }
+static void StateB_Exit(void) { StateLog("B.exit"); }
 
-static void StackA_Init(void)
+static int stateAFrame = 0;
+
+static void StateA_Init(void)
 {
-	StackLog("A.init");
-	tier2_scalars.stackDepthInPushedInit = CP_Engine_GetGameStateDepth();
-	stackAFrame = 0;
+	StateLog("A.init");
+	stateAFrame = 0;
+	tier2_scalars.stateStartsWithSettings = SameColor(CP_Settings_GetFill(), kHarnessFill);
 }
-static void StackA_Update(void)
+static void StateA_Update(void)
 {
-	++tier2_scalars.stackUpdatesOfFirstPushed;
-	if (!CP_Engine_IsTopGameState())
-	{
-		// running under B
-		++tier2_scalars.stackUpdatesWhileRunningBelow;
-		tier2_scalars.stackRunningBelowIsNotTop = true;
-		tier2_scalars.stackRunningBelowKeyMuted = !CP_Input_KeyDown(CP_KEY_ANY) && !CP_Input_MouseDown(CP_MOUSE_LEFT);
-		tier2_scalars.stackRunningBelowMouseX = CP_Input_GetMouseX();
-		if (tier2_scalars.stackRunningBelowMouseX != tier2_scalars.stackMouseXWhenCovered)
-		{
-			tier2_scalars.stackRunningBelowMouseMoved = true;
-		}
-		if (stackAFrame == 1)
-		{
-			tier2_scalars.stackRunningBelowWorldMouseX = CP_Input_GetMouseWorldX();
-		}
-		if (stackAFrame == 3)
-		{
-			// under F: takes F off too
-			CP_Engine_PopGameState();
-		}
-		return;
-	}
-	switch (stackAFrame++)
+	switch (stateAFrame++)
 	{
 	case 0:
-		// The pops before the push were refused as this frame began
-		EndMessages(tier2_scalars.messagePopLast, sizeof(tier2_scalars.messagePopLast));
-		CP_Graphics_ClearBackground(CP_Color_Create(0, 0, 0, 128));
-		CP_Settings_NoStroke();
-		CP_Settings_Fill(CP_Color_Create(0, 255, 0, 255));
-		CP_Graphics_DrawRect(100.0f, 100.0f, 50.0f, 50.0f);
-		CaptureCurrentFrame(SCN_GAMESTATE_STACK);
-		tier2_scalars.stackPushedIsTop = CP_Engine_IsTopGameState();
-		tier2_scalars.stackPushedTime = CP_Engine_GetGameStateTime();
-		CP_Settings_Fill(kStackAFill);
-		tier2_scalars.stackMouseXWhenCovered = CP_Input_GetMouseX();
-		// A camera moved when the push is asked for: the world mouse A sees
-		// under B is the one it saw here (the push happens next frame, when
-		// nothing is moved yet)
-		CP_Settings_Translate(37.0f, 0.0f);
-		tier2_scalars.stackMouseXWhenBCovered = CP_Input_GetMouseX();
-		tier2_scalars.stackWorldMouseXWhenCovered = CP_Input_GetMouseWorldX();
-		CP_Engine_PushGameState(StackB_Init, StackB_Update, StackB_Exit);
-		CP_Settings_ResetMatrix();
+		tier2_scalars.stateTimeFirstUpdate = CP_Engine_GetGameStateTime();
+		CaptureInto(statePixels);
+		tier2_scalars.stateStartsWithPicture = SameColor(statePixels[100 * TIER2_CANVAS_SIZE + 100], RED);
+		CP_Settings_Fill(kStateAFill);
 		break;
 	case 1:
-		tier2_scalars.stackSettingsBackAfterPop = SameColor(CP_Settings_GetFill(), kStackAFill);
-		CP_Engine_PushGameState(StackC_Init, StackC_Update, StackC_Exit);
-		break;
-	case 2:
-		// The real mouse may have moved since B covered A: A now keeps this one
-		tier2_scalars.stackMouseXWhenCovered = CP_Input_GetMouseX();
-		CP_Engine_PushGameState(StackF_Init, StackF_Update, StackF_Exit);
+		tier2_scalars.stateTimeSecondUpdate = CP_Engine_GetGameStateTime();
+		CP_Engine_SetNextGameState(StateB_Init, StateB_Update, StateB_Exit);
 		break;
 	default:
 		break;
 	}
 }
-static void StackA_Exit(void) { StackLog("A.exit"); }
+static void StateA_Exit(void) { StateLog("A.exit"); }
 
-static void Scn_GameStateStack(void)
+static void Scn_GameStateChange(void)
 {
 	CP_Graphics_ClearBackground(RED);
-	CP_Settings_Fill(kStackHarnessFill);
-	// Only one state: both pops are refused when they're applied, as the next
-	// frame begins, with one message (StackA_Update's first frame reads it)
-	BeginMessages();
-	CP_Engine_PopGameState();
-	CP_Engine_PopGameState();
-	CP_Engine_PushGameState(StackA_Init, StackA_Update, StackA_Exit);
-	stackAwaitingResume = true;
+	CP_Settings_Fill(kHarnessFill);
+	CP_Engine_SetNextGameState(StateA_Init, StateA_Update, StateA_Exit);
 }
 
 //-------------------------
-// A picture of one state drawn in the next, as examples/transitions.c does
-// for its crossfades and slides. The harness draws red and pushes D, which
-// clears its own layer to green and takes a screenshot: the whole picture,
-// which is D's green. D pushes E, which clears to blue and draws the
-// screenshot over it at half alpha (captured as this scenario), then pops,
-// and D pops in the frame after.
+// A picture of one state drawn in the next, as a crossfade or a slide does.
+// The harness draws red and asks for D, which clears to green and takes a
+// screenshot: the whole picture, which is D's green. D asks for E, which
+// clears to blue and draws the screenshot over it at half alpha (captured as
+// this scenario), then goes back to the harness.
 //
-// E's init also takes a screenshot. A pushed state's layer starts clear, so
-// that one is the picture below it (D's green), which is how a pause blurs
-// the game under it (examples/state_effects.c).
-static bool snapshotAwaitingResume = false;
-static int snapshotDFrame = 0;
+// E's init also takes a screenshot. A state starts with what the last one
+// drew, so that one is D's green.
 static CP_Image snapshotImage = NULL;
 static CP_Color snapshotBelowPixels[TIER2_CANVAS_SIZE * TIER2_CANVAS_SIZE];
 
 static void SnapshotE_Init(void)
 {
 	CaptureInto(snapshotBelowPixels);
-	tier2_scalars.snapshotInPushedInitCenter = snapshotBelowPixels[100 * TIER2_CANVAS_SIZE + 100];
-	tier2_scalars.snapshotInPushedInitCorner = snapshotBelowPixels[190 * TIER2_CANVAS_SIZE + 10];
+	tier2_scalars.snapshotInNextInitCenter = snapshotBelowPixels[100 * TIER2_CANVAS_SIZE + 100];
+	tier2_scalars.snapshotInNextInitCorner = snapshotBelowPixels[190 * TIER2_CANVAS_SIZE + 10];
 }
 
 static void SnapshotE_Update(void)
@@ -2300,83 +2230,47 @@ static void SnapshotE_Update(void)
 	CP_Image_Draw(snapshotImage, 0.0f, 0.0f, (float)TIER2_CANVAS_SIZE, (float)TIER2_CANVAS_SIZE, 128);
 	CaptureCurrentFrame(SCN_GAMESTATE_SNAPSHOT);
 	CP_Image_Free(&snapshotImage);
-	CP_Engine_PopGameState();
+	GoBackToHarness();
 }
 
-static void SnapshotD_Init(void) { snapshotDFrame = 0; }
 static void SnapshotD_Update(void)
 {
-	switch (snapshotDFrame++)
-	{
-	case 0:
-		CP_Graphics_ClearBackground(CP_Color_Create(0, 255, 0, 255));
-		snapshotImage = CP_Image_Screenshot(0, 0, TIER2_CANVAS_SIZE, TIER2_CANVAS_SIZE);
-		tier2_scalars.snapshotTaken = snapshotImage != NULL;
-		CP_Engine_PushGameState(SnapshotE_Init, SnapshotE_Update, NULL);
-		break;
-	case 1:
-		CP_Engine_PopGameState();
-		break;
-	default:
-		break;
-	}
+	CP_Graphics_ClearBackground(CP_Color_Create(0, 255, 0, 255));
+	snapshotImage = CP_Image_Screenshot(0, 0, TIER2_CANVAS_SIZE, TIER2_CANVAS_SIZE);
+	tier2_scalars.snapshotTaken = snapshotImage != NULL;
+	CP_Engine_SetNextGameState(SnapshotE_Init, SnapshotE_Update, NULL);
 }
 
 static void Scn_GameStateSnapshot(void)
 {
 	CP_Graphics_ClearBackground(RED);
-	CP_Engine_PushGameState(SnapshotD_Init, SnapshotD_Update, NULL);
-	snapshotAwaitingResume = true;
+	CP_Engine_SetNextGameState(NULL, SnapshotD_Update, NULL);
 }
 
-// A clip and game states. The harness pushes ClipBelow, which pushes
-// ClipAbove; ClipAbove lets ClipBelow keep running under it. In one frame
-// ClipBelow updates first and leaves a clip set, the left 20 pixels, and then
-// ClipAbove draws a red canvas with no clip of its own (captured): it isn't
-// cut, because each state starts drawing unclipped. Then both pop.
-static int clipBelowFrame = 0;
-static unsigned clipBelowFrameCount = 0;
-
-static void ClipAbove_Init(void)
+// A clip and game states. The harness asks for ClipFirst, which sets a clip,
+// the left 20 pixels. The next frame ClipSecond draws a red canvas with no
+// clip of its own (captured): it isn't cut, because the clip starts over
+// every frame. Then it goes back to the harness.
+static void ClipSecond_Update(void)
 {
-	CP_Engine_SetGameStatePassThrough(CP_PASSTHROUGH_ALL);
-}
-
-static void ClipAbove_Update(void)
-{
-	tier2_scalars.clipStateBelowRanFirst = clipBelowFrameCount == CP_System_GetFrameCount();
 	CP_Graphics_ClearBackground(WHITE);
 	FillCanvasRed();
 	CaptureCurrentFrame(SCN_CLIP_NEW_STATE);
-	CP_Engine_PopGameState();
+	GoBackToHarness();
 }
 
-static void ClipBelow_Init(void) { clipBelowFrame = 0; }
-static void ClipBelow_Update(void)
+static void ClipFirst_Update(void)
 {
-	switch (clipBelowFrame++)
-	{
-	case 0:
-		CP_Graphics_ClearBackground(WHITE);
-		CP_Engine_PushGameState(ClipAbove_Init, ClipAbove_Update, NULL);
-		break;
-	case 1:
-		CP_Settings_RectMode(CP_POSITION_CORNER);
-		CP_Settings_Clip(0, 0, 20, TIER2_CANVAS_SIZE);
-		clipBelowFrameCount = CP_System_GetFrameCount();
-		break;
-	case 2:
-		CP_Engine_PopGameState();
-		break;
-	default:
-		break;
-	}
+	CP_Graphics_ClearBackground(WHITE);
+	CP_Settings_RectMode(CP_POSITION_CORNER);
+	CP_Settings_Clip(0, 0, 20, TIER2_CANVAS_SIZE);
+	CP_Engine_SetNextGameState(NULL, ClipSecond_Update, NULL);
 }
 
 static void Scn_ClipNewState(void)
 {
 	CP_Graphics_ClearBackground(WHITE);
-	CP_Engine_PushGameState(ClipBelow_Init, ClipBelow_Update, NULL);
+	CP_Engine_SetNextGameState(NULL, ClipFirst_Update, NULL);
 }
 
 // Drawing into an image: a 50x50 image gets a red square in its top left
@@ -2388,7 +2282,7 @@ static void Scn_ImageDrawInto(void)
 	CP_Image image = CP_Image_Create(50, 50);
 	tier2_scalars.drawIntoCreated = image != NULL && CP_Image_GetWidth(image) == 50;
 
-	CP_Settings_Fill(kStackHarnessFill);
+	CP_Settings_Fill(kHarnessFill);
 	CP_Image_BeginDrawing(image);
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CORNER);
@@ -2397,7 +2291,7 @@ static void Scn_ImageDrawInto(void)
 	CP_Settings_Fill(CP_Color_Create(0, 0, 255, 128));
 	CP_Graphics_DrawRect(25.0f, 25.0f, 25.0f, 25.0f);
 	CP_Image_EndDrawing();
-	tier2_scalars.drawIntoSettingsBack = SameColor(CP_Settings_GetFill(), kStackHarnessFill);
+	tier2_scalars.drawIntoSettingsBack = SameColor(CP_Settings_GetFill(), kHarnessFill);
 
 	CP_Settings_ImageMode(CP_POSITION_CENTER); // (not part of the baseline)
 	CP_Image_Draw(image, 100.0f, 100.0f, 200.0f, 200.0f, 255);
@@ -2556,13 +2450,6 @@ static void Scn_ImageSave(void)
 		remove(files[i]);
 	}
 }
-
-// Pushed on the next-to-last frame, running, so the harness keeps going:
-// still on the stack when the program ends, its exit must run
-// pushed with no init, so it says what it lets through in its update: the
-// harness under it misses one frame, then keeps running
-static void ShutdownProbe_Update(void) { CP_Engine_SetGameStatePassThrough(CP_PASSTHROUGH_ALL); }
-static void ShutdownProbe_Exit(void) { tier2_scalars.stackShutdownExitRan = true; }
 
 static void Scn_InputQuiescentDefaults(void)
 {
@@ -2888,20 +2775,15 @@ static void Scn_InputMessages(void)
 	(void)CP_Input_GamepadConnected();
 	EndMessages(tier2_scalars.messageInput, sizeof(tier2_scalars.messageInput));
 
-	tier2_scalars.sameStateAsked = CP_Engine_GetGameStateDepth() == 1;
-	if (tier2_scalars.sameStateAsked)
-	{
-		CP_Engine_SetNextGameState(HarnessInit, HarnessUpdate, NULL);
-		BeginMessages();
-	}
+	// The harness is the running state, so asking for it again is refused,
+	// with a message, as the next frame begins
+	CP_Engine_SetNextGameState(HarnessInit, HarnessUpdate, HarnessExit);
+	BeginMessages();
 }
 
 static void Scn_InputMessagesNextFrame(void)
 {
-	if (tier2_scalars.sameStateAsked)
-	{
-		EndMessages(tier2_scalars.messageSameState, sizeof(tier2_scalars.messageSameState));
-	}
+	EndMessages(tier2_scalars.messageSameState, sizeof(tier2_scalars.messageSameState));
 	CP_Graphics_ClearBackground(WHITE);
 }
 
@@ -3013,7 +2895,7 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_SYSTEM_DT_AFTER_STALL] = Scn_SystemDtAfterStall,
 	[SCN_SOUND_ROUNDTRIP] = Scn_SoundRoundTrip,
 	[SCN_INPUT_QUIESCENT_DEFAULTS] = Scn_InputQuiescentDefaults,
-	[SCN_GAMESTATE_STACK] = Scn_GameStateStack,
+	[SCN_GAMESTATE_CHANGE] = Scn_GameStateChange,
 	[SCN_GAMESTATE_SNAPSHOT] = Scn_GameStateSnapshot,
 	[SCN_CLIP_NEW_STATE] = Scn_ClipNewState,
 	[SCN_IMAGE_DRAW_INTO] = Scn_ImageDrawInto,
@@ -3030,8 +2912,18 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_ASSETS_NEXT_TO_PROGRAM] = Scn_AssetsNextToProgram,
 };
 
+static bool harnessStarted = false;
+static bool harnessTerminating = false;
+
 static void HarnessInit(void)
 {
+	if (harnessStarted)
+	{
+		// back from a scenario that ran states of its own
+		return;
+	}
+	harnessStarted = true;
+
 	// the window now exists; the cursor was hidden before it did
 	tier2_scalars.cursorVisibleAtStart = CP_System_GetCursorVisible();
 
@@ -3045,21 +2937,18 @@ static void HarnessInit(void)
 
 static void LeaveAssetsLoadedForTheExitReport(void);
 
+// The harness's exit runs every time a scenario goes to states of its own,
+// and once more when the program ends, which is the one that is checked
+static void HarnessExit(void)
+{
+	if (harnessTerminating)
+	{
+		tier2_scalars.shutdownExitRan = true;
+	}
+}
+
 static void HarnessUpdate(void)
 {
-	if (stackAwaitingResume)
-	{
-		// the states pushed in Scn_GameStateStack have all popped
-		stackAwaitingResume = false;
-		tier2_scalars.stackHarnessSettingsBack = SameColor(CP_Settings_GetFill(), kStackHarnessFill);
-		tier2_scalars.stackHarnessDepthAfter = CP_Engine_GetGameStateDepth();
-	}
-	if (snapshotAwaitingResume)
-	{
-		snapshotAwaitingResume = false;
-		tier2_scalars.snapshotHarnessDepthAfter = CP_Engine_GetGameStateDepth();
-	}
-
 	if (frameCount == 0)
 	{
 		// HarnessInit chose the window size in the same frame
@@ -3096,14 +2985,10 @@ static void HarnessUpdate(void)
 		++tier2_scalars.scenariosCaptured;
 	}
 
-	if (scenarioIndex == SCN_COUNT - 2)
-	{
-		CP_Engine_PushGameState(NULL, ShutdownProbe_Update, ShutdownProbe_Exit);
-	}
-
 	if (scenarioIndex >= SCN_COUNT - 1)
 	{
 		LeaveAssetsLoadedForTheExitReport();
+		harnessTerminating = true;
 		CP_Engine_Terminate();
 	}
 }
@@ -3168,7 +3053,7 @@ void tier2_RunCaptureOnce(void)
 	tier2_scalars.cursorVisibleBeforeRun = CP_System_GetCursorVisible();
 	tier2_scalars.cursorModeBeforeRun = CP_System_GetCursorMode();
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture");
-	tier2_scalars.windowFocusBeforeRun = CP_System_GetWindowFocus();
+	tier2_scalars.windowFocusBeforeRun = CP_System_IsWindowFocused();
 	tier2_scalars.displayRefreshRateBeforeRun = CP_System_GetDisplayRefreshRate();
 	CP_Engine_Terminate(); // nothing to terminate yet: must not stop the run below
 	CP_System_ShowConsole(true);
@@ -3209,7 +3094,7 @@ void tier2_RunCaptureOnce(void)
 	EndMessages(tier2_scalars.messageLoadBeforeRun, sizeof(tier2_scalars.messageLoadBeforeRun));
 	tier2_scalars.loadsBeforeRunAreNull = image == NULL && imageAgain == NULL && sound == NULL && stream == NULL && font == NULL;
 
-	CP_Engine_SetNextGameState(HarnessInit, HarnessUpdate, NULL);
+	CP_Engine_SetNextGameState(HarnessInit, HarnessUpdate, HarnessExit);
 	CP_Engine_Run();
 	ReadExitReport();
 }

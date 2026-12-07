@@ -20,8 +20,8 @@
 //             text bumps
 //   8         sound: music, a chime that rises with the combo, and a hit
 //             that dips the music
-//   9         game states: menu, play, game over, and a pause pushed on
-//             top of play
+//   9         game states: menu, play, game over, and a pause that play
+//             goes to and comes back from without starting over
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
@@ -48,6 +48,7 @@ void menu_exit(void);
 void play_init(void);
 void play_update(void);
 void play_exit(void);
+void FreeGameAssets(void);
 void pause_init(void);
 void pause_update(void);
 void pause_exit(void);
@@ -177,6 +178,10 @@ CP_Sound coinSound;
 CP_Sound hitSound;
 CP_SoundInstance musicInstance = 0;
 
+// True while the game is on its way to the pause, or paused. play_exit and
+// pause_exit read it to know whether to clean up, or keep everything.
+bool paused = false;
+
 // The slime
 const float slimeRadius = 24.0f;
 const float slimeSpeed = 270.0f;
@@ -296,11 +301,13 @@ void play_update(void)
 	const float dt = CP_System_GetDt();
 	stateTime += dt;
 
-	// P puts the pause on top of the game (lesson 9). play_update stops
-	// running until the pause is taken off, so nothing here moves.
+	// P goes to the pause (lesson 9). The flag tells play_exit to keep the
+	// pictures and sounds, since we're coming back to them.
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		CP_Engine_PushGameState(pause_init, pause_update, pause_exit);
+		paused = true;
+		CP_Engine_SetNextGameState(pause_init, pause_update, pause_exit);
+		return;
 	}
 
 	//-------------------------------------------------
@@ -458,6 +465,16 @@ void play_update(void)
 
 void play_exit(void)
 {
+	if (paused)
+	{
+		return; // only going to the pause: keep everything for the way back
+	}
+	FreeGameAssets();
+}
+
+// Stops the sound and frees everything play_init loaded
+void FreeGameAssets(void)
+{
 	CP_Sound_StopAll();
 	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, 1.0f);
 	CP_Image_Free(&slimeSheet);
@@ -467,33 +484,44 @@ void play_exit(void)
 }
 
 //---------------------------------------------------------
-// PAUSE STATE. Pushed on top of play, which stays underneath, frozen and
-// visible, without play_exit running. Its init and exit pause and resume
-// the music, so the music stops exactly as long as the pause is on.
+// PAUSE STATE. Play's variables are all still as they were (play_exit
+// returned early), and play's last picture is still on the canvas. So the
+// pause draws a dark cover and the words once on top of it, and the music
+// stops while the pause is on.
 //---------------------------------------------------------
 void pause_init(void)
 {
 	CP_Sound_Pause(musicInstance);
+
+	const float width = (float)CP_System_GetWindowWidth();
+	const float height = (float)CP_System_GetWindowHeight();
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
+	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
+	DrawCenteredText("PAUSED", 270.0f, 80.0f);
+	DrawCenteredText("P to keep playing", 350.0f, 26.0f);
 }
 
 void pause_update(void)
 {
-	// A see-through black sheet over the frozen game, then the words
-	CP_Graphics_ClearBackground(CP_Color_Create(0, 0, 0, 150));
-	DrawCenteredText("PAUSED", 270.0f, 80.0f);
-	DrawCenteredText("P to keep playing", 350.0f, 26.0f);
-
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		// Take the pause off: pause_exit runs, and play carries on
-		CP_Engine_PopGameState();
+		// Back to play with NULL where play_init goes, so the game isn't
+		// reset. The music carries on from where it stopped.
+		paused = false;
+		CP_Sound_Resume(musicInstance);
+		CP_Engine_SetNextGameState(NULL, play_update, play_exit);
 	}
 }
 
 void pause_exit(void)
 {
-	// Also runs if the window is closed during the pause, before play_exit
-	CP_Sound_Resume(musicInstance);
+	// Also runs if the window is closed during the pause. Then play_exit
+	// never will, so the pause does the cleanup play_exit skipped.
+	if (paused)
+	{
+		FreeGameAssets();
+	}
 }
 
 //---------------------------------------------------------

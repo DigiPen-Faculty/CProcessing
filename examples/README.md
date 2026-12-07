@@ -60,9 +60,8 @@ more than their title.
 
 | Example | What it shows |
 |---|---|
-| [game_states.c](game_states.c) | A menu, play, pause and game over, each a game state of its own. The pause goes on top of the frozen game, and F11 works in every state. |
-| [state_stack.c](state_stack.c) | Going further with game states: menus on top of menus, a hint over a game that keeps running, a HUD, and an options page that changes the game under it. |
-| [transitions.c](transitions.c) | Animated changes between game states: a fade, a crossfade, slides and one you draw, with a small helper to copy into your own game. |
+| [game_states.c](game_states.c) | A menu, play, pause and game over, each a game state of its own. The pause is a state that comes back to the game without starting it over, and F11 works in every state. |
+| [pause_menu.c](pause_menu.c) | A pause menu (Resume, Restart, Quit) over the frozen game, chosen with the mouse or the keyboard. The game's exit does nothing and the way back leaves out its init, so the game carries on exactly where it was. |
 | [state_effects.c](state_effects.c) | Easing into slow motion under a level-up box, and a pause that turns the music down and blurs the game behind it, with a few lines of your own code. |
 
 ## Random and noise
@@ -174,12 +173,10 @@ Tricks that live inside an example about something bigger.
 | Sound that pauses when the player switches windows | [sound_control.c](sound_control.c) (`CP_Sound_PauseAll`) |
 | A sound that's quieter far away | [sound_control.c](sound_control.c) (`CP_Sound_SetVolume`) |
 | A coin sound that rises with each coin in a row | [sound_control.c](sound_control.c) |
-| A pause menu | [game_states.c](game_states.c), [state_stack.c](state_stack.c) (with options and "really quit?") |
-| A HUD over the game | [state_stack.c](state_stack.c) |
+| A pause menu | [pause_menu.c](pause_menu.c), [game_states.c](game_states.c) |
+| A game that carries on where it was after a pause | [pause_menu.c](pause_menu.c) (`NULL` in place of the game's init) |
 | Restarting a level; keeping the best score | [game_states.c](game_states.c) |
 | A key that works in every state | [game_states.c](game_states.c) (`CP_Engine_SetPreUpdateFunction`) |
-| Keys only for the state on top | [state_stack.c](state_stack.c) (`CP_Engine_IsTopGameState`) |
-| A fade or slide between screens | [transitions.c](transitions.c) |
 | Slow motion | [state_effects.c](state_effects.c) |
 | Music that goes quiet under a pause | [state_effects.c](state_effects.c) |
 | A blurred or pixelated game behind a menu | [state_effects.c](state_effects.c) |
@@ -210,7 +207,7 @@ Tricks that live inside an example about something bigger.
 The lessons (in the `lessons` folder, one folder each, `01_first_window` to
 `11_state_manager`, each with a `main.c` to run the same way) are each a
 finished program, with a page on the wiki that goes through it step by step:
-lesson 1 has you build it yourself, and lessons 2 to 11 explain theirs, with
+lessons 1 and 2 have you build yours, and lessons 3 to 11 explain theirs, with
 changes to try. An example
 is a short recipe to copy from once you know the idea. Where a lesson has an
 example, both use the same method, so what you learn in one reads straight
@@ -226,7 +223,7 @@ into the other:
 | 7. Images and animation | [sprite_animation.c](sprite_animation.c), and [easing.c](easing.c) for its easing step |
 | 8. Sound | [music_and_sounds.c](music_and_sounds.c) |
 | 9. Game states | [game_states.c](game_states.c) |
-| 11. Your own state manager | [state_stack.c](state_stack.c) is the engine's own stack, to compare |
+| 11. Your own state manager | [pause_menu.c](pause_menu.c), for a pause the engine's states can do on their own, to compare |
 
 The projects (in the `projects` folder, `01_splash_screen` to
 `06_many_files`) are shorter step-by-step builds that each start from the
@@ -234,7 +231,7 @@ template alone, with a page on the wiki for each. Their examples:
 
 | Project | Example |
 |---|---|
-| 1. A splash screen | [easing.c](easing.c) for gentler slides, [transitions.c](transitions.c) for a fade between states |
+| 1. A splash screen | [easing.c](easing.c) for gentler slides |
 | 2. Text and numbers | [score_and_text.c](score_and_text.c) |
 | 3. Turning and rounding shapes | [rotation.c](rotation.c) |
 | 4. Drawing with functions | [shapes.c](shapes.c), whose shapes are each drawn by a function |
@@ -244,17 +241,19 @@ template alone, with a page on the wiki for each. Their examples:
 ## Game states: what the engine does, and what you write
 
 Think of game states as cards on a table. `CP_Engine_SetNextGameState`
-clears the table and puts down a new card: a new part of the game.
-`CP_Engine_PushGameState` puts a card on top, like a pause menu, and the
-cards under it stay, frozen; `CP_Engine_PopGameState` takes it off.
+clears the table and puts down a new card: a new part of the game. There is
+one card at a time. A pause is a card of its own, and the way to keep the game
+under it is to not clean it up: the game's exit does nothing, and the way back
+leaves out the game's init (`NULL` in its place), so its values are kept.
+The last picture is still on the canvas when the pause begins, so the pause
+can draw a cover over it, or take a screenshot of it.
 
 The engine does what you couldn't do yourself, or would easily get wrong:
-the stack, keeping each state's picture and settings, giving input to the
-top state only, and drawing into images. Effects like slow motion, turning
-the sound down under a pause, a HUD, or a transition from one state to the
-next are a few lines of your own code, so you can make them work however
-you want: [state_effects.c](state_effects.c),
-[transitions.c](transitions.c) and [state_stack.c](state_stack.c) show how.
+keeping each state's picture and settings, and drawing into images. Effects
+like slow motion, turning the sound down under a pause, a HUD, or a
+transition from one state to the next are a few lines of your own code, so
+you can make them work however you want: [pause_menu.c](pause_menu.c) and
+[state_effects.c](state_effects.c) show how.
 
 ## Running an example
 

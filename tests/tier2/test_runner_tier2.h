@@ -111,17 +111,13 @@ void test_tier2_font_letter_spacing_keeps_centered_text_centered(void);
 void test_tier2_font_line_spacing_adds_a_gap_between_lines(void);
 void test_tier2_font_line_spacing_leaves_one_line_alone(void);
 
-// test_tier2_gamestates.c -- Tier 2: the game state stack.
-void test_tier2_gamestate_push_and_pop_run_inits_and_exits_in_order(void);
-void test_tier2_gamestate_a_pushed_state_draws_over_the_frozen_one_below(void);
-void test_tier2_gamestate_passing_none_through_hides_the_states_below(void);
-void test_tier2_gamestate_queries_in_a_pushed_state(void);
-void test_tier2_gamestate_passing_all_through_keeps_the_state_below_running_without_input(void);
-void test_tier2_gamestate_a_frozen_state_is_not_updated(void);
-void test_tier2_gamestate_each_state_keeps_its_own_settings(void);
-void test_tier2_gamestate_states_still_pushed_exit_when_the_program_ends(void);
+// test_tier2_gamestates.c -- Tier 2: changing game states, and drawing into images.
+void test_tier2_gamestate_a_change_runs_the_exit_then_the_init(void);
+void test_tier2_gamestate_a_new_state_starts_with_the_picture_and_settings_the_last_left(void);
+void test_tier2_gamestate_a_state_has_its_own_clock(void);
+void test_tier2_gamestate_the_running_state_exits_when_the_program_ends(void);
 void test_tier2_gamestate_a_screenshot_drawn_in_the_next_state_blends_over_it(void);
-void test_tier2_gamestate_a_screenshot_in_a_pushed_init_is_the_picture_below(void);
+void test_tier2_gamestate_a_screenshot_in_the_next_init_is_what_the_last_state_drew(void);
 void test_tier2_image_drawing_into_an_image(void);
 void test_tier2_image_drawn_into_reads_back_top_row_first_with_plain_alpha(void);
 void test_tier2_image_save_writes_a_png_that_loads_back_the_same(void);

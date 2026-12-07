@@ -63,12 +63,7 @@ CP_API void				CP_Engine_Run						(void);
 CP_API void				CP_Engine_Terminate					(void);
 CP_API void				CP_Engine_SetNextGameState			(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit);
 CP_API void				CP_Engine_SetNextGameStateForced	(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit);	// Also restarts the state it's already in
-CP_API void				CP_Engine_PushGameState				(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit);
-CP_API void				CP_Engine_PopGameState				(void);
-CP_API void				CP_Engine_SetGameStatePassThrough	(CP_PASSTHROUGH passThrough);
-CP_API int				CP_Engine_GetGameStateDepth			(void);
-CP_API bool				CP_Engine_IsTopGameState			(void);
-CP_API float			CP_Engine_GetGameStateTime			(void);	// Seconds since this state's init, not counting time frozen under another
+CP_API float			CP_Engine_GetGameStateTime			(void);	// Seconds since this state's init
 CP_API void				CP_Engine_SetPreUpdateFunction		(CP_FunctionPtr preUpdateFunction);
 CP_API void				CP_Engine_SetPostUpdateFunction		(CP_FunctionPtr postUpdateFunction);
 
@@ -89,7 +84,7 @@ CP_API int				CP_System_GetDisplayRefreshRate		(void);
 CP_API CP_WindowHandle	CP_System_GetWindowHandle			(void);
 CP_API void				CP_System_SetWindowTitle			(const char* title);
 CP_API void				CP_System_SetWindowIcon				(const char* filepath);	// A PNG file: the window's icon in the title bar and taskbar (the Dock on macOS)
-CP_API bool				CP_System_GetWindowFocus			(void);
+CP_API bool				CP_System_IsWindowFocused			(void);
 CP_API void				CP_System_SetWindowResizable		(bool resizable);
 CP_API bool				CP_System_GetWindowResizable		(void);
 CP_API void				CP_System_ShowCursor				(bool show);
@@ -331,7 +326,7 @@ CP_API CP_Vector		CP_Vector_Normalize					(CP_Vector vec);	// A zero vector stay
 CP_API CP_Vector		CP_Vector_Lerp						(CP_Vector a, CP_Vector b, float lerpFactor);
 CP_API CP_Vector		CP_Vector_Rotate					(CP_Vector vec, float degrees);
 CP_API CP_Vector		CP_Vector_FromAngle					(float degrees);
-CP_API CP_Vector		CP_Vector_Limit						(CP_Vector vec, float maxLength);
+CP_API CP_Vector		CP_Vector_Clamp						(CP_Vector vec, float maxLength);	// Shortens a longer vector to maxLength, keeping its direction
 CP_API CP_Vector		CP_Vector_MatrixMultiply			(CP_Matrix mat, CP_Vector vec);
 CP_API float			CP_Vector_Length					(CP_Vector vec);
 CP_API float			CP_Vector_Distance					(CP_Vector a, CP_Vector b);

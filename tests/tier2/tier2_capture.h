@@ -140,9 +140,8 @@ typedef enum
 	SCN_SYSTEM_DT_AFTER_STALL,
 	SCN_SOUND_ROUNDTRIP,
 	SCN_INPUT_QUIESCENT_DEFAULTS,
-	// Pushes game states on top of the harness for a few frames (the harness
-	// is frozen meanwhile), then they pop and the harness carries on
-	SCN_GAMESTATE_STACK,
+	// Changes game states twice, then goes back to the harness (see Scn_GameStateChange)
+	SCN_GAMESTATE_CHANGE,
 	// A screenshot of one state drawn in the next (see Scn_GameStateSnapshot)
 	SCN_GAMESTATE_SNAPSHOT,
 	// A state's clip doesn't reach the state drawn after it (see Scn_ClipNewState)
@@ -379,36 +378,19 @@ typedef struct
 	bool assetSoundAvailable; // sound loads at all (not with no audio device)
 	bool assetSoundLoaded;
 
-	// The game state stack (see Scn_GameStateStack)
-	char stackLog[256];         // the states' inits and exits, in order
-	int stackDepthInPushedInit; // 2: the harness and the pushed state
-	bool stackPushedIsTop;
-	float stackPushedTime;          // CP_Engine_GetGameStateTime in its first update
-	bool stackPushInheritsSettings; // a pushed state starts with the settings in use
-	bool stackRunningStateIsTop;
-	int stackUpdatesWhileRunningBelow; // the state under one letting CP_PASSTHROUGH_ALL through kept running
-	bool stackRunningBelowIsNotTop;
-	bool stackRunningBelowKeyMuted;     // keys and buttons read as up while it runs below
-	float stackRunningBelowMouseX;      // the mouse it sees: where it was when covered
-	float stackMouseXWhenCovered;       // the mouse when it was last covered (by B, then by F)
-	bool stackRunningBelowMouseMoved;   // it saw another mouse x while covered, in any frame
-	float stackWorldMouseXWhenCovered;  // with its camera moved 37 to the right, when B covered it
-	float stackMouseXWhenBCovered;      // the screen mouse then
-	float stackRunningBelowWorldMouseX; // the world mouse it sees under B
-	bool stackSettingsBackAfterPop;     // its own fill, not the popped state's
-	bool stackHarnessSettingsBack;      // the harness's fill, after the stack popped
-	int stackHarnessDepthAfter;         // 1
-	int stackUpdatesOfFirstPushed;      // 4: not while frozen under the hidden one
-	bool stackShutdownExitRan;          // a state still pushed when the program ends exits
+	// Changing game states (see Scn_GameStateChange)
+	char stateLog[256];           // the states' inits and exits, in order
+	bool stateStartsWithPicture;  // a new state starts with what the last one drew
+	bool stateStartsWithSettings; // ...and with the settings the last one had
+	float stateTimeFirstUpdate;   // CP_Engine_GetGameStateTime in A's first update: one frame's dt
+	float stateTimeSecondUpdate;  // ...and in its second
+	float stateTimeInInit;        // ...and in B's init, after A ran: zero again
+	bool shutdownExitRan;         // the running state's exit runs when the program ends
 
 	// A screenshot drawn in the next state (see Scn_GameStateSnapshot)
 	bool snapshotTaken;
-	CP_Color snapshotInPushedInitCenter; // a screenshot in E's init: the picture below, D's green
-	CP_Color snapshotInPushedInitCorner;
-	int snapshotHarnessDepthAfter; // 1
-
-	// A clip and game states (see Scn_ClipNewState)
-	bool clipStateBelowRanFirst; // the state below set its clip in the same frame
+	CP_Color snapshotInNextInitCenter; // a screenshot in E's init: what D left, its green
+	CP_Color snapshotInNextInitCorner;
 
 	// Drawing into an image (see Scn_ImageDrawInto)
 	bool drawIntoCreated;
@@ -428,7 +410,6 @@ typedef struct
 
 	// What CProcessing printed on stderr while calls that should print a
 	// message ran (BeginMessages and EndMessages in tier2_capture.c)
-	char messagePopLast[512];        // CP_Engine_PopGameState twice, with one state
 	char messageDrawIntoLoaded[512]; // CP_Image_BeginDrawing on a loaded image
 	char messageSaveRefusals[2048];  // the 5 saves that must fail
 	char messageEmptyPath[512];      // CP_Image_Load("")
@@ -446,7 +427,6 @@ typedef struct
 	char messageGamepadPastLast[512]; // GamepadConnectedAdvanced(CP_MAX_GAMEPADS)
 	char messageSameState[512];       // the harness asking for its own state
 	bool inputMistakesAllFalse;
-	bool sameStateAsked;
 	bool unreadableFilesAreNull;
 	bool errorPathsSoundAvailable;
 } Tier2Scalars;
@@ -455,9 +435,6 @@ extern Tier2Scalars tier2_scalars;
 
 // How many times part appears in text
 int tier2_CountText(const char* text, const char* part);
-
-// What a state letting CP_PASSTHROUGH_NONE through shows (see Scn_GameStateStack)
-extern CP_Color tier2_stackHiddenPixels[TIER2_CANVAS_SIZE * TIER2_CANVAS_SIZE];
 
 // Runs the one and only CP_Engine_Run() call for this process, scripting
 // through every scenario in Tier2Scenario and filling tier2_snapshots.

@@ -2,23 +2,30 @@
 // file:	state_effects.c
 //
 // Example: effects around game states, written with ordinary CProcessing
-// functions. The engine gives you the state stack (CP_Engine_PushGameState and
-// CP_Engine_PopGameState); slow motion and turning the sound down are a few
-// lines of your own code, and you can change them however you like.
+// functions. The engine gives you the states; slow motion, turning the sound
+// down and frosted glass are a few lines of your own code, and you can change
+// them however you like.
 //
 // Shows how to:
 // - slow the game down with your own time scale: the game multiplies
 //   CP_System_GetDt by timeScale, so changing one number slows everything
 // - ease into slow motion and back out of it when a level-up box opens and
 //   closes (CP_Math_LerpFloat with an easing function)
-// - let the game keep running under the level-up box, in slow motion, with
-//   CP_Engine_SetGameStatePassThrough(CP_PASSTHROUGH_ALL)
+// - let the game keep running under the level-up box, in slow motion: the
+//   box isn't a state at all, just a flag the game checks (not everything
+//   on top of a game needs to be a state)
 // - slow the sound down with the time (CP_Sound_SetGroupPitch)
+// - tint the whole window while time is slow, from a function that runs
+//   after every state's update (CP_Engine_SetPostUpdateFunction)
 // - turn the music down under the pause menu, instead of stopping it
 //   (CP_Sound_SetGroupVolume), and put it back when the pause ends
-// - show the frozen game through frosted glass under the pause: a screenshot
-//   in the pause's init is the picture below it, and drawing that small and
-//   then stretching it back up blurs it (or pixelates it), without shaders
+// - pause with a state of its own that keeps the game's values: the game's
+//   exit does nothing when it's only going to the pause, and the way back
+//   leaves out the game's init (see pause_menu.c)
+// - show the frozen game through frosted glass under the pause: the canvas
+//   still holds the game's last picture when the pause's init runs, so a
+//   screenshot there is the frozen game, and drawing that small and then
+//   stretching it back up blurs it (or pixelates it), without shaders
 //
 // Keys: the arrow keys move, P pauses. Every 5 coins you level up: pick an
 // upgrade with 1 or 2. In the pause, B switches between blurred and
@@ -31,8 +38,7 @@
 //   setting it back at once.
 // - Make the glass more or less frosted (FROST_STEPS), or tint it.
 //
-// See also: easing.c, for the easing curves; transitions.c;
-// music_and_sounds.c.
+// See also: easing.c, for the easing curves; pause_menu.c; music_and_sounds.c.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
@@ -50,11 +56,10 @@
 void game_init(void);
 void game_update(void);
 void game_exit(void);
+void FreeSounds(void);
 void pause_init(void);
 void pause_update(void);
 void pause_exit(void);
-void level_up_init(void);
-void level_up_update(void);
 
 #define EASE_SECONDS     0.4f  // how long easing in or out takes
 #define LEVEL_UP_SLOWEST 0.15f // the time scale under the level-up box
@@ -65,6 +70,10 @@ CP_Color white;
 CP_Sound music;
 CP_Sound coinSound;
 CP_Sound levelSound;
+
+// True from the moment the game goes to the pause until it comes back. The
+// game's exit reads it to know to keep everything.
+bool paused = false;
 
 // How fast time goes in the game: 1 is normal, 0.5 is half speed. Only this
 // program's code uses it; the engine doesn't know about it.
@@ -103,6 +112,20 @@ void DrawCenteredText(const char* text, float y, float size)
 	CP_Font_DrawText(text, CP_System_GetWindowWidth() / 2.0f, y);
 }
 
+// Runs after every state's update, so it draws on top of the picture the
+// state just made: a blue tint that grows as time slows down
+void SlowMotionTint(void)
+{
+	const int alpha = (int)((1.0f - timeScale) * 90.0f);
+	if (alpha > 0)
+	{
+		CP_Settings_NoStroke();
+		CP_Settings_RectMode(CP_POSITION_CORNER);
+		CP_Settings_Fill(CP_Color_Create(80, 120, 255, alpha));
+		CP_Graphics_DrawRect(0.0f, 0.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
+	}
+}
+
 void DrawPanel(float width, float height)
 {
 	CP_Settings_NoStroke();
@@ -112,7 +135,8 @@ void DrawPanel(float width, float height)
 }
 
 //-------------------------
-// GAME: collect the coins that drift around
+// GAME: collect the coins that drift around. Every 5 coins a level-up box
+// opens over the game, and the game keeps going under it in slow motion.
 
 #define COIN_COUNT 8
 CP_Vector player;
@@ -122,6 +146,13 @@ int coinsCollected;
 int level;
 float playerSpeed;
 float reach; // how close a coin has to be to collect it
+
+// The level-up box: open from the fifth coin until an upgrade is picked and
+// time has eased back to normal
+bool levelUpOpen;
+bool levelUpClosing;
+float levelUpTime;     // seconds the box has been open
+float levelUpClosedAt; // levelUpTime when the upgrade was picked
 
 void PlaceCoin(int i)
 {
@@ -140,6 +171,7 @@ void game_init(void)
 	level = 1;
 	playerSpeed = 220.0f;
 	reach = 30.0f;
+	levelUpOpen = false;
 	SetTimeScale(1.0f);
 
 	music = CP_Sound_LoadStream("assets/Music.wav");
@@ -161,16 +193,20 @@ void DrawHUD(void)
 	CP_Font_DrawText("Arrows: move   P: pause", CP_System_GetWindowWidth() - 10.0f, 10.0f);
 }
 
+void OpenLevelUp(void);
+void UpdateLevelUp(void);
+
 void game_update(void)
 {
 	// Everything that moves uses dt, so the time scale slows all of it
 	const float dt = CP_System_GetDt() * timeScale;
 
-	// (Under the level-up box, keys read as not pressed: only the top state
-	// gets input)
+	// P goes to the pause. The flag tells game_exit to keep everything.
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		CP_Engine_PushGameState(pause_init, pause_update, pause_exit);
+		paused = true;
+		CP_Engine_SetNextGameState(pause_init, pause_update, pause_exit);
+		return;
 	}
 	CP_Vector move = CP_Vector_Zero();
 	if (CP_Input_KeyDown(CP_KEY_LEFT)) move.x -= 1.0f;
@@ -193,9 +229,9 @@ void game_update(void)
 			PlaceCoin(i);
 			++coinsCollected;
 			CP_Sound_PlayAdvanced(coinSound, 0.6f, 1.0f, false, CP_SOUND_GROUP_SFX);
-			if (coinsCollected % 5 == 0)
+			if (coinsCollected % 5 == 0 && !levelUpOpen)
 			{
-				CP_Engine_PushGameState(level_up_init, level_up_update, NULL);
+				OpenLevelUp();
 			}
 		}
 	}
@@ -214,9 +250,23 @@ void game_update(void)
 	CP_Graphics_DrawRect(player.x, player.y, 24.0f, 24.0f);
 
 	DrawHUD();
+
+	if (levelUpOpen)
+	{
+		UpdateLevelUp();
+	}
 }
 
 void game_exit(void)
+{
+	if (paused)
+	{
+		return; // only going to the pause: keep the sounds for the way back
+	}
+	FreeSounds();
+}
+
+void FreeSounds(void)
 {
 	CP_Sound_Free(&music);
 	CP_Sound_Free(&coinSound);
@@ -224,10 +274,11 @@ void game_exit(void)
 }
 
 //-------------------------
-// PAUSE: the game freezes behind it (the default), the music gets quieter,
-// and the game shows through frosted glass
+// PAUSE: the game stops where it is (nothing of the game's is cleaned up),
+// the music gets quieter, and the game shows through frosted glass
 
-CP_Image frosted; // the frozen game, small: made once, when the pause starts
+CP_Image frozen;  // the game's last picture, full size
+CP_Image frosted; // the same, small: made once, when the pause starts
 bool pixelated;   // B: stretch it back up blocky instead of smooth
 
 // A copy of an image at half the size. With the linear filter, each pixel of
@@ -249,10 +300,12 @@ CP_Image Halve(CP_Image image)
 
 void pause_init(void)
 {
-	// This state's layer starts clear, so a screenshot now is the picture
-	// below it: the game. The game is frozen, so one picture is enough.
-	frosted = CP_Image_Screenshot(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
-	for (int i = 0; i < FROST_STEPS; ++i)
+	// The canvas still holds the game's last picture, so a screenshot now is
+	// the frozen game. The pause redraws it every frame, because clearing
+	// the canvas would erase it.
+	frozen = CP_Image_Screenshot(0, 0, CP_System_GetWindowWidth(), CP_System_GetWindowHeight());
+	frosted = Halve(frozen);
+	for (int i = 1; i < FROST_STEPS; ++i)
 	{
 		CP_Image half = Halve(frosted);
 		CP_Image_Free(&frosted);
@@ -263,8 +316,8 @@ void pause_init(void)
 
 void pause_update(void)
 {
-	// Ease the music down over the first moments of the pause. The pause's
-	// own time (CP_Engine_GetGameStateTime) starts at 0 when it is pushed.
+	// Ease the music down over the first moments of the pause.
+	// CP_Engine_GetGameStateTime is the seconds since this state's init.
 	const float time = CP_Engine_GetGameStateTime();
 	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, EaseTo(1.0f, PAUSE_VOLUME, time, EASE_SECONDS));
 
@@ -273,18 +326,22 @@ void pause_update(void)
 		pixelated = !pixelated;
 	}
 
-	// Stretch the small picture over the window: the linear filter blends
-	// between its pixels (a blur), nearest keeps them as blocks. It fades in,
-	// so the glass fogs up, and a little white makes it look frosted.
-	CP_Graphics_ClearBackground(CP_Color_Create(0, 0, 0, 0));
+	// The frozen game, then the small picture stretched over it: the linear
+	// filter blends between its pixels (a blur), nearest keeps them as
+	// blocks. It fades in, so the glass fogs up, and a little white makes it
+	// look frosted.
+	const float width = (float)CP_System_GetWindowWidth();
+	const float height = (float)CP_System_GetWindowHeight();
 	CP_Settings_ImageMode(CP_POSITION_CORNER);
+	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_LINEAR);
+	CP_Image_Draw(frozen, 0.0f, 0.0f, width, height, 255);
 	CP_Settings_ImageFilterMode(pixelated ? CP_IMAGE_FILTER_NEAREST : CP_IMAGE_FILTER_LINEAR);
 	const int fog = (int)EaseTo(0.0f, 255.0f, time, EASE_SECONDS);
-	CP_Image_Draw(frosted, 0.0f, 0.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight(), fog);
+	CP_Image_Draw(frosted, 0.0f, 0.0f, width, height, fog);
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	CP_Settings_Fill(CP_Color_Create(255, 255, 255, fog / 8));
-	CP_Graphics_DrawRect(0.0f, 0.0f, (float)CP_System_GetWindowWidth(), (float)CP_System_GetWindowHeight());
+	CP_Graphics_DrawRect(0.0f, 0.0f, width, height);
 
 	DrawPanel(380.0f, 220.0f);
 	DrawCenteredText("PAUSED", 260.0f, 56.0f);
@@ -293,42 +350,54 @@ void pause_update(void)
 
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		CP_Engine_PopGameState();
+		// Back to the game with NULL where game_init goes, so the game
+		// carries on where it stopped
+		paused = false;
+		CP_Engine_SetNextGameState(NULL, game_update, game_exit);
 	}
 }
 
 void pause_exit(void)
 {
-	// Put the music back as the pause ends, and free the picture
+	// Put the music back as the pause ends, and free the pictures
 	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, 1.0f);
+	CP_Image_Free(&frozen);
 	CP_Image_Free(&frosted);
+
+	// Also runs if the window is closed during the pause. Then game_exit
+	// never will, so the pause frees what game_exit skipped.
+	if (paused)
+	{
+		FreeSounds();
+	}
 }
 
 //-------------------------
-// LEVEL UP: the game keeps running under it, in slow motion. When the
-// player picks an upgrade, time speeds back up, and then the box goes.
+// LEVEL UP: a box over the game. The game keeps running under it, in slow
+// motion, because game_update goes on running. When the player picks an
+// upgrade, time speeds back up, and then the box goes. It isn't a state,
+// just values the game keeps and a function it calls each frame.
 
-bool levelUpClosing;
-float levelUpClosedAt; // the box's time when the upgrade was picked
-
-void level_up_init(void)
+void OpenLevelUp(void)
 {
-	// The game under this box keeps running and drawing (without input)
-	CP_Engine_SetGameStatePassThrough(CP_PASSTHROUGH_ALL);
+	levelUpOpen = true;
 	levelUpClosing = false;
+	levelUpTime = 0.0f;
 	levelUpClosedAt = 0.0f;
 	++level;
 	CP_Sound_PlayAdvanced(levelSound, 0.8f, 1.0f, false, CP_SOUND_GROUP_SFX);
 }
 
-void level_up_update(void)
+void UpdateLevelUp(void)
 {
-	const float time = CP_Engine_GetGameStateTime();
+	// Real time, not scaled time: the box eases the scale, so it can't be
+	// slowed by it
+	levelUpTime += CP_System_GetDt();
 
 	if (!levelUpClosing)
 	{
 		// Ease into slow motion
-		SetTimeScale(EaseTo(1.0f, LEVEL_UP_SLOWEST, time, EASE_SECONDS));
+		SetTimeScale(EaseTo(1.0f, LEVEL_UP_SLOWEST, levelUpTime, EASE_SECONDS));
 
 		if (CP_Input_KeyTriggered(CP_KEY_1))
 		{
@@ -342,25 +411,23 @@ void level_up_update(void)
 		}
 		if (levelUpClosing)
 		{
-			levelUpClosedAt = time;
+			levelUpClosedAt = levelUpTime;
 		}
 	}
 	else
 	{
-		// Ease back to full speed, then take the box off
-		const float closing = time - levelUpClosedAt;
+		// Ease back to full speed, then take the box away
+		const float closing = levelUpTime - levelUpClosedAt;
 		SetTimeScale(EaseTo(LEVEL_UP_SLOWEST, 1.0f, closing, EASE_SECONDS));
 		if (closing >= EASE_SECONDS)
 		{
 			SetTimeScale(1.0f);
-			CP_Engine_PopGameState();
+			levelUpOpen = false;
 		}
 	}
 
-	// This state's layer starts clear, and the game shows through it. Clear
-	// it with a clear color each frame, so the box can go away while time
-	// is still easing back.
-	CP_Graphics_ClearBackground(CP_Color_Create(0, 0, 0, 0));
+	// The box goes away as soon as an upgrade is picked, while time is
+	// still easing back
 	if (!levelUpClosing)
 	{
 		char text[40];
@@ -378,6 +445,7 @@ int main(void)
 	CP_System_SetWindowTitle("State effects");
 	white = CP_Color_Create(255, 255, 255, 255);
 
+	CP_Engine_SetPostUpdateFunction(SlowMotionTint);
 	CP_Engine_SetNextGameState(game_init, game_update, game_exit);
 	CP_Engine_Run();
 	return 0;

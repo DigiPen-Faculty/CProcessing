@@ -41,11 +41,6 @@ static_assert(sizeof(CP_Color) == 4, "CP_Color is 4 bytes");
 static_assert(sizeof(CP_Vector) == 2 * sizeof(float), "CP_Vector is two floats");
 static_assert(sizeof(CP_Matrix) == 9 * sizeof(float), "CP_Matrix is nine floats");
 
-// The game state names are constants of an unsigned int type, so | gives a
-// CP_PASSTHROUGH in C++ too (with an enum type it would give an int, which C++
-// won't pass as the enum)
-static_assert(CP_PASSTHROUGH_ALL == (CP_PASSTHROUGH_UPDATE | CP_PASSTHROUGH_VISIBLE), "ALL is both bits");
-
 // A CP_KEY left at zero means no key, and CP_KEY_ANY is a value no key has
 static_assert(CP_KEY_NONE == 0, "zero is no key");
 static_assert(CP_KEY_ANY == -1, "ANY is below every key code");
@@ -54,21 +49,14 @@ int main(int argc, char** argv)
 {
 	(void)argv;
 
-	// Game states: combining the names, and functions given as pointers
-	CP_PASSTHROUGH passThrough = CP_PASSTHROUGH_UPDATE | CP_PASSTHROUGH_VISIBLE;
-	Check(passThrough == CP_PASSTHROUGH_ALL, "CP_PASSTHROUGH_UPDATE | CP_PASSTHROUGH_VISIBLE is CP_PASSTHROUGH_ALL");
-	passThrough &= ~static_cast<CP_PASSTHROUGH>(CP_PASSTHROUGH_UPDATE);
-	Check(passThrough == CP_PASSTHROUGH_VISIBLE, "taking UPDATE away from ALL leaves VISIBLE");
-
-	// A lambda with no captures can be a state's function
+	// Game states: a lambda with no captures can be a state's function
 	CP_FunctionPtr update = [] {};
 	Check(update != nullptr, "a lambda converts to CProcessing's function pointer");
 
 	// Each of these has to link, with the signature the header gives
-	void (*push)(CP_FunctionPtr, CP_FunctionPtr, CP_FunctionPtr) = &CP_Engine_PushGameState;
-	void (*setPassThrough)(CP_PASSTHROUGH) = &CP_Engine_SetGameStatePassThrough;
+	void (*setNext)(CP_FunctionPtr, CP_FunctionPtr, CP_FunctionPtr) = &CP_Engine_SetNextGameState;
 	void (*setPostUpdate)(CP_FunctionPtr) = &CP_Engine_SetPostUpdateFunction;
-	Check(push != nullptr && setPassThrough != nullptr && setPostUpdate != nullptr, "engine functions link");
+	Check(setNext != nullptr && setPostUpdate != nullptr, "engine functions link");
 
 	// The pixel functions take const data, so a const array can be passed.
 	// (Not called: they need a window. argc is never this big.)

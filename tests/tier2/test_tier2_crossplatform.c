@@ -200,7 +200,6 @@ void test_tier2_keys_and_buttons_that_arent_say_so(void)
 
 void test_tier2_setting_the_running_state_says_to_use_forced(void)
 {
-	TEST_ASSERT_TRUE_MESSAGE(tier2_scalars.sameStateAsked, "the harness wasn't the only state");
 	const char* messages = tier2_scalars.messageSameState;
 	ASSERT_SAID(1, messages, "CProcessing: CP_Engine_SetNextGameState was given the state that is already running, so nothing happened");
 	ASSERT_SAID(1, messages, "CP_Engine_SetNextGameStateForced");

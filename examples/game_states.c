@@ -7,13 +7,11 @@
 // - give each part of the game its own init, update and exit functions
 // - switch between them with CP_Engine_SetNextGameState
 // - restart the current state with CP_Engine_SetNextGameStateForced
-// - pause by pushing a state on top of the game (CP_Engine_PushGameState):
-//   the game freezes behind it, and CP_Engine_PopGameState lets it carry on
+// - pause with a state of its own, and come back to the game where it was
+//   (the game's init function is left off when it comes back, so nothing
+//   starts over)
 // - keep values, such as the best score, across states
 // - give every state the same key, once, with CP_Engine_SetPreUpdateFunction
-//
-// examples/state_stack.c goes further: menus on top of menus, a state that
-// keeps running under another, and a HUD.
 //
 // The game: dodge the falling blocks with the mouse for as long as you can.
 // F11 switches between fullscreen and a window, in every state.
@@ -22,8 +20,7 @@
 // - Add a "How to play" state, reached from the menu with H.
 // - Make the blocks fall faster the longer you survive.
 //
-// See also: state_stack.c, transitions.c and state_effects.c, which go
-// further; lesson 9.
+// See also: pause_menu.c, which goes further with a pause menu; lesson 9.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
@@ -44,7 +41,9 @@ void menu_exit(void);
 void play_init(void);
 void play_update(void);
 void play_exit(void);
+void pause_init(void);
 void pause_update(void);
+void pause_exit(void);
 void game_over_init(void);
 void game_over_update(void);
 void game_over_exit(void);
@@ -122,12 +121,12 @@ void play_init(void)
 
 void play_update(void)
 {
-	// P pauses: the pause state goes on top of this one. play_exit doesn't
-	// run, this state stops and stays visible behind the pause, and when the
-	// pause pops, it carries on where it was (play_init doesn't run again).
+	// P pauses: go to the pause state. play_exit runs, but it has nothing to
+	// clean up, so the blocks and the time stay where they are. (A state
+	// that did clean up in its exit would lose that when it paused.)
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		CP_Engine_PushGameState(NULL, pause_update, NULL);
+		CP_Engine_SetNextGameState(pause_init, pause_update, pause_exit);
 	}
 
 	// R starts over. The next state is the current one, so
@@ -181,25 +180,44 @@ void play_exit(void)
 }
 
 //-------------------------
-// PAUSE: on top of the play state, which is frozen behind it
+// PAUSE: a state of its own, with the game left as it was
+//
+// Going back to the game is the trick: the pause asks for the play state
+// with NULL where play_init goes, so play_init doesn't run, and the blocks
+// and the time are still in their variables. (It's a different state from
+// the one with play_init, so the switch isn't ignored.)
+//
+// The window isn't cleared between frames, so the game's last picture is
+// still there when the pause starts. The pause darkens it once and writes
+// on it, and the game stays frozen behind the text.
+
+void pause_init(void)
+{
+	float width = (float)CP_System_GetWindowWidth();
+	float height = (float)CP_System_GetWindowHeight();
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
+	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
+
+	DrawCenteredText("PAUSED", 250.0f, 60.0f);
+	DrawCenteredText("P to keep playing, R to start over", 320.0f, 24.0f);
+}
 
 void pause_update(void)
 {
-	// A state pushed on top draws on a clear sheet over the one below.
-	// Clearing it with a see-through color darkens the frozen game.
-	CP_Graphics_ClearBackground(CP_Color_Create(0, 0, 0, 150));
-	DrawCenteredText("PAUSED", 250.0f, 60.0f);
-	DrawCenteredText("P to keep playing, R to start over", 320.0f, 24.0f);
-
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		CP_Engine_PopGameState();
+		CP_Engine_SetNextGameState(NULL, play_update, play_exit);
 	}
 	if (CP_Input_KeyTriggered(CP_KEY_R))
 	{
-		// Ends the pause and the game under it, and starts a new game
+		// A new game: this time play_init does run
 		CP_Engine_SetNextGameState(play_init, play_update, play_exit);
 	}
+}
+
+void pause_exit(void)
+{
 }
 
 //-------------------------
@@ -257,7 +275,8 @@ void game_over_exit(void)
 // once, instead of in every state. It's for input like this, not drawing:
 // the state's update clears the window after it.
 // (CP_Engine_SetPostUpdateFunction runs one after the state's update, and
-// that one can draw over everything: transitions.c draws its fades there.)
+// that one can draw over everything: see state_effects.c. Draw only over
+// states that clear the window every frame, which the pause here doesn't.)
 void EveryState(void)
 {
 	if (CP_Input_KeyTriggered(CP_KEY_F11))

@@ -32,7 +32,7 @@ The most important idea in this lesson. **Don't write the whole game, and then r
 2. **A coin.** Lesson 6: the distance between the slime and the coin. When they touch, add a point and move the coin.
 3. **Balls that bounce.** Lesson 6: a position and a velocity, and turn round at the edges.
 4. **Lives.** A hit takes a life. At 0, for now, just print "game over" to the console.
-5. **States.** Lesson 9: move what you have into `play`, add a menu and a game over, and push a pause on top of play.
+5. **States.** Lesson 9: move what you have into `play`, add a menu and a game over, and add a pause that play goes to and comes back from.
 6. **The slime picture.** Lesson 7: replace the circle with the sprite and animate it.
 7. **Sound.** Lesson 8: a chime for a coin, a thump for a hit, music.
 8. **Polish.** Easing, a combo, the blink after a hit.
@@ -54,7 +54,7 @@ Layers 1 to 5 are the **game**. Layers 6 to 8 are what make it **feel** like a g
 | `CollectCoin`: score, combo, a rising chime | lesson 8 |
 | a hit: a life, a dip in the music, a blink | lessons 6, 8 and 9 |
 | `over_update`: the title bounces in, the best score is kept | lessons 7 and 9 |
-| the pause: a state pushed on top of play with `P`, whose init pauses the music and whose exit resumes it | lessons 4, 8 and 9 |
+| the pause: a state play goes to with `P` (and returns from without `play_init`), whose init pauses the music and draws the cover, and whose way back resumes the music | lessons 4, 8 and 9 |
 
 Here are four spots where the game makes a choice of its own, and why.
 
@@ -149,4 +149,4 @@ You can make a game: window, shapes, color, input, movement, collision, pictures
 
 Show someone your game. That's the best part.
 
-**Extra:** [Lesson 11](Lesson-11-Your-Own-State-Manager) builds the game states of lesson 9 from scratch, so you know what `PushGameState` really does.
+**Extra:** [Lesson 11](Lesson-11-Your-Own-State-Manager) builds the game states of lesson 9 from scratch, so you know how a stack of states works, which the engine's states leave to you.
