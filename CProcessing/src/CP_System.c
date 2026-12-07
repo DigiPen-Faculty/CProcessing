@@ -292,8 +292,8 @@ static void CP_FramebufferSizeCallback(GLFWwindow* window, int width, int height
 
 typedef struct CP_Canvas
 {
-	GLuint framebuffer; // 0 until the first CP_Canvas_Resize
-	GLuint color;       // texture
+	GLuint framebuffer;  // 0 until the first CP_Canvas_Resize
+	GLuint color;        // texture
 	GLuint depthStencil; // NanoVG needs stencil while it draws
 	int width;
 	int height;

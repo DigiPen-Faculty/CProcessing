@@ -48,8 +48,8 @@ void pause_init(void);
 void pause_update(void);
 void pause_exit(void);
 
-#define DOT_COUNT   6
-#define ITEM_COUNT  3
+#define DOT_COUNT  6
+#define ITEM_COUNT 3
 
 CP_Color white;
 
@@ -189,7 +189,7 @@ void pause_update(void)
 	for (int i = 0; i < ITEM_COUNT; ++i)
 	{
 		const bool over = mouseX > width / 2.0f - 140.0f && mouseX < width / 2.0f + 140.0f &&
-			mouseY > ItemY(i) - 25.0f && mouseY < ItemY(i) + 25.0f;
+						  mouseY > ItemY(i) - 25.0f && mouseY < ItemY(i) + 25.0f;
 		if (over)
 		{
 			selected = i;
