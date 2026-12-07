@@ -122,7 +122,7 @@ CP_API void				CP_Settings_Tint					(CP_Color c);	// Multiplies the colors of ev
 CP_API void				CP_Settings_NoTint					(void);
 CP_API void				CP_Settings_Overlay					(CP_Color c);	// Mixes a color into everything drawn, after the tint; its alpha is how much (white is a hit flash)
 CP_API void				CP_Settings_NoOverlay				(void);
-CP_API void				CP_Settings_AntiAlias				(bool antiAlias);	// Soft edges on shapes, lines and images (on by default); text isn't changed
+CP_API void				CP_Settings_AntiAlias				(bool antiAlias);	// Soft edges on shapes and lines (on by default); image art and text isn't changed by this setting
 CP_API void				CP_Settings_LineCapMode				(CP_LINE_CAP_MODE capMode);
 CP_API void				CP_Settings_LineJointMode			(CP_LINE_JOINT_MODE jointMode);
 CP_API void				CP_Settings_RectMode				(CP_POSITION_MODE mode);
