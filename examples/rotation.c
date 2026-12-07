@@ -239,7 +239,7 @@ void DrawChosenPivot(float left, float top, float angle)
 		// rectangle stays in the box as it swings around
 		const CP_Vector middle = CP_Vector_Set(chooseWidth / 2.0f, chooseHeight / 2.0f);
 		CP_Vector fromMiddle = CP_Vector_Subtract(CP_Vector_Set(choosePivotX, choosePivotY), middle);
-		fromMiddle = CP_Vector_Limit(fromMiddle, 62.0f);
+		fromMiddle = CP_Vector_Clamp(fromMiddle, 62.0f);
 		choosePivotX = middle.x + fromMiddle.x;
 		choosePivotY = middle.y + fromMiddle.y;
 	}

@@ -383,7 +383,7 @@ Each change says what to do in an existing project.
   (`CP_Vector_DotProduct`, `CP_Vector_Angle`); which side of a road a point
   is on (`CP_Vector_CrossProduct`); and a creature that chases the mouse or
   runs away from it (`CP_Vector_Negate`), turning smoothly
-  (`CP_Vector_Lerp`) at a top speed (`CP_Vector_Limit`).
+  (`CP_Vector_Lerp`) at a top speed (`CP_Vector_Clamp`).
 - **Debug drawing, `examples/debug_draw.c`:** a debug view turned on and off
   with a key, drawn last and between `CP_Settings_Save` and
   `CP_Settings_Restore`: hitboxes that turn red while they touch, velocity
@@ -440,7 +440,7 @@ Each change says what to do in an existing project.
   can center text, right-align it, or draw a box around it.
 - **Math helpers:** `CP_Math_Map` (convert a value from one range to another)
   and the constants `CP_PI`, `CP_TWO_PI` and `CP_HALF_PI`. For vectors: `CP_Vector_Lerp`,
-  `CP_Vector_Rotate`, `CP_Vector_FromAngle` and `CP_Vector_Limit`.
+  `CP_Vector_Rotate`, `CP_Vector_FromAngle` and `CP_Vector_Clamp`.
 - **Round corners and open shapes:** `CP_Graphics_DrawRoundedRect` draws a
   rectangle with round corners (a button, a panel), and
   `CP_Graphics_EndShapeOpen` ends a shape without closing its outline.

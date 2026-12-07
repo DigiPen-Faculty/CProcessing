@@ -310,20 +310,20 @@ void test_vector_fromangle_is_a_unit_vector_that_rotate_agrees_with(void)
 
 void test_vector_limit_shortens_a_long_vector_keeping_direction(void)
 {
-	CP_Vector v = CP_Vector_Limit(CP_Vector_Set(30.0f, 40.0f), 5.0f);
+	CP_Vector v = CP_Vector_Clamp(CP_Vector_Set(30.0f, 40.0f), 5.0f);
 	TEST_ASSERT_FLOAT_WITHIN(0.0001f, 3.0f, v.x);
 	TEST_ASSERT_FLOAT_WITHIN(0.0001f, 4.0f, v.y);
 }
 
 void test_vector_limit_leaves_a_short_vector_alone(void)
 {
-	assertVectorEqual(CP_Vector_Set(3.0f, 4.0f), CP_Vector_Limit(CP_Vector_Set(3.0f, 4.0f), 10.0f));
-	assertVectorEqual(CP_Vector_Set(3.0f, 4.0f), CP_Vector_Limit(CP_Vector_Set(3.0f, 4.0f), 5.0f));
+	assertVectorEqual(CP_Vector_Set(3.0f, 4.0f), CP_Vector_Clamp(CP_Vector_Set(3.0f, 4.0f), 10.0f));
+	assertVectorEqual(CP_Vector_Set(3.0f, 4.0f), CP_Vector_Clamp(CP_Vector_Set(3.0f, 4.0f), 5.0f));
 }
 
 void test_vector_limit_zero_or_negative_gives_zero(void)
 {
-	assertVectorEqual(CP_Vector_Zero(), CP_Vector_Limit(CP_Vector_Set(3.0f, 4.0f), 0.0f));
-	assertVectorEqual(CP_Vector_Zero(), CP_Vector_Limit(CP_Vector_Set(3.0f, 4.0f), -2.0f));
-	assertVectorEqual(CP_Vector_Zero(), CP_Vector_Limit(CP_Vector_Zero(), 3.0f));
+	assertVectorEqual(CP_Vector_Zero(), CP_Vector_Clamp(CP_Vector_Set(3.0f, 4.0f), 0.0f));
+	assertVectorEqual(CP_Vector_Zero(), CP_Vector_Clamp(CP_Vector_Set(3.0f, 4.0f), -2.0f));
+	assertVectorEqual(CP_Vector_Zero(), CP_Vector_Clamp(CP_Vector_Zero(), 3.0f));
 }
