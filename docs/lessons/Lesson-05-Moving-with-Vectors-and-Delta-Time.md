@@ -116,11 +116,11 @@ direction = CP_Vector_Normalize(direction);
 
 (When no key is held the vector is `(0, 0)`, which has no direction. Normalize gives `(0, 0)` back, so the player stands still.)
 
-A gamepad stick is already a direction with a length from 0 to 1, where a half push is half the length and so half the speed. That's why sticks feel smooth. Its y is up-positive, so flip it, and `CP_Vector_Limit` keeps a stick that reaches into the corners from going past length 1:
+A gamepad stick is already a direction with a length from 0 to 1, where a half push is half the length and so half the speed. That's why sticks feel smooth. Its y is up-positive, so flip it, and `CP_Vector_Clamp` keeps a stick that reaches into the corners from going past length 1:
 
 ```C
 CP_Vector stick = CP_Input_GamepadLeftStick();
-direction = CP_Vector_Limit(CP_Vector_Set(stick.x, -stick.y), 1.0f);
+direction = CP_Vector_Clamp(CP_Vector_Set(stick.x, -stick.y), 1.0f);
 ```
 
 ## Step 6: Stay in the window

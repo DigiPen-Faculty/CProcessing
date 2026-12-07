@@ -162,7 +162,7 @@ CP_API CP_Vector CP_Vector_FromAngle(float degrees)
 	return (CP_Vector){ cosf(radians), sinf(radians) };
 }
 
-CP_API CP_Vector CP_Vector_Limit(CP_Vector vec, float maxLength)
+CP_API CP_Vector CP_Vector_Clamp(CP_Vector vec, float maxLength)
 {
 	float length = CP_Vector_Length(vec);
 	if (maxLength <= 0.0f)

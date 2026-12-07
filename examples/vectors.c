@@ -16,7 +16,7 @@
 // - tell which side of a line something is on (CP_Vector_CrossProduct)
 // - chase something and slow down to arrive, or run away from it
 //   (CP_Vector_Negate), turning smoothly (CP_Vector_Lerp) at a top speed
-//   (CP_Vector_Limit)
+//   (CP_Vector_Clamp)
 //
 // Each panel says what to do in it; the mouse is the target, the player or
 // the point in all four.
@@ -327,7 +327,7 @@ void DoChase(float dt)
 	// Turn its speed part of the way toward that each frame, so it curves
 	// instead of snapping round, and never goes over the top speed
 	creatureVelocity = CP_Vector_Lerp(creatureVelocity, desired, CP_Math_ClampFloat(3.0f * dt, 0.0f, 1.0f));
-	creatureVelocity = CP_Vector_Limit(creatureVelocity, creatureTopSpeed);
+	creatureVelocity = CP_Vector_Clamp(creatureVelocity, creatureTopSpeed);
 	creature = CP_Vector_Add(creature, CP_Vector_Scale(creatureVelocity, dt));
 
 	// Keep it in the panel
