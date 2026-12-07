@@ -208,7 +208,7 @@ Tricks that live inside an example about something bigger.
 The lessons (in the `lessons` folder, one folder each, `01_first_window` to
 `11_state_manager`, each with a `main.c` to run the same way) are each a
 finished program, with a page on the wiki that goes through it step by step:
-lesson 1 has you build it yourself, and lessons 2 to 11 explain theirs, with
+lessons 1 and 2 have you build yours, and lessons 3 to 11 explain theirs, with
 changes to try. An example
 is a short recipe to copy from once you know the idea. Where a lesson has an
 example, both use the same method, so what you learn in one reads straight
