@@ -38,8 +38,8 @@
 // - Make a cloud from a blob with more points and a slower wobble.
 // - Cut a keyhole in a door: a circle and a trapezoid as one hole.
 //
-// See also: curves.c, for arcs, pies and Bezier curves; tiled_fill.c and
-// gradients.c, to fill your shapes.
+// See also: curves.c, for arcs, pies and Bezier curves; gradients.c, to
+// fill your shapes.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
