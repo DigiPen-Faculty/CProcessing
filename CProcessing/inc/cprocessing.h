@@ -214,27 +214,34 @@ CP_API bool				CP_Image_Save						(CP_Image img, const char* filepath);			// As 
 // SOUND:
 //		Volume: 0 is silent and 1 is normal; pitch: 1 is normal and 2 an octave up
 //		A playing sound's volume and pitch multiply its group's
+//		CP_Sound is a loaded file, CP_SoundInstance is one play of it, and
+//		CP_SoundGroup works on a whole CP_SOUND_GROUP, or on CP_SOUND_GROUP_ALL
+
+// A loaded sound file:
 CP_API CP_Sound			CP_Sound_Load						(const char* filepath);
 CP_API CP_Sound			CP_Sound_LoadStream					(const char* filepath);	// For long music: plays from the file instead of memory
 CP_API void				CP_Sound_Free						(CP_Sound* sound);
 CP_API CP_SoundInstance	CP_Sound_Play						(CP_Sound sound);	// Loaded: once, in SFX; streamed: looping, in MUSIC
 CP_API CP_SoundInstance	CP_Sound_PlayAdvanced				(CP_Sound sound, float volume, float pitch, bool looping, CP_SOUND_GROUP group);
-CP_API bool				CP_Sound_IsPlaying					(CP_SoundInstance instance);
-CP_API void				CP_Sound_Stop						(CP_SoundInstance instance);
-CP_API void				CP_Sound_Pause						(CP_SoundInstance instance);
-CP_API void				CP_Sound_Resume						(CP_SoundInstance instance);
-CP_API void				CP_Sound_SetVolume					(CP_SoundInstance instance, float volume);
-CP_API void				CP_Sound_SetPitch					(CP_SoundInstance instance, float pitch);
-CP_API void				CP_Sound_PauseAll					(void);
-CP_API void				CP_Sound_PauseGroup					(CP_SOUND_GROUP group);
-CP_API void				CP_Sound_ResumeAll					(void);
-CP_API void				CP_Sound_ResumeGroup				(CP_SOUND_GROUP group);
-CP_API void				CP_Sound_StopAll					(void);
-CP_API void				CP_Sound_StopGroup					(CP_SOUND_GROUP group);
-CP_API void				CP_Sound_SetGroupVolume				(CP_SOUND_GROUP group, float volume);
-CP_API float			CP_Sound_GetGroupVolume				(CP_SOUND_GROUP group);
-CP_API void				CP_Sound_SetGroupPitch				(CP_SOUND_GROUP group, float pitch);
-CP_API float			CP_Sound_GetGroupPitch				(CP_SOUND_GROUP group);
+
+// One playing sound (what CP_Sound_Play gave back):
+CP_API bool				CP_SoundInstance_IsPlaying			(CP_SoundInstance instance);
+CP_API void				CP_SoundInstance_Stop				(CP_SoundInstance instance);
+CP_API void				CP_SoundInstance_Pause				(CP_SoundInstance instance);
+CP_API void				CP_SoundInstance_Resume				(CP_SoundInstance instance);
+CP_API void				CP_SoundInstance_SetVolume			(CP_SoundInstance instance, float volume);
+CP_API float			CP_SoundInstance_GetVolume			(CP_SoundInstance instance);	// Its own, before its group's; 1 if it isn't playing
+CP_API void				CP_SoundInstance_SetPitch			(CP_SoundInstance instance, float pitch);
+CP_API float			CP_SoundInstance_GetPitch			(CP_SoundInstance instance);	// Its own, before its group's; 1 if it isn't playing
+
+// Every sound in a group, or in all of them with CP_SOUND_GROUP_ALL:
+CP_API void				CP_SoundGroup_Stop					(CP_SOUND_GROUP group);
+CP_API void				CP_SoundGroup_Pause					(CP_SOUND_GROUP group);
+CP_API void				CP_SoundGroup_Resume				(CP_SOUND_GROUP group);
+CP_API void				CP_SoundGroup_SetVolume				(CP_SOUND_GROUP group, float volume);	// ALL: a master volume over every group
+CP_API float			CP_SoundGroup_GetVolume				(CP_SOUND_GROUP group);
+CP_API void				CP_SoundGroup_SetPitch				(CP_SOUND_GROUP group, float pitch);	// ALL: a master pitch over every group
+CP_API float			CP_SoundGroup_GetPitch				(CP_SOUND_GROUP group);
 
 
 //---------------------------------------------------------

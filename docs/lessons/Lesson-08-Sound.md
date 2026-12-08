@@ -39,13 +39,13 @@ Just like images in lesson 7, sounds are loaded **once**, in init, and freed in 
 ```C
 void game_exit(void)
 {
-	CP_Sound_StopAll();
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
 	CP_Sound_Free(&music);
 	CP_Sound_Free(&coinSound);
 }
 ```
 
-`CP_Sound_StopAll` stops anything still playing before it is freed.
+`CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL)` stops anything still playing before it is freed.
 
 ## Step 2: Playing a sound
 
@@ -71,10 +71,10 @@ musicInstance = CP_Sound_PlayAdvanced(music, 1.0f, 1.0f, true, CP_SOUND_GROUP_MU
 `CP_Sound_PlayAdvanced` returns a **`CP_SoundInstance`**. A sound can be playing more than once at the same time (three coins caught at nearly the same moment are three plays of one `coinSound`), so the instance is a name for **this one play**. If you want to do something to the music later, keep its instance:
 
 ```C
-CP_Sound_Pause(musicInstance);			// stops where it is
-CP_Sound_Resume(musicInstance);			// carries on from there
-CP_Sound_Stop(musicInstance);			// ends it
-CP_Sound_IsPlaying(musicInstance);		// true or false
+CP_SoundInstance_Pause(musicInstance);			// stops where it is
+CP_SoundInstance_Resume(musicInstance);			// carries on from there
+CP_SoundInstance_Stop(musicInstance);			// ends it
+CP_SoundInstance_IsPlaying(musicInstance);		// true or false
 ```
 
 The program does this when you press **M**. Sound effects are over in a moment, so their instances are usually thrown away.
@@ -86,8 +86,8 @@ The program does this when you press **M**. Sound effects are over in a moment, 
 Music and effects need different volumes: a player who finds the music too loud still wants to hear the coins. So every play belongs to a **group**, and each group has a volume of its own:
 
 ```C
-CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, 0.6f);
-CP_Sound_SetGroupVolume(CP_SOUND_GROUP_SFX, 0.8f);		// SFX means "sound effects"
+CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, 0.6f);
+CP_SoundGroup_SetVolume(CP_SOUND_GROUP_SFX, 0.8f);		// SFX means "sound effects"
 ```
 
 In the program, 1 and 2 turn the music down and up, and 3 and 4 do the same for the effects. The two bars at the top show what each is set to. A game should always have a volume setting like this, because the right volume depends on the room and the player.
@@ -139,7 +139,7 @@ A rock hit also makes the **music** dip: it drops lower and slower, and then eas
 
 ```C
 musicDip = CP_Math_ClampFloat(musicDip - dt / 0.8f, 0.0f, 1.0f);
-CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
+CP_SoundGroup_SetPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
 ```
 
 `musicDip` is set to 1 on a hit, and counts down to 0 over 0.8 seconds, and `EaseOutQuad`, the easing function you wrote in lesson 7, makes it recover smoothly. The pitch goes from 0.65 to 1. It's a small effect, but it makes a hit feel like a **hit**.
@@ -171,6 +171,6 @@ Pick two or more.
 * **The volume setting doesn't work.** The sound was played in a different group from the one you set. Use the group on the play, and the same group for the volume.
 * **There is a pause in the game every time a sound plays.** A long sound was loaded in `game_update`. Load in init.
 * **No sound at all.** Check the path (CProcessing prints a message when a file isn't found: [Messages from CProcessing](Debugging#messages-from-cprocessing)), your speakers, the group volume and the pitch (0 is silent). A sound that is stopped can't be paused or resumed: its instance is finished, so play it again.
-* **The music is playing twice.** It was started in `game_update`, or in an init that ran again (see lesson 9). Keep the instance, and check `CP_Sound_IsPlaying` before starting it.
+* **The music is playing twice.** It was started in `game_update`, or in an init that ran again (see lesson 9). Keep the instance, and check `CP_SoundInstance_IsPlaying` before starting it.
 
 **Next:** [Lesson 9: Game states](Lesson-09-Game-States).

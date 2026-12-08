@@ -65,15 +65,21 @@ the library in a way that costs them, never just to be tidy.
 
 ### Names
 
-* `CP_Area_VerbNoun`: `CP_Graphics_DrawCircle`, `CP_Sound_SetGroupVolume`.
+* `CP_Area_VerbNoun`: `CP_Graphics_DrawCircle`, `CP_SoundGroup_SetVolume`.
   Everything public starts with `CP_` (checked against the source by
   `tools/check_api_names.py`).
+* An area is named for what its functions work on. Sound has three: `CP_Sound_`
+  works on a loaded sound, `CP_SoundInstance_` on one play of it, and
+  `CP_SoundGroup_` on a group (or on every group, with `CP_SOUND_GROUP_ALL`).
+  The same verbs work at each level (`CP_SoundInstance_Pause`,
+  `CP_SoundGroup_Pause`), because instances and groups are both plain numbers
+  and the compiler can't tell a mix-up: the name has to.
 * `Get` and `Set` come in pairs. A function that answers yes or no follows one
   rule: if the thing can be set, the reader is `Get`, to match the setter
   (`CP_System_GetVSync` with `CP_System_SetVSync`, and `CP_System_GetCursorVisible`
   with `CP_System_ShowCursor`). If it can only be read, it's a question with
   `Is`: `CP_System_IsFullscreen`, `CP_System_IsWindowFocused`,
-  `CP_Sound_IsPlaying`. `tools/check_api_names.py` checks this in CI. The input
+  `CP_SoundInstance_IsPlaying`. `tools/check_api_names.py` checks this in CI. The input
   functions are named for what happened instead: `CP_Input_KeyDown`,
   `CP_Input_MouseClicked`.
 * **`Advanced`** means *the same function with every option*: a gamepad

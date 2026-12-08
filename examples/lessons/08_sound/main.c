@@ -27,7 +27,7 @@
 //
 // Try this:
 // - Play a soft sound when a coin lands on the ground and is missed.
-// - Make the music play faster as the combo grows (CP_Sound_SetGroupPitch).
+// - Make the music play faster as the combo grows (CP_SoundGroup_SetPitch).
 // - Pause the music, with its instance, while the game is paused.
 //
 // SPDX-License-Identifier: MIT
@@ -128,8 +128,8 @@ void game_init(void)
 	// Start the music once, looping, in the music group. Keep the instance
 	// that comes back: it is this play of the music, to stop or pause later.
 	musicInstance = CP_Sound_PlayAdvanced(music, 1.0f, 1.0f, true, CP_SOUND_GROUP_MUSIC);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, musicVolume);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_SFX, effectsVolume);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, musicVolume);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_SFX, effectsVolume);
 
 	player = CP_Vector_Set(400.0f, groundY - playerRadius);
 }
@@ -146,11 +146,11 @@ void game_update(void)
 		musicOn = !musicOn;
 		if (musicOn)
 		{
-			CP_Sound_Resume(musicInstance);
+			CP_SoundInstance_Resume(musicInstance);
 		}
 		else
 		{
-			CP_Sound_Pause(musicInstance);
+			CP_SoundInstance_Pause(musicInstance);
 		}
 	}
 	if (CP_Input_KeyTriggered(CP_KEY_1))
@@ -171,8 +171,8 @@ void game_update(void)
 	}
 	musicVolume = CP_Math_ClampFloat(musicVolume, 0.0f, 1.0f);
 	effectsVolume = CP_Math_ClampFloat(effectsVolume, 0.0f, 1.0f);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, musicVolume);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_SFX, effectsVolume);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, musicVolume);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_SFX, effectsVolume);
 
 	// A hit dips the pitch of the whole music group, and it eases back up.
 	// Pitch 1 is normal, 0.5 an octave lower and slower.
@@ -180,7 +180,7 @@ void game_update(void)
 	{
 		musicDip = CP_Math_ClampFloat(musicDip - dt / dipTime, 0.0f, 1.0f);
 	}
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
 
 	//-----------------------------------------------------
 	// The player: across, and a jump with gravity
@@ -301,7 +301,7 @@ void game_update(void)
 	CP_Settings_Fill(CP_Color_Create(255, 255, 255, 255));
 	snprintf(text, sizeof(text), "Coins: %d    Combo: %d (best %d)    Hits: %d", score, combo, bestCombo, hits);
 	CP_Font_DrawText(text, 380.0f, 30.0f);
-	snprintf(text, sizeof(text), "Music pitch: %.2f", CP_Sound_GetGroupPitch(CP_SOUND_GROUP_MUSIC));
+	snprintf(text, sizeof(text), "Music pitch: %.2f", CP_SoundGroup_GetPitch(CP_SOUND_GROUP_MUSIC));
 	CP_Font_DrawText(text, 380.0f, 70.0f);
 	CP_Settings_Fill(CP_Color_Create(200, 200, 200, 255));
 	CP_Font_DrawText("Catch the gold, jump the red. A and D move, Space jumps.", 20.0f, 580.0f);
@@ -310,7 +310,7 @@ void game_update(void)
 void game_exit(void)
 {
 	// Stop everything, then free each sound that init loaded
-	CP_Sound_StopAll();
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
 	CP_Sound_Free(&music);
 	CP_Sound_Free(&coinSound);
 	CP_Sound_Free(&jumpSound);

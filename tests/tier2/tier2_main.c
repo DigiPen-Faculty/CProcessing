@@ -226,6 +226,10 @@ int main(void)
 	RUN_TEST(test_tier2_sound_play_returns_an_instance_that_stops_one_sound);
 	RUN_TEST(test_tier2_sound_no_instance_is_not_playing_and_is_safe);
 	RUN_TEST(test_tier2_sound_pause_or_resume_after_stop_says_so_once);
+	RUN_TEST(test_tier2_sound_all_is_a_master_over_every_group);
+	RUN_TEST(test_tier2_sound_instance_reads_back_its_own_volume_and_pitch);
+	RUN_TEST(test_tier2_sound_instance_that_is_not_playing_reads_as_normal);
+	RUN_TEST(test_tier2_sound_play_in_group_all_plays_in_sfx_and_says_so_once);
 
 	// test_tier2_input.c
 	RUN_TEST(test_tier2_input_gamepad_default_is_index_0_and_indexes_have_no_gaps);
