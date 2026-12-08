@@ -2150,8 +2150,7 @@ static void GoBackToHarness(void)
 
 // The harness draws red, sets a fill, and asks for state A. A runs two frames
 // and asks for B, which runs one frame and goes back to the harness. Each
-// state starts with the picture and the settings the last one left, and with
-// its own clock at zero.
+// state starts with the picture and the settings the last one left.
 static CP_Color statePixels[TIER2_CANVAS_SIZE * TIER2_CANVAS_SIZE];
 
 static void StateLog(const char* what)
@@ -2163,7 +2162,6 @@ static void StateLog(const char* what)
 static void StateB_Init(void)
 {
 	StateLog("B.init");
-	tier2_scalars.stateTimeInInit = CP_Engine_GetGameStateTime(); // A has run two frames
 	tier2_scalars.stateStartsWithSettings = tier2_scalars.stateStartsWithSettings && SameColor(CP_Settings_GetFill(), kStateAFill);
 }
 static void StateB_Update(void) { GoBackToHarness(); }
@@ -2182,13 +2180,11 @@ static void StateA_Update(void)
 	switch (stateAFrame++)
 	{
 	case 0:
-		tier2_scalars.stateTimeFirstUpdate = CP_Engine_GetGameStateTime();
 		CaptureInto(statePixels);
 		tier2_scalars.stateStartsWithPicture = SameColor(statePixels[100 * TIER2_CANVAS_SIZE + 100], RED);
 		CP_Settings_Fill(kStateAFill);
 		break;
 	case 1:
-		tier2_scalars.stateTimeSecondUpdate = CP_Engine_GetGameStateTime();
 		CP_Engine_SetNextGameState(StateB_Init, StateB_Update, StateB_Exit);
 		break;
 	default:

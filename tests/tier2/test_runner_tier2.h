@@ -114,7 +114,6 @@ void test_tier2_font_line_spacing_leaves_one_line_alone(void);
 // test_tier2_gamestates.c -- Tier 2: changing game states, and drawing into images.
 void test_tier2_gamestate_a_change_runs_the_exit_then_the_init(void);
 void test_tier2_gamestate_a_new_state_starts_with_the_picture_and_settings_the_last_left(void);
-void test_tier2_gamestate_a_state_has_its_own_clock(void);
 void test_tier2_gamestate_the_running_state_exits_when_the_program_ends(void);
 void test_tier2_gamestate_a_screenshot_drawn_in_the_next_state_blends_over_it(void);
 void test_tier2_gamestate_a_screenshot_in_the_next_init_is_what_the_last_state_drew(void);

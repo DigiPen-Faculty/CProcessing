@@ -168,7 +168,6 @@ int main(void)
 	// test_tier2_gamestates.c
 	RUN_TEST(test_tier2_gamestate_a_change_runs_the_exit_then_the_init);
 	RUN_TEST(test_tier2_gamestate_a_new_state_starts_with_the_picture_and_settings_the_last_left);
-	RUN_TEST(test_tier2_gamestate_a_state_has_its_own_clock);
 	RUN_TEST(test_tier2_gamestate_the_running_state_exits_when_the_program_ends);
 	RUN_TEST(test_tier2_gamestate_a_screenshot_drawn_in_the_next_state_blends_over_it);
 	RUN_TEST(test_tier2_gamestate_a_screenshot_in_the_next_init_is_what_the_last_state_drew);

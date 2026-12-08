@@ -284,7 +284,7 @@ Each change says what to do in an existing project.
   gradients, images and text, like the tint. `sprite_animation.c` flashes
   with it, instead of drawing a white copy of the sprite sheet over the
   sprite (which also left a thin line of the sprite's color at its edges).
-- **Game states: pausing, and a clock for each state.** A pause is a state of
+- **Game states: pausing.** A pause is a state of
   its own that you go to and come back from, and what keeps the game as it
   was is not cleaning it up:
   - the game's exit function does nothing, so its values are kept, and the
@@ -292,8 +292,6 @@ Each change says what to do in an existing project.
     pause can draw a cover over it or take a screenshot of it;
   - the way back is `CP_Engine_SetNextGameState(NULL, game_update,
     game_exit)`, with `NULL` where the game's init goes, so nothing is reset.
-  - `CP_Engine_GetGameStateTime` gives the seconds since the current state's
-    init ran, counted in `CP_System_GetDt`, so it follows the game.
   - A change asked for in an init or exit function now happens in the next
     frame. Before, it was lost.
 - **Drawing into an image:** `CP_Image_Create(width, height)` makes a blank,
@@ -644,7 +642,7 @@ Each change says what to do in an existing project.
   dragged) or a long load was seconds long, so anything moved by speed times
   dt jumped, even through walls. Below 10 frames per second the game now slows
   down instead. `CP_System_GetSeconds` and `GetMillis` still tell the real
-  time; `CP_Engine_GetGameStateTime` adds up dt, so it follows the game.
+  time.
 - **`CP_System_GetFrameRate` is averaged over half a second,** so a frame rate
   drawn on the screen can be read instead of flickering every frame.
 - **`CP_Random_Noise` and `CP_Random_NoiseOctaves` use the whole range from 0

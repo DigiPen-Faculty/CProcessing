@@ -63,7 +63,6 @@ CP_API void				CP_Engine_Run						(void);
 CP_API void				CP_Engine_Terminate					(void);
 CP_API void				CP_Engine_SetNextGameState			(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit);
 CP_API void				CP_Engine_SetNextGameStateForced	(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit);	// Also restarts the state it's already in
-CP_API float			CP_Engine_GetGameStateTime			(void);	// Seconds since this state's init
 CP_API void				CP_Engine_SetPreUpdateFunction		(CP_FunctionPtr preUpdateFunction);
 CP_API void				CP_Engine_SetPostUpdateFunction		(CP_FunctionPtr postUpdateFunction);
 

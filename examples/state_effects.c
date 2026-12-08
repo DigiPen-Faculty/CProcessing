@@ -278,6 +278,7 @@ void FreeSounds(void)
 // the music gets quieter, and the game shows through frosted glass
 
 CP_Image frozen;  // the game's last picture, full size
+float pauseTime;  // seconds since the pause began
 CP_Image frosted; // the same, small: made once, when the pause starts
 bool pixelated;   // B: stretch it back up blocky instead of smooth
 
@@ -312,14 +313,15 @@ void pause_init(void)
 		frosted = half;
 	}
 	pixelated = false;
+	pauseTime = 0.0f;
 }
 
 void pause_update(void)
 {
-	// Ease the music down over the first moments of the pause.
-	// CP_Engine_GetGameStateTime is the seconds since this state's init.
-	const float time = CP_Engine_GetGameStateTime();
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, EaseTo(1.0f, PAUSE_VOLUME, time, EASE_SECONDS));
+	// Ease the music down over the first moments of the pause. pauseTime is
+	// the seconds since the pause began: set to 0 in its init, grown here.
+	pauseTime += CP_System_GetDt();
+	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, EaseTo(1.0f, PAUSE_VOLUME, pauseTime, EASE_SECONDS));
 
 	if (CP_Input_KeyTriggered(CP_KEY_B))
 	{
@@ -336,7 +338,7 @@ void pause_update(void)
 	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_LINEAR);
 	CP_Image_Draw(frozen, 0.0f, 0.0f, width, height, 255);
 	CP_Settings_ImageFilterMode(pixelated ? CP_IMAGE_FILTER_NEAREST : CP_IMAGE_FILTER_LINEAR);
-	const int fog = (int)EaseTo(0.0f, 255.0f, time, EASE_SECONDS);
+	const int fog = (int)EaseTo(0.0f, 255.0f, pauseTime, EASE_SECONDS);
 	CP_Image_Draw(frosted, 0.0f, 0.0f, width, height, fog);
 	CP_Settings_NoStroke();
 	CP_Settings_RectMode(CP_POSITION_CORNER);

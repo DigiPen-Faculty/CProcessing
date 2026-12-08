@@ -382,9 +382,6 @@ typedef struct
 	char stateLog[256];           // the states' inits and exits, in order
 	bool stateStartsWithPicture;  // a new state starts with what the last one drew
 	bool stateStartsWithSettings; // ...and with the settings the last one had
-	float stateTimeFirstUpdate;   // CP_Engine_GetGameStateTime in A's first update: one frame's dt
-	float stateTimeSecondUpdate;  // ...and in its second
-	float stateTimeInInit;        // ...and in B's init, after A ran: zero again
 	bool shutdownExitRan;         // the running state's exit runs when the program ends
 
 	// A screenshot drawn in the next state (see Scn_GameStateSnapshot)
