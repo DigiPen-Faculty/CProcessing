@@ -1844,6 +1844,21 @@ static void Scn_SystemEngineState(void)
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture"); // just must not crash
 }
 
+#ifdef _WIN32
+// A window with no icon of its own still answers WM_GETICON with the icon of
+// its window class (the default application icon), so the question is
+// whether it has one other than that
+static bool WindowHasOwnIcon(HWND window)
+{
+	if (window == NULL)
+	{
+		return false;
+	}
+	LRESULT icon = SendMessageW(window, WM_GETICON, ICON_BIG, 0);
+	return icon != 0 && icon != (LRESULT)GetClassLongPtrW(window, GCLP_HICON);
+}
+#endif
+
 // CP_System_SetWindowIcon must not crash on a good picture, no picture (back to
 // the default), an empty name, a missing file or a file that isn't a picture.
 // On Windows the window can be asked for its icon, so that is checked too.
@@ -1856,7 +1871,7 @@ static void Scn_SystemWindowIcon(void)
 	CP_System_SetWindowIcon("assets/quadrants.png");
 #ifdef _WIN32
 	tier2_scalars.windowIconChecked = window != NULL;
-	tier2_scalars.windowIconSet = window != NULL && SendMessageW(window, WM_GETICON, ICON_BIG, 0) != 0;
+	tier2_scalars.windowIconSet = WindowHasOwnIcon(window);
 #endif
 	CP_System_SetWindowIcon(NULL);
 	CP_System_SetWindowIcon("");
@@ -2871,6 +2886,13 @@ static void HarnessInit(void)
 	// the window now exists; the cursor was hidden before it did
 	tier2_scalars.cursorVisibleAtStart = CP_System_GetCursorVisible();
 
+	// the icon chosen before CP_Engine_Run is already on the window
+#ifdef _WIN32
+	HWND window = (HWND)CP_System_GetWindowHandle();
+	tier2_scalars.windowIconBeforeRunChecked = window != NULL;
+	tier2_scalars.windowIconBeforeRunSet = WindowHasOwnIcon(window);
+#endif
+
 	CP_System_SetWindowSize(TIER2_CANVAS_SIZE, TIER2_CANVAS_SIZE);
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture");
 	CP_Engine_SetPreUpdateFunction(PreUpdateHook);
@@ -2997,6 +3019,11 @@ void tier2_RunCaptureOnce(void)
 	tier2_scalars.cursorVisibleBeforeRun = CP_System_GetCursorVisible();
 	tier2_scalars.cursorModeBeforeRun = CP_System_GetCursorMode();
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture");
+	// The icon, like the title, can be chosen before the window exists: it is
+	// kept and used when the window opens (HarnessInit asks the window)
+	BeginMessages();
+	CP_System_SetWindowIcon("assets/quadrants.png");
+	EndMessages(tier2_scalars.messageIconBeforeRun, sizeof(tier2_scalars.messageIconBeforeRun));
 	tier2_scalars.windowFocusBeforeRun = CP_System_IsWindowFocused();
 	tier2_scalars.displayRefreshRateBeforeRun = CP_System_GetDisplayRefreshRate();
 	CP_Engine_Terminate(); // nothing to terminate yet: must not stop the run below
