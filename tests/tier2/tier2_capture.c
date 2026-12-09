@@ -2659,6 +2659,83 @@ static void Scn_InputMessagesNextFrame(void)
 	CP_Graphics_ClearBackground(WHITE);
 }
 
+// ---- Asking for game states ----
+// The harness asks for P, which asks for things on each frame it runs. Every
+// init, exit and update goes in a log. What each frame asks for, and what that
+// should do:
+//   0  P again (nothing: it's running), then a state with no update function
+//      (said, and ignored: the request before it stays)
+//   1  P again, forced: exit then init, at the start of the next frame
+//   2  Q then P: the last request wins, and P is the running state: nothing
+//   3  Q
+//   4  (in Q) Q's init asked for P, which waited for the frame after Q's init
+//   5  (in P) back to the harness
+static int requestStep = 0;
+
+static void RequestLog(const char* what)
+{
+	size_t used = strlen(tier2_scalars.stateRequestLog);
+	snprintf(tier2_scalars.stateRequestLog + used, sizeof(tier2_scalars.stateRequestLog) - used, "%s%s", used ? " " : "", what);
+}
+
+static void RequestP_Init(void) { RequestLog("P.init"); }
+static void RequestP_Update(void);
+static void RequestP_Exit(void) { RequestLog("P.exit"); }
+
+static void RequestQ_Init(void)
+{
+	RequestLog("Q.init");
+	CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit); // waits for the next frame
+}
+static void RequestQ_Update(void)
+{
+	char what[16];
+	snprintf(what, sizeof(what), "Q.u%d", requestStep++);
+	RequestLog(what);
+}
+static void RequestQ_Exit(void) { RequestLog("Q.exit"); }
+
+static void RequestP_Update(void)
+{
+	char what[16];
+	const int step = requestStep++;
+	snprintf(what, sizeof(what), "P.u%d", step);
+	RequestLog(what);
+
+	switch (step)
+	{
+	case 0:
+		CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit);
+		BeginMessages();
+		CP_Engine_SetNextGameState(RequestQ_Init, NULL, RequestQ_Exit);
+		CP_Engine_SetNextGameStateForced(RequestQ_Init, NULL, RequestQ_Exit); // said once
+		EndMessages(tier2_scalars.messageStateRequests, sizeof(tier2_scalars.messageStateRequests));
+		break;
+	case 1:
+		CP_Engine_SetNextGameStateForced(RequestP_Init, RequestP_Update, RequestP_Exit);
+		break;
+	case 2:
+		CP_Engine_SetNextGameState(RequestQ_Init, RequestQ_Update, RequestQ_Exit);
+		CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit);
+		break;
+	case 3:
+		CP_Engine_SetNextGameState(RequestQ_Init, RequestQ_Update, RequestQ_Exit);
+		break;
+	case 5:
+		GoBackToHarness();
+		break;
+	default:
+		break;
+	}
+}
+
+static void Scn_GameStateRequests(void)
+{
+	requestStep = 0;
+	CP_Graphics_ClearBackground(WHITE);
+	CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit);
+}
+
 typedef void (*ScenarioFunc)(void);
 
 static const ScenarioFunc kScenarios[SCN_COUNT] = {
@@ -2774,6 +2851,7 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_DRAWING_MESSAGES_NEXT_FRAME] = Scn_DrawingMessagesNextFrame,
 	[SCN_INPUT_MESSAGES] = Scn_InputMessages,
 	[SCN_INPUT_MESSAGES_NEXT_FRAME] = Scn_InputMessagesNextFrame,
+	[SCN_GAMESTATE_REQUESTS] = Scn_GameStateRequests,
 	[SCN_SYSTEM_WINDOW_SETTINGS] = Scn_SystemWindowSettings,
 	[SCN_ASSETS_NEXT_TO_PROGRAM] = Scn_AssetsNextToProgram,
 };

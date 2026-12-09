@@ -84,7 +84,7 @@ Games call this **invulnerability frames**. A "timer that counts down by `dt`" i
 
 **A combo has a timer.** `combo` goes up with every coin, and `comboTimer` is set to 2 seconds. If the timer runs out before the next coin, the combo goes back to 0. A coin is worth the combo, up to 5 points. The chime goes up with the combo, as in lesson 8.
 
-**Each state frees what it loads.** The menu loads the sprite sheet (to hop on the title screen) and frees it in `menu_exit`. The play state loads its picture and sounds in `play_init` and frees them in `play_exit`. Nothing is loaded twice, nothing is forgotten, and when you close the window, the exit of every state on the table runs, the top one first, so closing during a game, or during the pause, is clean. That's "whoever loads it frees it", from lesson 7.
+**Each state frees what it loads.** The menu loads the sprite sheet (to hop on the title screen) and frees it in `menu_exit`. The play state loads its picture and sounds in `play_init` and frees them in `play_exit`. Nothing is loaded twice, nothing is forgotten, and when you close the window, the exit of the state that is running runs, so closing during a game, or during the pause, is clean. That's "whoever loads it frees it", from lesson 7.
 
 ## Step 4: Tuning
 

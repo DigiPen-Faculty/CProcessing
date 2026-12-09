@@ -194,7 +194,6 @@
     <ClCompile Include="test_cp_input_logic.c" />
     <ClCompile Include="test_internal_platform.c" />
     <ClCompile Include="test_internal_monitor.c" />
-    <ClCompile Include="test_internal_game_state_logic.c" />
     <ClCompile Include="test_internal_sound_logic.c" />
   </ItemGroup>
   <ItemGroup>

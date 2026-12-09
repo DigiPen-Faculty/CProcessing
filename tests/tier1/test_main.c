@@ -242,21 +242,6 @@ int main(void)
 	RUN_TEST(test_monitor_letterbox_ignores_bad_sizes);
 	RUN_TEST(test_monitor_letterbox_mouse_position_on_the_canvas);
 
-	// test_internal_game_state_logic.c
-	RUN_TEST(test_gamestate_first_set_runs_init);
-	RUN_TEST(test_gamestate_set_exits_then_inits);
-	RUN_TEST(test_gamestate_the_new_state_is_current_after_a_set);
-	RUN_TEST(test_gamestate_set_to_the_same_state_does_nothing);
-	RUN_TEST(test_gamestate_forced_set_restarts_the_same_state);
-	RUN_TEST(test_gamestate_nothing_is_applied_until_something_is_asked);
-	RUN_TEST(test_gamestate_the_last_request_wins);
-	RUN_TEST(test_gamestate_a_forced_request_replaces_an_earlier_set);
-	RUN_TEST(test_gamestate_requests_without_update_are_ignored);
-	RUN_TEST(test_gamestate_an_ignored_request_keeps_the_one_before_it);
-	RUN_TEST(test_gamestate_a_request_made_while_applying_waits_for_the_next_frame);
-	RUN_TEST(test_gamestate_end_runs_the_exit_once);
-	RUN_TEST(test_gamestate_end_with_no_state_does_nothing);
-
 	// test_internal_sound_logic.c
 	RUN_TEST(test_soundlogic_combine_multiplies);
 	RUN_TEST(test_soundlogic_a_sound_played_in_a_group_has_its_volume_times_the_groups);
