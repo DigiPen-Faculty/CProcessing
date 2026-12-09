@@ -591,12 +591,10 @@ CP_DrawInfoPtr GetDrawInfo(void)
 //		One state runs at a time (Internal_GameStateLogic.h has the rules)
 
 static CP_GSL_Machine _states;
-static float _stateTime = 0.0f; // seconds since the running state's init
 
 static void CP_GameStates_Enter(void* user)
 {
 	UNREFERENCED_PARAMETER(user);
-	_stateTime = 0.0f;
 	const CP_FunctionPtr init = _states.current.init;
 	if (init)
 	{
@@ -657,7 +655,6 @@ static void CP_GameStates_Update(void)
 {
 	if (_states.running)
 	{
-		_stateTime += CP_System_GetDt();
 		_states.current.update();
 	}
 }
@@ -734,11 +731,6 @@ CP_API void CP_Engine_SetNextGameState(CP_FunctionPtr init, CP_FunctionPtr updat
 CP_API void CP_Engine_SetNextGameStateForced(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit)
 {
 	CP_GameStates_Request(CP_GSL_SET_FORCED, init, update, exit);
-}
-
-CP_API float CP_Engine_GetGameStateTime(void)
-{
-	return _stateTime;
 }
 
 CP_API void CP_Engine_SetPreUpdateFunction(CP_FunctionPtr preUpdateFunction)

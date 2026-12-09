@@ -153,12 +153,27 @@ void gamestate_menu_exit(void)
 }
 ```
 
-Now the splash moves on after two seconds. [CP_Engine_GetGameStateTime](Engine/#CP_Engine_GetGameStateTime) is the seconds since this state started. In `gamestate_splash.c`, add the line `#include "gamestate_menu.h"` at the top, and this at the end of `gamestate_splash_update`:
+Now the splash moves on after two seconds. A state that needs to know how long it has been showing keeps a `timer` of its own, as the splash in [Project 1](Project-01-Splash-Screen) did: set to 0 in the init, and [CP_System_GetDt](System/#CP_System_GetDt) added to it in the update. In `gamestate_splash.c`, add the line `#include "gamestate_menu.h"` at the top, and the timer below the includes (`static` keeps it private to this file; step 4 says more):
 
 <!-- no-compile -->
 ```C
-	// After two seconds in this state, go to the menu
-	if (CP_Engine_GetGameStateTime() > 2.0f)
+static float timer;
+```
+
+Set it in `gamestate_splash_init`:
+
+<!-- no-compile -->
+```C
+	timer = 0.0f;
+```
+
+And end `gamestate_splash_update` with:
+
+<!-- no-compile -->
+```C
+	// After two seconds, go to the menu
+	timer += CP_System_GetDt();
+	if (timer > 2.0f)
 	{
 		CP_Engine_SetNextGameState(gamestate_menu_init, gamestate_menu_update, gamestate_menu_exit);
 	}
