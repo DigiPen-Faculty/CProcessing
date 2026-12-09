@@ -46,6 +46,7 @@ more than their title.
 |---|---|
 | [sprite_animation.c](sprite_animation.c) | Animating a character from the frames of a sprite sheet, and flashing it white or red when it's hurt. |
 | [painting.c](painting.c) | A paint program: paint into an image with the mouse, save it as a PNG file and load it back with a key, save numbered screenshots, and pick a color from the painting with a right click. |
+| [tile_map.c](tile_map.c) | A tile map: a level kept as a grid of tile numbers and drawn from one sheet of tiles, painted with the mouse, with a player that stops at solid tiles and a night tint that leaves the torches bright. |
 | [tile_seams.c](tile_seams.c) | Tiles without seams: why thin lines show between tiles (a camera or zoom between pixels, a sprite sheet's neighbors, edges that fade), a key for each fix, and a magnifier that shows the pixels around the mouse. |
 
 ## Sound
@@ -123,6 +124,10 @@ Tricks that live inside an example about something bigger.
 | Something that wanders, a flame that flickers | [noise.c](noise.c) |
 | Drawing pixel by pixel into an image | [noise.c](noise.c) (`CP_Image_UpdatePixelData`) |
 | A wobbling blob | [shapes.c](shapes.c) |
+| A level made of tiles, from a grid of tile types | [tile_map.c](tile_map.c) (`CP_Image_DrawSubImage`) |
+| Painting tiles with the mouse, finding the tile under it | [tile_map.c](tile_map.c) |
+| A player that stops at solid tiles | [tile_map.c](tile_map.c) |
+| Night, or a colored mood over a whole scene | [tile_map.c](tile_map.c) (`CP_Settings_Tint`, `CP_Settings_NoTint`) |
 | Lines between tiles in a tile map | [tile_seams.c](tile_seams.c) |
 | A camera that doesn't blur pixel art | [tile_seams.c](tile_seams.c) (round where the world lands on the screen) |
 | A magnifier, or a zoomed-in view | [tile_seams.c](tile_seams.c) (`CP_Image_Screenshot`, drawn big with sharp pixels) |
