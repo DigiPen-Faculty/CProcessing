@@ -81,9 +81,6 @@
     <ClInclude Include="src\Internal_Monitor.h">
       <Filter>Internal Headers</Filter>
     </ClInclude>
-    <ClInclude Include="src\Internal_GameStateLogic.h">
-      <Filter>Internal Headers</Filter>
-    </ClInclude>
     <ClInclude Include="src\Internal_SoundLogic.h">
       <Filter>Internal Headers</Filter>
     </ClInclude>

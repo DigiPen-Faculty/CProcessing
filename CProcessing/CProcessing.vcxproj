@@ -217,7 +217,6 @@
     <ClInclude Include="src\Internal_InputLogic.h" />
     <ClInclude Include="src\Internal_Math.h" />
     <ClInclude Include="src\Internal_Monitor.h" />
-    <ClInclude Include="src\Internal_GameStateLogic.h" />
     <ClInclude Include="src\Internal_SoundLogic.h" />
     <ClInclude Include="src\Internal_Noise.h" />
     <ClInclude Include="src\Internal_Platform.h" />

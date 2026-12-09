@@ -208,21 +208,6 @@ void test_platform_stringcopy_null_source_gives_empty_string(void);
 void test_platform_stringcopy_zero_size_writes_nothing(void);
 void test_platform_path_buffer_is_large_enough(void);
 
-// test_internal_game_state_logic.c -- Tier 1: the rules of game states (Internal_GameStateLogic.h).
-void test_gamestate_first_set_runs_init(void);
-void test_gamestate_set_exits_then_inits(void);
-void test_gamestate_the_new_state_is_current_after_a_set(void);
-void test_gamestate_set_to_the_same_state_does_nothing(void);
-void test_gamestate_forced_set_restarts_the_same_state(void);
-void test_gamestate_nothing_is_applied_until_something_is_asked(void);
-void test_gamestate_the_last_request_wins(void);
-void test_gamestate_a_forced_request_replaces_an_earlier_set(void);
-void test_gamestate_requests_without_update_are_ignored(void);
-void test_gamestate_an_ignored_request_keeps_the_one_before_it(void);
-void test_gamestate_a_request_made_while_applying_waits_for_the_next_frame(void);
-void test_gamestate_end_runs_the_exit_once(void);
-void test_gamestate_end_with_no_state_does_nothing(void);
-
 // test_internal_sound_logic.c -- Tier 1: how a sound's volume and pitch combine with its group's (Internal_SoundLogic.h).
 void test_soundlogic_combine_multiplies(void);
 void test_soundlogic_a_sound_played_in_a_group_has_its_volume_times_the_groups(void);

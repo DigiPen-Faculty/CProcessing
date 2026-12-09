@@ -151,6 +151,9 @@ typedef enum
 	// and these: the first asks for the state already running
 	SCN_INPUT_MESSAGES,
 	SCN_INPUT_MESSAGES_NEXT_FRAME,
+	// Asks for game states in the ways the rules cover (see Scn_GameStateRequests).
+	// After the pair above, which reads the message about the running state.
+	SCN_GAMESTATE_REQUESTS,
 	SCN_SYSTEM_WINDOW_SETTINGS,
 	SCN_ASSETS_NEXT_TO_PROGRAM,
 	SCN_COUNT
@@ -383,6 +386,10 @@ typedef struct
 	bool stateStartsWithPicture;  // a new state starts with what the last one drew
 	bool stateStartsWithSettings; // ...and with the settings the last one had
 	bool shutdownExitRan;         // the running state's exit runs when the program ends
+
+	// Asking for game states (see Scn_GameStateRequests)
+	char stateRequestLog[256];      // inits, exits and updates, in order
+	char messageStateRequests[512]; // what a request with no update function printed
 
 	// A screenshot drawn in the next state (see Scn_GameStateSnapshot)
 	bool snapshotTaken;
