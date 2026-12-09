@@ -30,7 +30,7 @@
 // - Draw the world into an image at 1x, then draw that image scaled with
 //   sharp pixels, for any zoom without seams.
 //
-// See also: camera.c, for a camera that follows and zooms; sprite_animation.c, for drawing from a sprite sheet.
+// See also: camera.c, for a camera that follows and zooms; sprite_animation.c, for drawing from a sprite sheet; tile_map.c, for a level kept as a grid of tiles.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
