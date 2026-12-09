@@ -375,7 +375,7 @@ Each change says what to do in an existing project.
   between pixels, anti-aliased edges, a sprite sheet's neighbors bleeding
   in, `CP_IMAGE_WRAP_CLAMP`) and each fix (whole pixels, a rounded camera,
   sharp pixels, a padded sheet, anti-aliasing off, overdraw, a shape
-  behind, one image fill), with a magnifier from `CP_Image_Screenshot`. The
+  behind), with a magnifier from `CP_Image_Screenshot`. The
   wiki has a guide to go with it, "Tiles without seams".
 - **Vectors, `examples/vectors.c`:** a turret that turns toward its target
   at a limited speed, the shorter way round (`CP_Vector_AngleCW`); a guard
@@ -491,18 +491,6 @@ Each change says what to do in an existing project.
   a dialog box that fits its text. Letters that the font's kerning pulls
   together are now placed to the nearest pixel, so some pairs, like "AV", sit
   a pixel closer than before.
-- **Image fills:** `CP_Settings_FillImage(img, x, y, w, h, alpha)` fills the
-  shapes after it with tiles of an image: one tile at (x, y), w by h, repeated
-  in every direction. It works on any shape (circles, rounded rectangles,
-  your own shapes with curves and holes), and the tiles move, turn and grow
-  with the transform, so they stay put in a world the camera moves through.
-  Moving (x, y) scrolls them. Unlike drawing an image many times, it leaves
-  no seams between the tiles. Text keeps the last plain fill color, and a
-  NULL or freed image fills nothing. `examples/tiled_fill.c` has hills of
-  dirt, brick walls with windows, a moving platform, clouds, water in a
-  porthole, a striped loading bar and pixel art, with every tile drawn in
-  code. Space makes it night: the scene is drawn under a dark blue
-  `CP_Settings_Tint`, and the lit windows after `CP_Settings_NoTint`.
 - **Saving images:** `CP_Image_Save(img, "picture.png")` saves any image as
   a PNG file: one loaded, one drawn into, or a screenshot. It returns
   `true` when the file was written, and when it can't save (no image, a

@@ -35,8 +35,8 @@
 //   the field.
 //
 // See also: random.c, for dice, loot and other random choices; curves.c,
-// for curves you shape yourself; gradients.c and tiled_fill.c, for hills
-// made from noise.
+// for curves you shape yourself; gradients.c, for hills made
+// from noise.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in

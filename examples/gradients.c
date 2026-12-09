@@ -28,8 +28,7 @@
 // - Put a dark gradient across the bottom of the screen, behind the text,
 //   so it's easy to read over anything.
 //
-// See also: tiled_fill.c, for shapes filled with an image; color_picker.c,
-// for choosing the colors.
+// See also: color_picker.c, for choosing the colors.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in

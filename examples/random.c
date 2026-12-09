@@ -32,8 +32,7 @@
 // - Give the chest a "pity timer": a legendary after 20 chests without one.
 // - Make the seed from a word the player types, like a level code.
 //
-// See also: noise.c, for random that changes smoothly; tiled_fill.c, for
-// pebbles placed from a seed.
+// See also: noise.c, for random that changes smoothly.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
