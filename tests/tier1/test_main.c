@@ -105,9 +105,13 @@ int main(void)
 	RUN_TEST(test_vector_rotate_a_full_turn_is_the_same_vector);
 	RUN_TEST(test_vector_fromangle_zero_points_right_and_ninety_points_down);
 	RUN_TEST(test_vector_fromangle_is_a_unit_vector_that_rotate_agrees_with);
-	RUN_TEST(test_vector_limit_shortens_a_long_vector_keeping_direction);
-	RUN_TEST(test_vector_limit_leaves_a_short_vector_alone);
-	RUN_TEST(test_vector_limit_zero_or_negative_gives_zero);
+	RUN_TEST(test_vector_clamp_shortens_a_long_vector_keeping_direction);
+	RUN_TEST(test_vector_clamp_leaves_a_short_vector_alone);
+	RUN_TEST(test_vector_clamp_zero_or_negative_gives_zero);
+	RUN_TEST(test_vector_clamp_lengthens_a_short_vector_keeping_direction);
+	RUN_TEST(test_vector_clamp_keeps_a_length_inside_the_range);
+	RUN_TEST(test_vector_clamp_zero_vector_has_no_direction_so_stays_zero);
+	RUN_TEST(test_vector_clamp_minimum_wins_over_a_smaller_maximum);
 
 	// test_cp_matrix.c
 	RUN_TEST(test_matrix_set);

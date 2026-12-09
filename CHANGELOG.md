@@ -467,7 +467,9 @@ Each change says what to do in an existing project.
   can center text, right-align it, or draw a box around it.
 - **Math helpers:** `CP_Math_Map` (convert a value from one range to another)
   and the constants `CP_PI`, `CP_TWO_PI` and `CP_HALF_PI`. For vectors: `CP_Vector_Lerp`,
-  `CP_Vector_Rotate`, `CP_Vector_FromAngle` and `CP_Vector_Clamp`.
+  `CP_Vector_Rotate`, `CP_Vector_FromAngle` and `CP_Vector_Clamp` (keeps a
+  vector's length between a minimum and a maximum, like `CP_Math_ClampFloat`
+  does for a number).
 - **Round corners and open shapes:** `CP_Graphics_DrawRoundedRect` draws a
   rectangle with round corners (a button, a panel), and
   `CP_Graphics_EndShapeOpen` ends a shape without closing its outline.

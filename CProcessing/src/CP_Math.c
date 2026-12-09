@@ -162,18 +162,28 @@ CP_API CP_Vector CP_Vector_FromAngle(float degrees)
 	return (CP_Vector){ cosf(radians), sinf(radians) };
 }
 
-CP_API CP_Vector CP_Vector_Clamp(CP_Vector vec, float maxLength)
+CP_API CP_Vector CP_Vector_Clamp(CP_Vector vec, float minLength, float maxLength)
 {
 	float length = CP_Vector_Length(vec);
-	if (maxLength <= 0.0f)
+	if (length == 0.0f)
 	{
-		return CP_Vector_Zero();
-	}
-	if (length <= maxLength)
-	{
+		// no direction to keep, so nothing to stretch or shorten
 		return vec;
 	}
-	return CP_Vector_Scale(vec, maxLength / length);
+	// like CP_Math_ClampFloat, the minimum is checked first
+	if (length < minLength)
+	{
+		return CP_Vector_Scale(vec, minLength / length);
+	}
+	if (length > maxLength)
+	{
+		if (maxLength <= 0.0f)
+		{
+			return CP_Vector_Zero();
+		}
+		return CP_Vector_Scale(vec, maxLength / length);
+	}
+	return vec;
 }
 
 CP_API CP_Vector CP_Vector_MatrixMultiply(CP_Matrix mat, CP_Vector vec)

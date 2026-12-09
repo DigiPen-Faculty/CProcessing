@@ -327,7 +327,7 @@ void DoChase(float dt)
 	// Turn its speed part of the way toward that each frame, so it curves
 	// instead of snapping round, and never goes over the top speed
 	creatureVelocity = CP_Vector_Lerp(creatureVelocity, desired, CP_Math_ClampFloat(3.0f * dt, 0.0f, 1.0f));
-	creatureVelocity = CP_Vector_Clamp(creatureVelocity, creatureTopSpeed);
+	creatureVelocity = CP_Vector_Clamp(creatureVelocity, 0.0f, creatureTopSpeed);
 	creature = CP_Vector_Add(creature, CP_Vector_Scale(creatureVelocity, dt));
 
 	// Keep it in the panel
