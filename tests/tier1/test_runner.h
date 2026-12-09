@@ -91,9 +91,13 @@ void test_vector_rotate_keeps_length_and_matches_the_matrix(void);
 void test_vector_rotate_a_full_turn_is_the_same_vector(void);
 void test_vector_fromangle_zero_points_right_and_ninety_points_down(void);
 void test_vector_fromangle_is_a_unit_vector_that_rotate_agrees_with(void);
-void test_vector_limit_shortens_a_long_vector_keeping_direction(void);
-void test_vector_limit_leaves_a_short_vector_alone(void);
-void test_vector_limit_zero_or_negative_gives_zero(void);
+void test_vector_clamp_shortens_a_long_vector_keeping_direction(void);
+void test_vector_clamp_leaves_a_short_vector_alone(void);
+void test_vector_clamp_zero_or_negative_gives_zero(void);
+void test_vector_clamp_lengthens_a_short_vector_keeping_direction(void);
+void test_vector_clamp_keeps_a_length_inside_the_range(void);
+void test_vector_clamp_zero_vector_has_no_direction_so_stays_zero(void);
+void test_vector_clamp_minimum_wins_over_a_smaller_maximum(void);
 
 // test_cp_matrix.c -- Tier 1: CP_Matrix (all 10 functions are pure).
 void test_matrix_set(void);

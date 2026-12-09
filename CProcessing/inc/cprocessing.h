@@ -331,7 +331,7 @@ CP_API CP_Vector		CP_Vector_Normalize					(CP_Vector vec);	// A zero vector stay
 CP_API CP_Vector		CP_Vector_Lerp						(CP_Vector a, CP_Vector b, float lerpFactor);
 CP_API CP_Vector		CP_Vector_Rotate					(CP_Vector vec, float degrees);
 CP_API CP_Vector		CP_Vector_FromAngle					(float degrees);
-CP_API CP_Vector		CP_Vector_Clamp						(CP_Vector vec, float maxLength);	// Shortens a longer vector to maxLength, keeping its direction
+CP_API CP_Vector		CP_Vector_Clamp						(CP_Vector vec, float minLength, float maxLength);	// Keeps its length from minLength to maxLength, keeping its direction
 CP_API CP_Vector		CP_Vector_MatrixMultiply			(CP_Matrix mat, CP_Vector vec);
 CP_API float			CP_Vector_Length					(CP_Vector vec);
 CP_API float			CP_Vector_Distance					(CP_Vector a, CP_Vector b);
