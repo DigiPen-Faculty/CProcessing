@@ -32,7 +32,7 @@ The most important idea in this lesson. **Don't write the whole game, and then r
 2. **A coin.** Lesson 6: the distance between the slime and the coin. When they touch, add a point and move the coin.
 3. **Balls that bounce.** Lesson 6: a position and a velocity, and turn round at the edges.
 4. **Lives.** A hit takes a life. At 0, for now, just print "game over" to the console.
-5. **States.** Lesson 9: move what you have into `play`, add a menu and a game over, and add a pause that play goes to and comes back from.
+5. **States.** Lesson 9: move what you have into `play`, add a menu and a game over, and add a pause as a flag in play.
 6. **The slime picture.** Lesson 7: replace the circle with the sprite and animate it.
 7. **Sound.** Lesson 8: a chime for a coin, a thump for a hit, music.
 8. **Polish.** Easing, a combo, the blink after a hit.
@@ -54,7 +54,7 @@ Layers 1 to 5 are the **game**. Layers 6 to 8 are what make it **feel** like a g
 | `CollectCoin`: score, combo, a rising chime | lesson 8 |
 | a hit: a life, a dip in the music, a blink | lessons 6, 8 and 9 |
 | `over_update`: the title bounces in, the best score is kept | lessons 7 and 9 |
-| the pause: a state play goes to with `P` (and returns from without `play_init`), whose init pauses the music and draws the cover, and whose way back resumes the music | lessons 4, 8 and 9 |
+| the pause: `P` flips a `paused` flag in `play_update`, which pauses the music, draws the game with a cover over it and leaves before anything moves; `P` again resumes the music | lessons 4, 8 and 9 |
 
 Here are four spots where the game makes a choice of its own, and why.
 
@@ -84,7 +84,7 @@ Games call this **invulnerability frames**. A "timer that counts down by `dt`" i
 
 **A combo has a timer.** `combo` goes up with every coin, and `comboTimer` is set to 2 seconds. If the timer runs out before the next coin, the combo goes back to 0. A coin is worth the combo, up to 5 points. The chime goes up with the combo, as in lesson 8.
 
-**Each state frees what it loads.** The menu loads the sprite sheet (to hop on the title screen) and frees it in `menu_exit`. The play state loads its picture and sounds in `play_init` and frees them in `play_exit`. Nothing is loaded twice, nothing is forgotten, and when you close the window, the exit of the state that is running runs, so closing during a game, or during the pause, is clean. That's "whoever loads it frees it", from lesson 7.
+**Each state frees what it loads.** The menu loads the sprite sheet (to hop on the title screen) and frees it in `menu_exit`. The play state loads its picture and sounds in `play_init` and frees them in `play_exit`. Nothing is loaded twice, nothing is forgotten, and when you close the window, the exit of the state that is running runs, so closing during a game, or while it is paused, is clean. That's "whoever loads it frees it", from lesson 7.
 
 ## Step 4: Tuning
 
@@ -107,7 +107,7 @@ You've written it, and it works. Now try to break it, **on purpose**, as a playe
 * **Go to every edge and corner** of the window, with the slime and the balls.
 * **Die with a combo going.** Is the combo 0 at the start of the next game?
 * **Mash every key** at once, on every screen.
-* **Close the window** in the menu, in play, in the pause and on the game over.
+* **Close the window** in the menu, in play, while paused and on the game over.
 
 When something is wrong, **find out what is true, rather than guess**. Print the values with `printf`, or draw them: a thin circle around the slime and the balls shows you exactly what the collision check sees.
 

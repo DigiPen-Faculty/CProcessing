@@ -314,9 +314,12 @@ Each change says what to do in an existing project.
   gradients, images and text, like the tint. `sprite_animation.c` flashes
   with it, instead of drawing a white copy of the sprite sheet over the
   sprite (which also left a thin line of the sprite's color at its edges).
-- **Game states: pausing.** A pause is a state of
-  its own that you go to and come back from, and what keeps the game as it
-  was is not cleaning it up:
+- **Game states: pausing.** A pause is usually a `paused` variable the game
+  checks: while it is true, the game draws itself with a cover over it and
+  skips everything that moves (`examples/game_states.c`, lesson 9). A pause
+  that is a screen of its own, like a menu, can be a state you go to and come
+  back from, and what keeps the game as it was is not cleaning it up
+  (`examples/pause_menu.c`):
   - the game's exit function does nothing, so its values are kept, and the
     canvas still holds its last picture when the pause's init runs, so the
     pause can draw a cover over it or take a screenshot of it;
@@ -341,8 +344,7 @@ Each change says what to do in an existing project.
   box (a time scale of your own, and the sound's pitch), and turning the
   music down under a pause, with the frozen game blurred or pixelated
   behind it (a screenshot in the pause's init, drawn small and stretched
-  back up). `examples/game_states.c` now pauses with a state of its own, not
-  with a flag.
+  back up). `examples/game_states.c` pauses with a flag in the game.
 - **Window and frame rate options:** `CP_System_SetWindowResizable` lets the
   player resize the window (drawing follows the new size), `CP_System_SetVSync`
   turns vsync on, `CP_System_IsFullscreen` tells if the window is fullscreen,
