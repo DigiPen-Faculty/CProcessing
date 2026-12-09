@@ -30,8 +30,7 @@
 //   1 to 3, and load them with Shift and the same key.
 // - Save a picture of your game when the player wins, to show off later.
 //
-// See also: particles.c, for a trail drawn into an image; tiled_fill.c,
-// for tiles drawn into images.
+// See also: particles.c, for a trail drawn into an image.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in

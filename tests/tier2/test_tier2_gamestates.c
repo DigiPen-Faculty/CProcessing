@@ -27,16 +27,6 @@ void test_tier2_gamestate_a_new_state_starts_with_the_picture_and_settings_the_l
 	TEST_ASSERT_TRUE(tier2_scalars.stateStartsWithSettings);
 }
 
-void test_tier2_gamestate_a_state_has_its_own_clock(void)
-{
-	// the time since its init: one frame's dt in the first update (dt is at
-	// most 0.1), more in the second, and zero again when another state starts
-	TEST_ASSERT_GREATER_THAN_FLOAT(0.0f, tier2_scalars.stateTimeFirstUpdate);
-	TEST_ASSERT_LESS_OR_EQUAL_FLOAT(0.1f, tier2_scalars.stateTimeFirstUpdate);
-	TEST_ASSERT_GREATER_THAN_FLOAT(tier2_scalars.stateTimeFirstUpdate, tier2_scalars.stateTimeSecondUpdate);
-	TEST_ASSERT_EQUAL_FLOAT(0.0f, tier2_scalars.stateTimeInInit);
-}
-
 void test_tier2_gamestate_the_running_state_exits_when_the_program_ends(void)
 {
 	TEST_ASSERT_TRUE(tier2_scalars.shutdownExitRan);

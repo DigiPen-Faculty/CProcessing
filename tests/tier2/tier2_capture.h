@@ -69,15 +69,6 @@ typedef enum
 	SCN_GRADIENT_FILL_SAVE_RESTORE,
 	SCN_GRADIENT_TEXT_AND_STROKE,
 	SCN_GRADIENT_FADE_TO_TRANSPARENT,
-	SCN_IMAGE_FILL_TILES,
-	SCN_IMAGE_FILL_SHAPES,
-	SCN_IMAGE_FILL_TRANSFORMED,
-	SCN_IMAGE_FILL_SETTINGS,
-	// These two must stay consecutive: the first sets an image fill and frees
-	// the image, and the second fills with it, a frame later, when the image
-	// is really gone (ResetToBaseline isn't run before it)
-	SCN_IMAGE_FILL_FREED,
-	SCN_IMAGE_FILL_FREED_NEXT_FRAME,
 	SCN_FILL_AFTER_IMAGE,
 	SCN_CLIP_CORNER,
 	SCN_CLIP_CENTER,
@@ -270,8 +261,8 @@ typedef struct
 	bool playingAfterPlay;
 	bool playingAfterPauseResume;
 	bool playingAfterStop;
-	bool otherPlayingAfterStop;  // stopping one sound leaves another playing
-	bool noInstanceIsNotPlaying; // instance 0, and calls with it don't crash
+	bool otherPlayingAfterStop;   // stopping one sound leaves another playing
+	bool noInstanceIsNotPlaying;  // instance 0, and calls with it don't crash
 	float instanceVolumeAfterSet; // CP_SoundInstance_GetVolume, its own (not times its group's)
 	float instancePitchAfterSet;
 	float instanceVolumeAfterStop; // 1 once it is no longer playing
@@ -279,8 +270,8 @@ typedef struct
 	// CP_SOUND_GROUP_ALL: a master over every group (see Scn_SoundRoundTrip)
 	float masterVolumeAfterSet;
 	float masterPitchAfterSet;
-	float groupVolumeUnderMaster;  // the SFX group keeps its own value
-	char messageGroupAll[256];     // PlayAdvanced given ALL: said once, played in SFX
+	float groupVolumeUnderMaster; // the SFX group keeps its own value
+	char messageGroupAll[256];    // PlayAdvanced given ALL: said once, played in SFX
 	bool playedInAllGroup;
 
 	// CP_Input (quiescent-state defaults only -- see Scn_InputQuiescentDefaults)
@@ -309,7 +300,6 @@ typedef struct
 	bool saveCapitalPNG;          // "...PNG" is saved too
 	int saveRefusals;             // of 5 saves that must fail, how many did
 	bool saveRefusedLeftNoFile;   // the refused .jpg and missing folder made no file
-	bool imageFillGetFillKept;    // GetFill after FillImage: the color from before
 
 	// CP_System_GetWindowHandle
 	bool windowHandleIsNull;
@@ -392,9 +382,6 @@ typedef struct
 	char stateLog[256];           // the states' inits and exits, in order
 	bool stateStartsWithPicture;  // a new state starts with what the last one drew
 	bool stateStartsWithSettings; // ...and with the settings the last one had
-	float stateTimeFirstUpdate;   // CP_Engine_GetGameStateTime in A's first update: one frame's dt
-	float stateTimeSecondUpdate;  // ...and in its second
-	float stateTimeInInit;        // ...and in B's init, after A ran: zero again
 	bool shutdownExitRan;         // the running state's exit runs when the program ends
 
 	// A screenshot drawn in the next state (see Scn_GameStateSnapshot)

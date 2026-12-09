@@ -314,7 +314,7 @@ Each change says what to do in an existing project.
   gradients, images and text, like the tint. `sprite_animation.c` flashes
   with it, instead of drawing a white copy of the sprite sheet over the
   sprite (which also left a thin line of the sprite's color at its edges).
-- **Game states: pausing, and a clock for each state.** A pause is a state of
+- **Game states: pausing.** A pause is a state of
   its own that you go to and come back from, and what keeps the game as it
   was is not cleaning it up:
   - the game's exit function does nothing, so its values are kept, and the
@@ -322,8 +322,6 @@ Each change says what to do in an existing project.
     pause can draw a cover over it or take a screenshot of it;
   - the way back is `CP_Engine_SetNextGameState(NULL, game_update,
     game_exit)`, with `NULL` where the game's init goes, so nothing is reset.
-  - `CP_Engine_GetGameStateTime` gives the seconds since the current state's
-    init ran, counted in `CP_System_GetDt`, so it follows the game.
   - A change asked for in an init or exit function now happens in the next
     frame. Before, it was lost.
 - **Drawing into an image:** `CP_Image_Create(width, height)` makes a blank,
@@ -407,7 +405,7 @@ Each change says what to do in an existing project.
   between pixels, anti-aliased edges, a sprite sheet's neighbors bleeding
   in, `CP_IMAGE_WRAP_CLAMP`) and each fix (whole pixels, a rounded camera,
   sharp pixels, a padded sheet, anti-aliasing off, overdraw, a shape
-  behind, one image fill), with a magnifier from `CP_Image_Screenshot`. The
+  behind), with a magnifier from `CP_Image_Screenshot`. The
   wiki has a guide to go with it, "Tiles without seams".
 - **Vectors, `examples/vectors.c`:** a turret that turns toward its target
   at a limited speed, the shorter way round (`CP_Vector_AngleCW`); a guard
@@ -526,18 +524,6 @@ Each change says what to do in an existing project.
   a dialog box that fits its text. Letters that the font's kerning pulls
   together are now placed to the nearest pixel, so some pairs, like "AV", sit
   a pixel closer than before.
-- **Image fills:** `CP_Settings_FillImage(img, x, y, w, h, alpha)` fills the
-  shapes after it with tiles of an image: one tile at (x, y), w by h, repeated
-  in every direction. It works on any shape (circles, rounded rectangles,
-  your own shapes with curves and holes), and the tiles move, turn and grow
-  with the transform, so they stay put in a world the camera moves through.
-  Moving (x, y) scrolls them. Unlike drawing an image many times, it leaves
-  no seams between the tiles. Text keeps the last plain fill color, and a
-  NULL or freed image fills nothing. `examples/tiled_fill.c` has hills of
-  dirt, brick walls with windows, a moving platform, clouds, water in a
-  porthole, a striped loading bar and pixel art, with every tile drawn in
-  code. Space makes it night: the scene is drawn under a dark blue
-  `CP_Settings_Tint`, and the lit windows after `CP_Settings_NoTint`.
 - **Saving images:** `CP_Image_Save(img, "picture.png")` saves any image as
   a PNG file: one loaded, one drawn into, or a screenshot. It returns
   `true` when the file was written, and when it can't save (no image, a
@@ -677,7 +663,7 @@ Each change says what to do in an existing project.
   dragged) or a long load was seconds long, so anything moved by speed times
   dt jumped, even through walls. Below 10 frames per second the game now slows
   down instead. `CP_System_GetSeconds` and `GetMillis` still tell the real
-  time; `CP_Engine_GetGameStateTime` adds up dt, so it follows the game.
+  time.
 - **`CP_System_GetFrameRate` is averaged over half a second,** so a frame rate
   drawn on the screen can be read instead of flickering every frame.
 - **`CP_Random_Noise` and `CP_Random_NoiseOctaves` use the whole range from 0

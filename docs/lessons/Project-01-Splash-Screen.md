@@ -217,7 +217,7 @@ Pick two or more.
 * Move the logo sideways, or make it bounce: `sinf(timer)` from `<math.h>` gives a number that swings between -1 and 1 (see [Math](Math/#CP_PI) for the constants and [Moving with delta time](Moving-with-delta-time)).
 * Add a shape or a second image that appears after the hold, and a title that fades in under the logo with [CP_Font_DrawText](Font/#CP_Font_DrawText).
 * Add a third step: after the logo is done, fade the whole picture to black.
-* (A bigger one.) Switch to another state when the splash is over (see [Game states](Game-states), and [Project 6](Project-06-A-Game-in-Many-Files) for a splash in a file of its own), with the time from `CP_Engine_GetGameStateTime` instead of your own `timer`.
+* (A bigger one.) Switch to another state when the splash is over (see [Game states](Game-states), and [Project 6](Project-06-A-Game-in-Many-Files) for a splash in a file of its own); the splash keeps its own `timer`, as it does here.
 * Try the red and black logos, and the background colors they look good on.
 
 ## Check yourself

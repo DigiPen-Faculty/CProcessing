@@ -80,15 +80,6 @@ void test_tier2_image_many_images_load_draw_and_free(void);
 void test_tier2_image_16_bit_png_loads_and_draws(void);
 void test_tier2_image_filter_mode_nearest_and_linear(void);
 void test_tier2_image_wrap_modes(void);
-void test_tier2_image_fill_repeats_the_tiles_whatever_the_wrap_mode(void);
-void test_tier2_image_fill_tiles_start_at_their_corner(void);
-void test_tier2_image_fill_fills_only_the_shape(void);
-void test_tier2_image_fill_with_no_image_or_no_size_fills_nothing(void);
-void test_tier2_image_fill_alpha(void);
-void test_tier2_image_fill_follows_translate_and_scale(void);
-void test_tier2_image_fill_is_replaced_by_fill_and_kept_by_save_restore(void);
-void test_tier2_image_fill_text_keeps_the_last_fill_color(void);
-void test_tier2_image_fill_leaves_the_wrap_mode_for_images(void);
 
 // test_tier2_font.c -- Tier 2: CP_Font (bounding-box/occupancy checks).
 void test_tier2_font_drawtext_occupies_expected_region(void);
@@ -114,7 +105,6 @@ void test_tier2_font_line_spacing_leaves_one_line_alone(void);
 // test_tier2_gamestates.c -- Tier 2: changing game states, and drawing into images.
 void test_tier2_gamestate_a_change_runs_the_exit_then_the_init(void);
 void test_tier2_gamestate_a_new_state_starts_with_the_picture_and_settings_the_last_left(void);
-void test_tier2_gamestate_a_state_has_its_own_clock(void);
 void test_tier2_gamestate_the_running_state_exits_when_the_program_ends(void);
 void test_tier2_gamestate_a_screenshot_drawn_in_the_next_state_blends_over_it(void);
 void test_tier2_gamestate_a_screenshot_in_the_next_init_is_what_the_last_state_drew(void);

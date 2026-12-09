@@ -17,8 +17,7 @@
 //   so movement stays smooth), zoom in whole steps, sharp pixels
 //   (CP_IMAGE_FILTER_NEAREST), a sheet with each tile's edge pixels repeated
 //   around it, CP_Settings_AntiAlias(false), drawing each tile a pixel
-//   bigger, a solid shape behind the tiles, or one image fill for a whole
-//   area (CP_Settings_FillImage)
+//   bigger, or a solid shape behind the tiles
 // - make a magnifier: a small screenshot drawn big with sharp pixels
 //
 // Keys: each key and what it does is listed on the right. Space pauses the
@@ -31,8 +30,7 @@
 // - Draw the world into an image at 1x, then draw that image scaled with
 //   sharp pixels, for any zoom without seams.
 //
-// See also: tiled_fill.c, for image fills; camera.c, for a camera that
-// follows and zooms; sprite_animation.c, for drawing from a sprite sheet.
+// See also: camera.c, for a camera that follows and zooms; sprite_animation.c, for drawing from a sprite sheet.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
@@ -202,7 +200,6 @@ bool roundCamera = false;       // R
 TileSource source = FROM_SHEET; // T
 bool overdraw = false;          // O
 bool backing = false;           // B
-bool groundFill = false;        // G: one image fill for the dirt
 bool calmSky = false;           // C
 
 float cameraX = 0.0f;
@@ -278,16 +275,6 @@ void DrawWorld(void)
 		}
 	}
 
-	// One image fill for all the dirt: a single shape with the tile repeated
-	// inside it, so there are no edges between its tiles at all. It's drawn
-	// first, so the grass and the pool are drawn over it.
-	if (groundFill)
-	{
-		float top = (GROUND_ROW + 1) * TILE_SIZE;
-		CP_Settings_FillImage(tileImages[TILE_DIRT], 0.0f, top, TILE_SIZE, TILE_SIZE, 255);
-		CP_Graphics_DrawRect(0.0f, top, MAP_COLUMNS * TILE_SIZE, (MAP_ROWS - GROUND_ROW - 1) * TILE_SIZE);
-	}
-
 	// Overdraw: each tile a screen pixel bigger, so neighbors overlap
 	float size = overdraw ? TILE_SIZE + 1.0f / zoom : TILE_SIZE;
 
@@ -296,7 +283,7 @@ void DrawWorld(void)
 		for (int column = 0; column < MAP_COLUMNS; ++column)
 		{
 			int type = TileAt(column, row);
-			if (type < 0 || (groundFill && type == TILE_DIRT))
+			if (type < 0)
 			{
 				continue;
 			}
@@ -355,8 +342,6 @@ void DrawSidePanel(CP_Image lens, float lensX, float lensY)
 	DrawKeyLine("O", overdraw ? "each tile a pixel bigger" : "no overdraw", overdraw, y);
 	y += step;
 	DrawKeyLine("B", backing ? "a solid shape behind the tiles" : "no shape behind the tiles", backing, y);
-	y += step;
-	DrawKeyLine("G", groundFill ? "the dirt is one image fill" : "the dirt is tiles", groundFill, y);
 	y += step;
 	CP_Settings_Fill(CP_Color_Create(170, 170, 185, 255));
 	CP_Font_DrawText(calmSky ? "C: a calm sky" : "C: a loud pink background, so gaps show", SCENE_WIDTH + 20.0f, y);
@@ -429,10 +414,6 @@ void game_update(void)
 	if (CP_Input_KeyTriggered(CP_KEY_B))
 	{
 		backing = !backing;
-	}
-	if (CP_Input_KeyTriggered(CP_KEY_G))
-	{
-		groundFill = !groundFill;
 	}
 	if (CP_Input_KeyTriggered(CP_KEY_C))
 	{

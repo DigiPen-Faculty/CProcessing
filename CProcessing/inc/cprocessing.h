@@ -63,7 +63,6 @@ CP_API void				CP_Engine_Run						(void);
 CP_API void				CP_Engine_Terminate					(void);
 CP_API void				CP_Engine_SetNextGameState			(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit);
 CP_API void				CP_Engine_SetNextGameStateForced	(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit);	// Also restarts the state it's already in
-CP_API float			CP_Engine_GetGameStateTime			(void);	// Seconds since this state's init
 CP_API void				CP_Engine_SetPreUpdateFunction		(CP_FunctionPtr preUpdateFunction);
 CP_API void				CP_Engine_SetPostUpdateFunction		(CP_FunctionPtr postUpdateFunction);
 
@@ -112,7 +111,6 @@ CP_API void				CP_Settings_Fill					(CP_Color c);
 CP_API void				CP_Settings_NoFill					(void);
 CP_API void				CP_Settings_FillLinearGradient		(float x1, float y1, CP_Color color1, float x2, float y2, CP_Color color2);
 CP_API void				CP_Settings_FillRadialGradient		(float x, float y, float innerDiameter, CP_Color innerColor, float outerDiameter, CP_Color outerColor);
-CP_API void				CP_Settings_FillImage				(CP_Image img, float x, float y, float w, float h, int alpha);	// Tiles of the image; (x, y), w and h: one tile
 CP_API CP_Color			CP_Settings_GetFill					(void);
 CP_API void				CP_Settings_Stroke					(CP_Color c);
 CP_API void				CP_Settings_NoStroke				(void);

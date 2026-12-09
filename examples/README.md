@@ -17,7 +17,6 @@ more than their title.
 | [curves.c](curves.c) | A pie chart, a loading ring, a Bezier curve with draggable handles, and a car that drives a winding road made of curves, facing the way it goes, at a steady speed. |
 | [rotation.c](rotation.c) | Turning shapes and sprites around any point: their middle, a corner, a pin anywhere, an orbit, joints, and aiming at the mouse, with helpers to copy. |
 | [gradients.c](gradients.c) | A sunset over the hills in gradients: a three-color sky, a glowing sun, a lit button, a health bar that turns red as it empties, bars that go from green to red through brown or through yellow, and a flashlight. |
-| [tiled_fill.c](tiled_fill.c) | Shapes filled with tiles of an image: hills of dirt, brick walls with windows, a moving platform, drifting clouds, water in a porthole, a striped loading bar and pixel art, with every tile drawn in code. Space makes it night, with a tint. |
 | [clipping.c](clipping.c) | Drawing kept inside a box: an inventory that scrolls in its panel, a minimap, ability icons that refill as their cooldowns run out, and a title that wipes in. |
 | [color_picker.c](color_picker.c) | The companion to lesson 3: mix a color from red, green and blue or from hue, saturation and lightness, make it see-through, see the colors between two, and get its code. The sliders are a recipe of their own. |
 
@@ -114,20 +113,16 @@ Tricks that live inside an example about something bigger.
 | A cooldown icon that refills | [clipping.c](clipping.c) |
 | A minimap | [clipping.c](clipping.c) |
 | A scrolling list or inventory | [clipping.c](clipping.c) |
-| A loading bar or spinner | [tiled_fill.c](tiled_fill.c) (striped bar), [curves.c](curves.c) (ring) |
+| A loading bar or spinner | [curves.c](curves.c) (ring) |
 | A pie chart | [curves.c](curves.c) |
 | Something that follows a path: a car on a road, an enemy's flight path | [curves.c](curves.c) (`BezierPoint`, `BezierDirection`) |
 | A smooth path through points | [curves.c](curves.c) (`RoadCurve`), [shapes.c](shapes.c) (`AddSmoothVertices`) |
 | A glow, a flashlight, a sky | [gradients.c](gradients.c) |
-| Hills or terrain from noise | [noise.c](noise.c) (layers of noise, scrolling), [gradients.c](gradients.c), [tiled_fill.c](tiled_fill.c) |
+| Hills or terrain from noise | [noise.c](noise.c) (layers of noise, scrolling), [gradients.c](gradients.c) |
 | Clouds, a map or an island from noise | [noise.c](noise.c) |
 | Something that wanders, a flame that flickers | [noise.c](noise.c) |
 | Drawing pixel by pixel into an image | [noise.c](noise.c) (`CP_Image_UpdatePixelData`) |
 | A wobbling blob | [shapes.c](shapes.c) |
-| Brick, grass, water or other patterns | [tiled_fill.c](tiled_fill.c) |
-| A moving platform | [tiled_fill.c](tiled_fill.c) |
-| Pixel art from a little text map | [tiled_fill.c](tiled_fill.c) (`MakePixelArt`) |
-| Night, or any darker or colored scene, with lit windows that stay bright | [tiled_fill.c](tiled_fill.c) (`CP_Settings_Tint`, then `CP_Settings_NoTint`) |
 | Lines between tiles in a tile map | [tile_seams.c](tile_seams.c) |
 | A camera that doesn't blur pixel art | [tile_seams.c](tile_seams.c) (round where the world lands on the screen) |
 | A magnifier, or a zoomed-in view | [tile_seams.c](tile_seams.c) (`CP_Image_Screenshot`, drawn big with sharp pixels) |
@@ -185,7 +180,7 @@ Tricks that live inside an example about something bigger.
 | Shuffling cards or a playlist | [random.c](random.c) (`Shuffle`) |
 | A critical hit chance; rare and common loot | [random.c](random.c) (`PickWeighted`) |
 | Bullet spread, aim that wobbles | [random.c](random.c) (`CP_Random_Gaussian`) |
-| The same level every time, from a seed | [random.c](random.c) (`MakeWorld`), [noise.c](noise.c) (an island), [tiled_fill.c](tiled_fill.c) |
+| The same level every time, from a seed | [random.c](random.c) (`MakeWorld`), [noise.c](noise.c) (an island) |
 | Explosions, sparks, fire and smoke | [particles.c](particles.c) |
 | A trail behind something that moves | [particles.c](particles.c) (drawn into an image, or made of particles) |
 | A glow where lights overlap | [particles.c](particles.c) (`CP_BLEND_ADD`) |
