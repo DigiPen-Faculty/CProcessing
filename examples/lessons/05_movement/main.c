@@ -147,7 +147,7 @@ CP_Vector ReadDirection(void)
 	CP_Vector stick = CP_Input_GamepadLeftStick();
 	if (stick.x != 0.0f || stick.y != 0.0f)
 	{
-		direction = CP_Vector_Clamp(CP_Vector_Set(stick.x, -stick.y), 1.0f);
+		direction = CP_Vector_Clamp(CP_Vector_Set(stick.x, -stick.y), 0.0f, 1.0f);
 	}
 	return direction;
 }
