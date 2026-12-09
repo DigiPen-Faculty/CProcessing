@@ -119,15 +119,44 @@ Each change says what to do in an existing project.
 - **A sound's volume and pitch combine with its group's, and stay combined.**
   A sound in a group is heard at its own volume times the group's (0.5 in a
   group at 0.5 is heard at 0.25), and plays at its own pitch times the group's.
-  Before, `CP_Sound_SetGroupVolume` and `CP_Sound_SetGroupPitch` *replaced*
+  Before, `CP_SoundGroup_SetVolume` and `CP_SoundGroup_SetPitch` *replaced*
   the value of every sound already playing in the group, and
-  `CP_Sound_SetVolume` and `CP_Sound_SetPitch` ignored the group, so a later
-  change of either one threw the other away. Now each sound keeps its own
+  `CP_SoundInstance_SetVolume` and `CP_SoundInstance_SetPitch` ignored the
+  group, so a later change of either one threw the other away. Now each sound keeps its own
   volume and pitch: a group set to 0 and back to 1.0 returns every sound to the
   volume it had. Programs that played sounds at 1.0 and changed only the group
   (the examples and lessons) sound the same. A program that set one sound's
   volume or pitch and then the group's relied on the group winning: set the
   sound's own value to what it should be inside the group.
+- **The group functions are `CP_SoundGroup_`, and "all" is a group.** Sound
+  now has three kinds of function, named for what they work on: `CP_Sound_`
+  (a loaded sound), `CP_SoundInstance_` (one play of it, new in 4.0) and
+  `CP_SoundGroup_` (a whole group). The same words work at each level:
+  `CP_SoundInstance_Pause` pauses one sound, `CP_SoundGroup_Pause` pauses a
+  group. Before, a group function and an instance function could not be told
+  apart by name, and the compiler can't tell a group from an instance either
+  (both are numbers), so mixing them up went unnoticed. The new
+  `CP_SOUND_GROUP_ALL` stands for every group, so pause, resume and stop of
+  everything are the group functions with it. In an existing project, search
+  and replace:
+
+  | Old | New |
+  |---|---|
+  | `CP_Sound_PauseGroup(group)` | `CP_SoundGroup_Pause(group)` |
+  | `CP_Sound_ResumeGroup(group)` | `CP_SoundGroup_Resume(group)` |
+  | `CP_Sound_StopGroup(group)` | `CP_SoundGroup_Stop(group)` |
+  | `CP_Sound_SetGroupVolume`, `CP_Sound_GetGroupVolume` | `CP_SoundGroup_SetVolume`, `CP_SoundGroup_GetVolume` |
+  | `CP_Sound_SetGroupPitch`, `CP_Sound_GetGroupPitch` | `CP_SoundGroup_SetPitch`, `CP_SoundGroup_GetPitch` |
+  | `CP_Sound_PauseAll()` | `CP_SoundGroup_Pause(CP_SOUND_GROUP_ALL)` |
+  | `CP_Sound_ResumeAll()` | `CP_SoundGroup_Resume(CP_SOUND_GROUP_ALL)` |
+  | `CP_Sound_StopAll()` | `CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL)` |
+
+  `CP_SoundGroup_SetVolume` and `CP_SoundGroup_SetPitch` with
+  `CP_SOUND_GROUP_ALL` set a master volume and pitch over every group (each
+  group keeps its own), and the getters read them back. `CP_Sound_PlayAdvanced`
+  given `CP_SOUND_GROUP_ALL` plays the sound in `CP_SOUND_GROUP_SFX` and says
+  so once: a sound plays in one group. `CP_Sound_Load`, `Free`, `Play` and
+  `PlayAdvanced` keep their names. The compiler points at each old name.
 - **The `Assets` folder is now `assets`.** One naming rule now covers the
   repository and the release packages: every folder and file name is
   lowercase, with underscores between words (`CProcessing` and a short list of
@@ -267,13 +296,14 @@ Each change says what to do in an existing project.
   and then (the time) says so; the same seed every frame doesn't, since
   redrawing the same random picture that way is on purpose. The gamepad
   functions without "Advanced" stay quiet with no gamepad connected.
-- **A message for pausing or resuming a stopped sound.** `CP_Sound_Resume`
-  or `CP_Sound_Pause` given a sound that `CP_Sound_Stop` ended does nothing,
+- **A message for pausing or resuming a stopped sound.**
+  `CP_SoundInstance_Resume` or `CP_SoundInstance_Pause` given a sound that
+  `CP_SoundInstance_Stop` ended does nothing,
   as before, and now says so once: a stopped sound is over, so play it
   again, or pause it instead of stopping it. (The pilot of the lessons
   found Lesson 8's "change Pause to Stop" left the music silent with
   nothing said.) A sound that finished by itself, or was stopped by
-  `CP_Sound_StopAll` or `CP_Sound_StopGroup`, stays quiet, since pausing
+  `CP_SoundGroup_Stop`, stays quiet, since pausing
   every sound for a pause menu can reach those.
 - **`CP_Settings_Overlay` and `CP_Settings_NoOverlay`: a color mixed into
   everything drawn**, by the overlay's alpha (255 is all the way, 0 is
@@ -425,10 +455,13 @@ Each change says what to do in an existing project.
     `CP_Input_GamepadTriggered` and `CP_Input_GamepadReleased`.
 - **Control one sound while it plays:** `CP_Sound_Play` and
   `CP_Sound_PlayAdvanced` now return a `CP_SoundInstance`, one play of the
-  sound (programs that ignore it work as before). `CP_Sound_Stop`,
-  `CP_Sound_Pause`, `CP_Sound_Resume`, `CP_Sound_IsPlaying`,
-  `CP_Sound_SetVolume` and `CP_Sound_SetPitch` take an instance, so one
-  looping song can be stopped without stopping its whole group.
+  sound (programs that ignore it work as before). `CP_SoundInstance_Stop`,
+  `CP_SoundInstance_Pause`, `CP_SoundInstance_Resume`,
+  `CP_SoundInstance_IsPlaying`, `CP_SoundInstance_SetVolume`,
+  `CP_SoundInstance_GetVolume`, `CP_SoundInstance_SetPitch` and
+  `CP_SoundInstance_GetPitch` take an instance, so one looping song can be
+  stopped without stopping its whole group. The getters give the sound's own
+  volume and pitch, before its group's.
 - **Measuring text:** `CP_Font_GetTextWidth`, `CP_Font_GetTextSize` (width and
   line height) and `CP_Font_GetTextBoxSize` (the size of wrapped text), so you
   can center text, right-align it, or draw a box around it.

@@ -69,7 +69,7 @@ static void ApplyGroup(int group)
 	CP_SVL_ApplyToGroup(&table, group, IsAlive, &soloud, ApplyOne, NULL);
 }
 
-// CP_Sound_SetGroupVolume and CP_Sound_SetGroupPitch
+// CP_SoundGroup_SetVolume and CP_SoundGroup_SetPitch
 static void SetGroupVolume(int group, float volume)
 {
 	groupVolume[group] = volume;
@@ -82,7 +82,7 @@ static void SetGroupPitch(int group, float pitch)
 	ApplyGroup(group);
 }
 
-// CP_Sound_SetVolume and CP_Sound_SetPitch
+// CP_SoundInstance_SetVolume and CP_SoundInstance_SetPitch
 static void SetVolume(unsigned int handle, float volume)
 {
 	CP_SVL_Voice* v = CP_SVL_Find(&table, handle);

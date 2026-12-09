@@ -164,9 +164,9 @@ Tricks that live inside an example about something bigger.
 | Numbered file names (`screenshot_1.png`...) | [painting.c](painting.c) (`snprintf`) |
 | Music that loops; effects with their own volume | [music_and_sounds.c](music_and_sounds.c) |
 | A sound that sounds different each time | [music_and_sounds.c](music_and_sounds.c) (pitch) |
-| A pause menu with its own music and clicks | [sound_control.c](sound_control.c) (`CP_Sound_PauseGroup`) |
-| Sound that pauses when the player switches windows | [sound_control.c](sound_control.c) (`CP_Sound_PauseAll`) |
-| A sound that's quieter far away | [sound_control.c](sound_control.c) (`CP_Sound_SetVolume`) |
+| A pause menu with its own music and clicks | [sound_control.c](sound_control.c) (`CP_SoundGroup_Pause`) |
+| Sound that pauses when the player switches windows | [sound_control.c](sound_control.c) (`CP_SOUND_GROUP_ALL`) |
+| A sound that's quieter far away | [sound_control.c](sound_control.c) (`CP_SoundInstance_SetVolume`) |
 | A coin sound that rises with each coin in a row | [sound_control.c](sound_control.c) |
 | A pause menu | [pause_menu.c](pause_menu.c), [game_states.c](game_states.c) |
 | A game that carries on where it was after a pause | [pause_menu.c](pause_menu.c) (`NULL` in place of the game's init) |

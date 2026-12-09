@@ -38,8 +38,8 @@ typedef struct CP_SVL_Voice
 {
 	unsigned int handle; // SoLoud's handle: it is what CP_SoundInstance holds
 	int group;
-	float volume; // its own, as given to CP_Sound_PlayAdvanced or CP_Sound_SetVolume
-	float pitch;  // its own, as given to CP_Sound_PlayAdvanced or CP_Sound_SetPitch
+	float volume; // its own, as given to CP_Sound_PlayAdvanced or CP_SoundInstance_SetVolume
+	float pitch;  // its own, as given to CP_Sound_PlayAdvanced or CP_SoundInstance_SetPitch
 } CP_SVL_Voice;
 
 typedef struct CP_SVL_Table

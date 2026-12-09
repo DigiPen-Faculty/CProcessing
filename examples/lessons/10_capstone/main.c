@@ -252,7 +252,7 @@ void play_init(void)
 	coinSound = CP_Sound_Load("assets/Coin.wav");
 	hitSound = CP_Sound_Load("assets/Hit.wav");
 	musicInstance = CP_Sound_PlayAdvanced(music, 1.0f, 1.0f, true, CP_SOUND_GROUP_MUSIC);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, 0.5f);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, 0.5f);
 
 	// Start fresh. Every value the game changes is set here, so playing
 	// again, or restarting, always begins the same way.
@@ -370,7 +370,7 @@ void play_update(void)
 	}
 	scorePop = CP_Math_ClampFloat(scorePop - dt / 0.35f, 0.0f, 1.0f);
 	musicDip = CP_Math_ClampFloat(musicDip - dt / 0.9f, 0.0f, 1.0f);
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
 
 	//-------------------------------------------------
 	// Collision (lesson 6): the coin, then the balls
@@ -475,8 +475,8 @@ void play_exit(void)
 // Stops the sound and frees everything play_init loaded
 void FreeGameAssets(void)
 {
-	CP_Sound_StopAll();
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, 1.0f);
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_MUSIC, 1.0f);
 	CP_Image_Free(&slimeSheet);
 	CP_Sound_Free(&music);
 	CP_Sound_Free(&coinSound);
@@ -491,7 +491,7 @@ void FreeGameAssets(void)
 //---------------------------------------------------------
 void pause_init(void)
 {
-	CP_Sound_Pause(musicInstance);
+	CP_SoundInstance_Pause(musicInstance);
 
 	const float width = (float)CP_System_GetWindowWidth();
 	const float height = (float)CP_System_GetWindowHeight();
@@ -509,7 +509,7 @@ void pause_update(void)
 		// Back to play with NULL where play_init goes, so the game isn't
 		// reset. The music carries on from where it stopped.
 		paused = false;
-		CP_Sound_Resume(musicInstance);
+		CP_SoundInstance_Resume(musicInstance);
 		CP_Engine_SetNextGameState(NULL, play_update, play_exit);
 	}
 }

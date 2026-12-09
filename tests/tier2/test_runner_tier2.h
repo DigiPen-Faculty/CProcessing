@@ -160,6 +160,10 @@ void test_tier2_system_console_printf_keeps_working(void);
 void test_tier2_sound_group_volume_roundtrips(void);
 void test_tier2_sound_group_pitch_roundtrips(void);
 void test_tier2_sound_play_returns_an_instance_that_stops_one_sound(void);
+void test_tier2_sound_all_is_a_master_over_every_group(void);
+void test_tier2_sound_instance_reads_back_its_own_volume_and_pitch(void);
+void test_tier2_sound_instance_that_is_not_playing_reads_as_normal(void);
+void test_tier2_sound_play_in_group_all_plays_in_sfx_and_says_so_once(void);
 void test_tier2_sound_no_instance_is_not_playing_and_is_safe(void);
 void test_tier2_sound_pause_or_resume_after_stop_says_so_once(void);
 

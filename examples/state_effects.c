@@ -14,11 +14,11 @@
 // - let the game keep running under the level-up box, in slow motion: the
 //   box isn't a state at all, just a flag the game checks (not everything
 //   on top of a game needs to be a state)
-// - slow the sound down with the time (CP_Sound_SetGroupPitch)
+// - slow the sound down with the time (CP_SoundGroup_SetPitch)
 // - tint the whole window while time is slow, from a function that runs
 //   after every state's update (CP_Engine_SetPostUpdateFunction)
 // - turn the music down under the pause menu, instead of stopping it
-//   (CP_Sound_SetGroupVolume), and put it back when the pause ends
+//   (CP_SoundGroup_SetVolume), and put it back when the pause ends
 // - pause with a state of its own that keeps the game's values: the game's
 //   exit does nothing when it's only going to the pause, and the way back
 //   leaves out the game's init (see pause_menu.c)
@@ -100,8 +100,8 @@ void SetTimeScale(float scale)
 {
 	timeScale = scale;
 	const float pitch = CP_Math_LerpFloat(0.5f, 1.0f, scale);
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, pitch);
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_SFX, pitch);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_MUSIC, pitch);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_SFX, pitch);
 }
 
 void DrawCenteredText(const char* text, float y, float size)
@@ -178,7 +178,7 @@ void game_init(void)
 	coinSound = CP_Sound_Load("assets/Coin.wav");
 	levelSound = CP_Sound_Load("assets/Jump.wav");
 	CP_Sound_PlayAdvanced(music, 1.0f, 1.0f, true, CP_SOUND_GROUP_MUSIC);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, 1.0f);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, 1.0f);
 }
 
 void DrawHUD(void)
@@ -321,7 +321,7 @@ void pause_update(void)
 	// Ease the music down over the first moments of the pause. pauseTime is
 	// the seconds since the pause began: set to 0 in its init, grown here.
 	pauseTime += CP_System_GetDt();
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, EaseTo(1.0f, PAUSE_VOLUME, pauseTime, EASE_SECONDS));
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, EaseTo(1.0f, PAUSE_VOLUME, pauseTime, EASE_SECONDS));
 
 	if (CP_Input_KeyTriggered(CP_KEY_B))
 	{
@@ -362,7 +362,7 @@ void pause_update(void)
 void pause_exit(void)
 {
 	// Put the music back as the pause ends, and free the pictures
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, 1.0f);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, 1.0f);
 	CP_Image_Free(&frozen);
 	CP_Image_Free(&frosted);
 

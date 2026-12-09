@@ -1909,59 +1909,84 @@ static void Scn_SoundRoundTrip(void)
 
 	CP_Sound sound = CP_Sound_Load("assets/beep.wav");
 
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_SFX, 0.3f);
-	tier2_scalars.volumeAfterSet = CP_Sound_GetGroupVolume(CP_SOUND_GROUP_SFX);
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_SFX, 1.5f);
-	tier2_scalars.pitchAfterSet = CP_Sound_GetGroupPitch(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_SFX, 0.3f);
+	tier2_scalars.volumeAfterSet = CP_SoundGroup_GetVolume(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_SFX, 1.5f);
+	tier2_scalars.pitchAfterSet = CP_SoundGroup_GetPitch(CP_SOUND_GROUP_SFX);
+
+	// CP_SOUND_GROUP_ALL is a master over every group: it reads back what was
+	// set, and leaves each group's own value alone
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_ALL, 0.4f);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_ALL, 0.8f);
+	tier2_scalars.masterVolumeAfterSet = CP_SoundGroup_GetVolume(CP_SOUND_GROUP_ALL);
+	tier2_scalars.masterPitchAfterSet = CP_SoundGroup_GetPitch(CP_SOUND_GROUP_ALL);
+	tier2_scalars.groupVolumeUnderMaster = CP_SoundGroup_GetVolume(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_ALL, 1.0f);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_ALL, 1.0f);
 
 	// One playing sound, by its instance: two looping copies, stop one
 	tier2_scalars.soundLoaded = sound != NULL;
 	CP_SoundInstance first = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_SFX);
 	CP_SoundInstance second = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_SFX);
 	tier2_scalars.instanceGiven = first != 0 && second != 0 && first != second;
-	tier2_scalars.playingAfterPlay = CP_Sound_IsPlaying(first);
-	CP_Sound_Pause(first);
-	CP_Sound_Resume(first);
-	CP_Sound_SetVolume(first, 0.0f);
-	CP_Sound_SetPitch(first, 1.0f);
-	tier2_scalars.playingAfterPauseResume = CP_Sound_IsPlaying(first);
-	CP_Sound_Stop(first);
-	tier2_scalars.playingAfterStop = CP_Sound_IsPlaying(first);
-	tier2_scalars.otherPlayingAfterStop = CP_Sound_IsPlaying(second);
-	CP_Sound_Stop(second);
-	CP_Sound_Stop(first); // stopping a sound that has stopped is fine
-	CP_Sound_Pause(0);
-	CP_Sound_Resume(0);
-	CP_Sound_Stop(0);
-	CP_Sound_SetVolume(0, 1.0f);
-	CP_Sound_SetPitch(0, 1.0f);
-	tier2_scalars.noInstanceIsNotPlaying = !CP_Sound_IsPlaying(0);
+	tier2_scalars.playingAfterPlay = CP_SoundInstance_IsPlaying(first);
+	CP_SoundInstance_SetVolume(first, 0.7f);
+	CP_SoundInstance_SetPitch(first, 1.25f);
+	tier2_scalars.instanceVolumeAfterSet = CP_SoundInstance_GetVolume(first);
+	tier2_scalars.instancePitchAfterSet = CP_SoundInstance_GetPitch(first);
+	CP_SoundInstance_Pause(first);
+	CP_SoundInstance_Resume(first);
+	CP_SoundInstance_SetVolume(first, 0.0f);
+	CP_SoundInstance_SetPitch(first, 1.0f);
+	tier2_scalars.playingAfterPauseResume = CP_SoundInstance_IsPlaying(first);
+	CP_SoundInstance_Stop(first);
+	tier2_scalars.playingAfterStop = CP_SoundInstance_IsPlaying(first);
+	tier2_scalars.instanceVolumeAfterStop = CP_SoundInstance_GetVolume(first);
+	tier2_scalars.noInstanceVolume = CP_SoundInstance_GetVolume(0);
+	tier2_scalars.otherPlayingAfterStop = CP_SoundInstance_IsPlaying(second);
+	CP_SoundInstance_Stop(second);
+	CP_SoundInstance_Stop(first); // stopping a sound that has stopped is fine
+	CP_SoundInstance_Pause(0);
+	CP_SoundInstance_Resume(0);
+	CP_SoundInstance_Stop(0);
+	CP_SoundInstance_SetVolume(0, 1.0f);
+	CP_SoundInstance_SetPitch(0, 1.0f);
+	tier2_scalars.noInstanceIsNotPlaying = !CP_SoundInstance_IsPlaying(0);
 
-	// Pausing or resuming a sound that CP_Sound_Stop ended does nothing, and
+	// Pausing or resuming a sound that CP_SoundInstance_Stop ended does nothing, and
 	// says so, once each. One that ended another way (here StopGroup; a sound
 	// that finished by itself takes the same path) says nothing: pausing
 	// every sound for a pause menu can reach those, and that's no mistake.
 	BeginMessages();
 	CP_SoundInstance stopped = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_SFX);
-	CP_Sound_Stop(stopped);
-	CP_Sound_Resume(stopped);
-	CP_Sound_Pause(stopped);
-	CP_Sound_Resume(stopped);
-	CP_Sound_Pause(stopped);
+	CP_SoundInstance_Stop(stopped);
+	CP_SoundInstance_Resume(stopped);
+	CP_SoundInstance_Pause(stopped);
+	CP_SoundInstance_Resume(stopped);
+	CP_SoundInstance_Pause(stopped);
 	CP_SoundInstance ended = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_MUSIC);
-	CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
-	CP_Sound_Pause(ended);
-	CP_Sound_Resume(ended);
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_MUSIC);
+	CP_SoundInstance_Pause(ended);
+	CP_SoundInstance_Resume(ended);
 	EndMessages(tier2_scalars.messageStoppedSound, sizeof(tier2_scalars.messageStoppedSound));
 
+	// A sound plays in one group: ALL is for the CP_SoundGroup_ functions, so
+	// PlayAdvanced says so, once, and plays it in SFX
+	BeginMessages();
+	CP_SoundInstance inAll = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_ALL);
+	CP_SoundInstance inAllAgain = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_ALL);
+	EndMessages(tier2_scalars.messageGroupAll, sizeof(tier2_scalars.messageGroupAll));
+	tier2_scalars.playedInAllGroup = inAll != 0 && inAllAgain != 0;
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_SFX);
+
 	CP_Sound_PlayAdvanced(sound, 0.1f, 1.0f, false, CP_SOUND_GROUP_SFX);
-	CP_Sound_PauseGroup(CP_SOUND_GROUP_SFX);
-	CP_Sound_ResumeGroup(CP_SOUND_GROUP_SFX);
-	CP_Sound_PauseAll();
-	CP_Sound_ResumeAll();
-	CP_Sound_StopGroup(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_Pause(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_Resume(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_Pause(CP_SOUND_GROUP_ALL);
+	CP_SoundGroup_Resume(CP_SOUND_GROUP_ALL);
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_SFX);
 	CP_Sound_Play(sound);
-	CP_Sound_StopAll();
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
 
 	CP_Sound_Free(&sound);
 }

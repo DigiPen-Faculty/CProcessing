@@ -261,8 +261,18 @@ typedef struct
 	bool playingAfterPlay;
 	bool playingAfterPauseResume;
 	bool playingAfterStop;
-	bool otherPlayingAfterStop;  // stopping one sound leaves another playing
-	bool noInstanceIsNotPlaying; // instance 0, and calls with it don't crash
+	bool otherPlayingAfterStop;   // stopping one sound leaves another playing
+	bool noInstanceIsNotPlaying;  // instance 0, and calls with it don't crash
+	float instanceVolumeAfterSet; // CP_SoundInstance_GetVolume, its own (not times its group's)
+	float instancePitchAfterSet;
+	float instanceVolumeAfterStop; // 1 once it is no longer playing
+	float noInstanceVolume;        // and for instance 0
+	// CP_SOUND_GROUP_ALL: a master over every group (see Scn_SoundRoundTrip)
+	float masterVolumeAfterSet;
+	float masterPitchAfterSet;
+	float groupVolumeUnderMaster; // the SFX group keeps its own value
+	char messageGroupAll[256];    // PlayAdvanced given ALL: said once, played in SFX
+	bool playedInAllGroup;
 
 	// CP_Input (quiescent-state defaults only -- see Scn_InputQuiescentDefaults)
 	bool gamepadConnected;

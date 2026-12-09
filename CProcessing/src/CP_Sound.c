@@ -38,10 +38,15 @@ static vect_CP_Sound* sound_vector = NULL;
 
 static CP_VoiceGroup_Struct voice_groups[CP_SOUND_GROUP_MAX] = { 0 };
 
+// CP_SOUND_GROUP_ALL: a volume and a pitch over every group, multiplied in
+// last (a sound is heard at its own times its group's times this)
+static float master_volume = 1.0f;
+static float master_pitch = 1.0f;
+
 // The own volume and pitch of each playing sound (see Internal_SoundLogic.h)
 static CP_SVL_Table voice_table;
 
-// The instances most recently stopped with CP_Sound_Stop, so that Pause and
+// The instances most recently stopped with CP_SoundInstance_Stop, so that Pause and
 // Resume can say a stopped sound can't carry on (a pilot of the lessons
 // found Resume after Stop silent, with nothing said). A sound that finished
 // by itself says nothing: pausing every sound for a pause menu can reach
@@ -78,7 +83,7 @@ static bool CP_VoiceIsAlive(void* user, unsigned int handle)
 	return Soloud_isValidVoiceHandle(_soloud_system, handle) != 0;
 }
 
-// Was this instance playing until CP_Sound_Stop ended it?
+// Was this instance playing until CP_SoundInstance_Stop ended it?
 static bool CP_WasStopped(CP_SoundInstance instance)
 {
 	if (Soloud_isValidVoiceHandle(_soloud_system, instance))
@@ -99,14 +104,14 @@ static bool CP_WasStopped(CP_SoundInstance instance)
 static void CP_ApplyVoiceVolume(void* user, const CP_SVL_Voice* voice)
 {
 	(void)user;
-	Soloud_setVolume(_soloud_system, voice->handle, CP_SVL_Combine(voice->volume, voice_groups[voice->group].volume));
+	Soloud_setVolume(_soloud_system, voice->handle, CP_SVL_Combine(CP_SVL_Combine(voice->volume, voice_groups[voice->group].volume), master_volume));
 }
 
 // Give SoLoud a voice's own pitch times its group's
 static void CP_ApplyVoicePitch(void* user, const CP_SVL_Voice* voice)
 {
 	(void)user;
-	Soloud_setRelativePlaySpeed(_soloud_system, voice->handle, CP_SVL_Combine(voice->pitch, voice_groups[voice->group].pitch));
+	Soloud_setRelativePlaySpeed(_soloud_system, voice->handle, CP_SVL_Combine(CP_SVL_Combine(voice->pitch, voice_groups[voice->group].pitch), master_pitch));
 }
 
 static bool CP_IsValidSoundGroup(CP_SOUND_GROUP group)
@@ -139,6 +144,8 @@ void CP_Sound_Init(void)
 	// Allocate the initial vector size for loaded sounds
 	sound_vector = vect_init_CP_Sound(CP_INITIAL_SOUND_CAPACITY);
 	voice_table.count = 0;
+	master_volume = 1.0f;
+	master_pitch = 1.0f;
 
 	// Default group settings (kept even if no audio device is available so the
 	// group getters still report sensible values)
@@ -192,7 +199,7 @@ void CP_Sound_Shutdown(void)
 	if (_soloud_system != NULL)
 	{
 		// Stop all current sounds
-		CP_Sound_StopAll();
+		CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
 	}
 
 	if (sound_vector != NULL)
@@ -386,6 +393,12 @@ CP_API CP_SoundInstance CP_Sound_PlayAdvanced(CP_Sound sound, float volume, floa
 		}
 		return 0;
 	}
+	if (group == CP_SOUND_GROUP_ALL)
+	{
+		// ALL is for CP_SoundGroup_ functions: a sound plays in one group
+		CP_WARN_ONCE("CP_Sound_PlayAdvanced was given CP_SOUND_GROUP_ALL, but a sound plays in one group, so it played in CP_SOUND_GROUP_SFX. CP_SOUND_GROUP_ALL is for the CP_SoundGroup_ functions, like CP_SoundGroup_Pause.");
+		group = CP_SOUND_GROUP_SFX;
+	}
 	if (!CP_IsValidSoundGroup(group) || _soloud_system == NULL)
 	{
 		return 0;
@@ -406,7 +419,7 @@ CP_API CP_SoundInstance CP_Sound_PlayAdvanced(CP_Sound sound, float volume, floa
 		volume = 0.0f;
 
 	// Start the sound paused so we can set parameters on it
-	unsigned int voice = Soloud_playEx(_soloud_system, sound->sound, CP_SVL_Combine(volume, voice_groups[group].volume), 0, true, 0);
+	unsigned int voice = Soloud_playEx(_soloud_system, sound->sound, CP_SVL_Combine(CP_SVL_Combine(volume, voice_groups[group].volume), master_volume), 0, true, 0);
 	Soloud_addVoiceToGroup(_soloud_system, voice_groups[group].handle, voice);
 
 	// The voice plays at its own pitch times its group's pitch
@@ -416,7 +429,7 @@ CP_API CP_SoundInstance CP_Sound_PlayAdvanced(CP_Sound sound, float volume, floa
 	// New voices start at 1.0, so only a different speed needs setting.
 	if (pitch < 0.0f)
 		pitch = 0.0f;
-	const float speed = CP_SVL_Combine(pitch, voice_groups[group].pitch);
+	const float speed = CP_SVL_Combine(CP_SVL_Combine(pitch, voice_groups[group].pitch), master_pitch);
 	if (speed != 1.0f)
 	{
 		result = Soloud_setRelativePlaySpeed(_soloud_system, voice, speed);
@@ -433,7 +446,7 @@ CP_API CP_SoundInstance CP_Sound_PlayAdvanced(CP_Sound sound, float volume, floa
 	return voice;
 }
 
-CP_API bool CP_Sound_IsPlaying(CP_SoundInstance instance)
+CP_API bool CP_SoundInstance_IsPlaying(CP_SoundInstance instance)
 {
 	// An instance stops being valid when its sound finishes or is stopped.
 	// A paused instance is still valid, so it still counts as playing.
@@ -444,7 +457,7 @@ CP_API bool CP_Sound_IsPlaying(CP_SoundInstance instance)
 	return Soloud_isValidVoiceHandle(_soloud_system, instance);
 }
 
-CP_API void CP_Sound_Stop(CP_SoundInstance instance)
+CP_API void CP_SoundInstance_Stop(CP_SoundInstance instance)
 {
 	if (_soloud_system && instance != 0)
 	{
@@ -458,31 +471,31 @@ CP_API void CP_Sound_Stop(CP_SoundInstance instance)
 	}
 }
 
-CP_API void CP_Sound_Pause(CP_SoundInstance instance)
+CP_API void CP_SoundInstance_Pause(CP_SoundInstance instance)
 {
 	if (_soloud_system && instance != 0)
 	{
 		if (CP_WasStopped(instance))
 		{
-			CP_WARN_ONCE("CP_Sound_Pause was given a sound that CP_Sound_Stop had stopped, so nothing happened. A stopped sound is over: there's nothing to pause. To pause and carry on later, use CP_Sound_Pause instead of CP_Sound_Stop.");
+			CP_WARN_ONCE("CP_SoundInstance_Pause was given a sound that CP_SoundInstance_Stop had stopped, so nothing happened. A stopped sound is over: there's nothing to pause. To pause and carry on later, use CP_SoundInstance_Pause instead of CP_SoundInstance_Stop.");
 		}
 		Soloud_setPause(_soloud_system, instance, true);
 	}
 }
 
-CP_API void CP_Sound_Resume(CP_SoundInstance instance)
+CP_API void CP_SoundInstance_Resume(CP_SoundInstance instance)
 {
 	if (_soloud_system && instance != 0)
 	{
 		if (CP_WasStopped(instance))
 		{
-			CP_WARN_ONCE("CP_Sound_Resume was given a sound that CP_Sound_Stop had stopped, so nothing happened. A stopped sound is over and can't carry on: play it again, or pause it with CP_Sound_Pause instead of stopping it.");
+			CP_WARN_ONCE("CP_SoundInstance_Resume was given a sound that CP_SoundInstance_Stop had stopped, so nothing happened. A stopped sound is over and can't carry on: play it again, or pause it with CP_SoundInstance_Pause instead of stopping it.");
 		}
 		Soloud_setPause(_soloud_system, instance, false);
 	}
 }
 
-CP_API void CP_Sound_SetVolume(CP_SoundInstance instance, float volume)
+CP_API void CP_SoundInstance_SetVolume(CP_SoundInstance instance, float volume)
 {
 	if (_soloud_system && instance != 0)
 	{
@@ -500,7 +513,29 @@ CP_API void CP_Sound_SetVolume(CP_SoundInstance instance, float volume)
 	}
 }
 
-CP_API void CP_Sound_SetPitch(CP_SoundInstance instance, float pitch)
+CP_API float CP_SoundInstance_GetVolume(CP_SoundInstance instance)
+{
+	// Its own volume, as last set: not multiplied by its group's. An instance
+	// that has finished, or was never playing (0), reads as the normal 1.
+	CP_SVL_Voice* voice = _soloud_system ? CP_SVL_Find(&voice_table, instance) : NULL;
+	if (voice && CP_VoiceIsAlive(NULL, instance))
+	{
+		return voice->volume;
+	}
+	return 1.0f;
+}
+
+CP_API float CP_SoundInstance_GetPitch(CP_SoundInstance instance)
+{
+	CP_SVL_Voice* voice = _soloud_system ? CP_SVL_Find(&voice_table, instance) : NULL;
+	if (voice && CP_VoiceIsAlive(NULL, instance))
+	{
+		return voice->pitch;
+	}
+	return 1.0f;
+}
+
+CP_API void CP_SoundInstance_SetPitch(CP_SoundInstance instance, float pitch)
 {
 	if (_soloud_system && instance != 0)
 	{
@@ -518,61 +553,75 @@ CP_API void CP_Sound_SetPitch(CP_SoundInstance instance, float pitch)
 	}
 }
 
-CP_API void CP_Sound_PauseAll(void)
+// The CP_SoundGroup_ functions take one group, or CP_SOUND_GROUP_ALL for every
+// sound (and, for volume and pitch, a master over every group)
+CP_API void CP_SoundGroup_Pause(CP_SOUND_GROUP group)
 {
-	if (_soloud_system)
+	if (!_soloud_system)
+	{
+		return;
+	}
+	if (group == CP_SOUND_GROUP_ALL)
 	{
 		Soloud_setPauseAll(_soloud_system, true);
 	}
-}
-
-CP_API void CP_Sound_PauseGroup(CP_SOUND_GROUP group)
-{
-	if (_soloud_system && CP_IsValidSoundGroup(group))
+	else if (CP_IsValidSoundGroup(group))
 	{
 		Soloud_setPause(_soloud_system, voice_groups[group].handle, true);
 	}
 }
 
-CP_API void CP_Sound_ResumeAll(void)
+CP_API void CP_SoundGroup_Resume(CP_SOUND_GROUP group)
 {
-	if (_soloud_system)
+	if (!_soloud_system)
+	{
+		return;
+	}
+	if (group == CP_SOUND_GROUP_ALL)
 	{
 		Soloud_setPauseAll(_soloud_system, false);
 	}
-}
-
-CP_API void CP_Sound_ResumeGroup(CP_SOUND_GROUP group)
-{
-	if (_soloud_system && CP_IsValidSoundGroup(group))
+	else if (CP_IsValidSoundGroup(group))
 	{
 		Soloud_setPause(_soloud_system, voice_groups[group].handle, false);
 	}
 }
 
-CP_API void CP_Sound_StopAll(void)
+CP_API void CP_SoundGroup_Stop(CP_SOUND_GROUP group)
 {
-	if (_soloud_system)
+	if (!_soloud_system)
+	{
+		return;
+	}
+	if (group == CP_SOUND_GROUP_ALL)
 	{
 		Soloud_stopAll(_soloud_system);
 	}
-}
-
-CP_API void CP_Sound_StopGroup(CP_SOUND_GROUP group)
-{
-	if (_soloud_system && CP_IsValidSoundGroup(group))
+	else if (CP_IsValidSoundGroup(group))
 	{
 		Soloud_stop(_soloud_system, voice_groups[group].handle);
 	}
 }
 
-CP_API void CP_Sound_SetGroupVolume(CP_SOUND_GROUP group, float volume)
+CP_API void CP_SoundGroup_SetVolume(CP_SOUND_GROUP group, float volume)
 {
 	if (volume < 0)
 	{
 		volume = 0;
 	}
-	if (CP_IsValidSoundGroup(group))
+	if (group == CP_SOUND_GROUP_ALL)
+	{
+		master_volume = volume;
+		if (_soloud_system)
+		{
+			// Every sound: its own times its group's times the new master
+			for (int each = 0; each < CP_SOUND_GROUP_MAX; ++each)
+			{
+				CP_SVL_ApplyToGroup(&voice_table, each, CP_VoiceIsAlive, NULL, CP_ApplyVoiceVolume, NULL);
+			}
+		}
+	}
+	else if (CP_IsValidSoundGroup(group))
 	{
 		voice_groups[group].volume = volume;
 		if (_soloud_system)
@@ -583,8 +632,12 @@ CP_API void CP_Sound_SetGroupVolume(CP_SOUND_GROUP group, float volume)
 	}
 }
 
-CP_API float CP_Sound_GetGroupVolume(CP_SOUND_GROUP group)
+CP_API float CP_SoundGroup_GetVolume(CP_SOUND_GROUP group)
 {
+	if (group == CP_SOUND_GROUP_ALL)
+	{
+		return master_volume;
+	}
 	if (CP_IsValidSoundGroup(group))
 	{
 		return voice_groups[group].volume;
@@ -592,13 +645,25 @@ CP_API float CP_Sound_GetGroupVolume(CP_SOUND_GROUP group)
 	return 1.0f;
 }
 
-CP_API void CP_Sound_SetGroupPitch(CP_SOUND_GROUP group, float pitch)
+CP_API void CP_SoundGroup_SetPitch(CP_SOUND_GROUP group, float pitch)
 {
 	if (pitch < 0)
 	{
 		pitch = 0;
 	}
-	if (CP_IsValidSoundGroup(group))
+	if (group == CP_SOUND_GROUP_ALL)
+	{
+		master_pitch = pitch;
+		if (_soloud_system)
+		{
+			// Every sound: its own times its group's times the new master
+			for (int each = 0; each < CP_SOUND_GROUP_MAX; ++each)
+			{
+				CP_SVL_ApplyToGroup(&voice_table, each, CP_VoiceIsAlive, NULL, CP_ApplyVoicePitch, NULL);
+			}
+		}
+	}
+	else if (CP_IsValidSoundGroup(group))
 	{
 		voice_groups[group].pitch = pitch;
 		if (_soloud_system)
@@ -609,8 +674,12 @@ CP_API void CP_Sound_SetGroupPitch(CP_SOUND_GROUP group, float pitch)
 	}
 }
 
-CP_API float CP_Sound_GetGroupPitch(CP_SOUND_GROUP group)
+CP_API float CP_SoundGroup_GetPitch(CP_SOUND_GROUP group)
 {
+	if (group == CP_SOUND_GROUP_ALL)
+	{
+		return master_pitch;
+	}
 	if (CP_IsValidSoundGroup(group))
 	{
 		return voice_groups[group].pitch;
