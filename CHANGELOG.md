@@ -496,8 +496,11 @@ Each change says what to do in an existing project.
   `CP_Settings_FillRadialGradient` fill shapes with colors that blend along a
   line or out from a point: a sky, a glow, a lit button, a health bar. A
   gradient is a fill, like `CP_Settings_Fill`, and works on every filled
-  shape. Its points are placed when each shape is drawn, so it moves and turns
-  with the shapes; radial sizes are diameters, as in `CP_Graphics_DrawCircle`.
+  shape. Its points are in the coordinates (and under the `Translate`,
+  `Rotate` and `Scale`) of the moment it is set, so one set before a transform
+  stays where it is and shapes move through it, changing color as they go,
+  while one set after the transform goes with the shape; radial sizes are
+  diameters, as in `CP_Graphics_DrawCircle`.
   Text and outlines keep plain colors (text the gradient's first color, which
   `CP_Settings_GetFill` returns). `examples/gradients.c` draws a sunset.
 - **Clipping:** `CP_Settings_Clip(x, y, w, h)` cuts off everything drawn

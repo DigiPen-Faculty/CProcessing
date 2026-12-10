@@ -338,7 +338,7 @@ void test_tier2_graphics_radial_gradient_uses_diameters(void)
 	assertColorWithin(8, CP_Color_Create(0, 0, 255, 255), tier2_SamplePixel(SCN_GRADIENT_RADIAL, 195, 195));
 }
 
-void test_tier2_graphics_gradient_moves_and_turns_with_the_shape(void)
+void test_tier2_graphics_gradient_set_after_a_transform_moves_and_turns_with_it(void)
 {
 	// Turned 90 degrees: red at the top of the rect, blue at the bottom
 	assertColorWithin(12, CP_Color_Create(255, 0, 0, 255), tier2_SamplePixel(SCN_GRADIENT_TURNED, 100, 101));
@@ -347,6 +347,21 @@ void test_tier2_graphics_gradient_moves_and_turns_with_the_shape(void)
 	// and the same across a row
 	assertColorWithin(12, CP_Color_Create(128, 0, 128, 255), tier2_SamplePixel(SCN_GRADIENT_TURNED, 85, 120));
 	assertColorWithin(2, CP_Color_Create(255, 255, 255, 255), tier2_SamplePixel(SCN_GRADIENT_TURNED, 60, 120));
+}
+
+void test_tier2_graphics_gradient_set_before_a_transform_stays_where_it_is(void)
+{
+	// A rect turned 90 degrees, at x = 100: the same color from its top to its
+	// bottom (a gradient that turned with it would change along it)
+	assertColorWithin(12, CP_Color_Create(128, 0, 128, 255), tier2_SamplePixel(SCN_GRADIENT_FIXED, 100, 15));
+	assertColorWithin(12, CP_Color_Create(128, 0, 128, 255), tier2_SamplePixel(SCN_GRADIENT_FIXED, 100, 105));
+	// and the colors of x = 91 and x = 109 across it
+	assertColorWithin(12, CP_Color_Create(139, 0, 116, 255), tier2_SamplePixel(SCN_GRADIENT_FIXED, 91, 60));
+	assertColorWithin(12, CP_Color_Create(116, 0, 139, 255), tier2_SamplePixel(SCN_GRADIENT_FIXED, 109, 60));
+	// A scaled rect: the colors of x = 135 and x = 165, not the whole gradient
+	// squeezed into it
+	assertColorWithin(12, CP_Color_Create(83, 0, 172, 255), tier2_SamplePixel(SCN_GRADIENT_FIXED, 135, 160));
+	assertColorWithin(12, CP_Color_Create(45, 0, 210, 255), tier2_SamplePixel(SCN_GRADIENT_FIXED, 165, 160));
 }
 
 void test_tier2_graphics_fill_replaces_a_gradient_and_restore_brings_back_the_fill(void)

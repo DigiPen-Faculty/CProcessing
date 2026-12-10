@@ -85,10 +85,12 @@ typedef struct CP_DrawInfo
 	float text_line_spacing;
 	CP_Font font; // NULL until CP_Font_Set: the default font
 	// The fill's gradient, from CP_Settings_FillLinearGradient or
-	// CP_Settings_FillRadialGradient. Its numbers are kept as given, and only
-	// placed when a shape is filled, in the coordinates of that moment.
+	// CP_Settings_FillRadialGradient. Its numbers are kept as given, with the
+	// transform that was in use when it was set, and placed with that when a
+	// shape is filled (CP_Settings_FillPath).
 	CP_FILL_KIND fill_kind;
-	float fill_points[4]; // linear: x1, y1, x2, y2; radial: x, y, inner and outer diameter
+	float fill_points[4];    // linear: x1, y1, x2, y2; radial: x, y, inner and outer diameter
+	float fill_transform[6]; // NanoVG's transform when the gradient was set
 	CP_Color gradient_colors[2];
 } CP_DrawInfo;
 typedef CP_DrawInfo* CP_DrawInfoPtr;
@@ -98,8 +100,7 @@ void CP_Settings_InitDefaults(CP_DrawInfoPtr DI);
 // Gives NanoVG the current settings, once its context exists (CP_Setting.c)
 void CP_Settings_ApplyAll(void);
 // Fills the path being drawn with the fill color or gradient, a gradient
-// placed in the coordinates as it is now
-// (CP_Setting.c). NanoVG's fill is set only by these two, right before use.
+// placed with the transform it was set under (CP_Setting.c). NanoVG's fill is set only by these two, right before use.
 void CP_Settings_FillPath(void);
 // Sets NanoVG's fill to the plain fill color, for text (CP_Setting.c)
 void CP_Settings_ApplyTextFill(void);

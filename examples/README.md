@@ -16,7 +16,7 @@ more than their title.
 | [shapes.c](shapes.c) | Your own shapes: stars and polygons from a loop, a speech bubble and a waving flag with curves, a heart, a blob through points, and an arched window and a donut with holes. Space shows the points and control points, and J changes the star's corners. |
 | [curves.c](curves.c) | A pie chart, a loading ring, a Bezier curve with draggable handles, and a car that drives a winding road made of curves, facing the way it goes, at a steady speed. |
 | [rotation.c](rotation.c) | Turning shapes and sprites around any point: their middle, a corner, a pin anywhere, an orbit, joints, and aiming at the mouse, with helpers to copy. |
-| [gradients.c](gradients.c) | A sunset over the hills in gradients: a three-color sky, a glowing sun, a lit button, a health bar that turns red as it empties, bars that go from green to red through brown or through yellow, and a flashlight. |
+| [gradients.c](gradients.c) | A sunset over the hills in gradients: a three-color sky, a glowing sun, a lit button, a ball that changes color as it moves through a gradient fixed on the screen, a health bar that turns red as it empties, bars that go from green to red through brown or through yellow, and a flashlight. |
 | [clipping.c](clipping.c) | Drawing kept inside a box: an inventory that scrolls in its panel, a minimap, ability icons that refill as their cooldowns run out, and a title that wipes in. |
 | [color_picker.c](color_picker.c) | The companion to lesson 3: mix a color from red, green and blue or from hue, saturation and lightness, make it see-through, see the colors between two, and get its code. The sliders are a recipe of their own. |
 
@@ -119,6 +119,7 @@ Tricks that live inside an example about something bigger.
 | Something that follows a path: a car on a road, an enemy's flight path | [curves.c](curves.c) (`BezierPoint`, `BezierDirection`) |
 | A smooth path through points | [curves.c](curves.c) (`RoadCurve`), [shapes.c](shapes.c) (`AddSmoothVertices`) |
 | A glow, a flashlight, a sky | [gradients.c](gradients.c) |
+| A shape that changes color as it moves through a gradient | [gradients.c](gradients.c) (`DrawPassingBall`) |
 | Hills or terrain from noise | [noise.c](noise.c) (layers of noise, scrolling), [gradients.c](gradients.c) |
 | Clouds, a map or an island from noise | [noise.c](noise.c) |
 | Something that wanders, a flame that flickers | [noise.c](noise.c) |
