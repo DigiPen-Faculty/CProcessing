@@ -483,19 +483,20 @@ Each change says what to do in an existing project.
   Easing functions are a line or two of math on a lerp factor, so they are
   written in a game, not part of the library: lesson 7 has the student write
   them.
-- **`examples/rotation.c`** turns shapes around their middle, a corner, any
-  point inside them and a point outside them (an orbit), and then puts that
-  to use: an arm with two joints, a sprite rocking on its feet and a cannon
-  facing the mouse. Its `BeginRotation`, `EndRotation` and `DrawRectRotated`
-  helpers save writing Save, Translate, Rotate and Restore each time.
+- **`examples/rotation.c`** turns shapes around their middle, a corner, a pin
+  you place and a point outside them (an orbit) with `CP_Settings_RotateAround`,
+  and then puts that to use: a button that turns and still knows when the mouse
+  is over it, a sprite rocking on its feet, an arm with two joints and a cannon
+  facing the mouse. A ship drawn around its own origin and placed with
+  Translate, Rotate and Scale shows the other way to turn things. Its
+  `DrawRectRotated` helper turns a rectangle around any point of it.
 - **Turning around a point:** `CP_Settings_RotateAround(x, y, degrees)` turns
   everything drawn after it, clockwise, around the point (x, y), with the
   shapes drawn at the numbers they would have if nothing were turned. It is
   `Translate(x, y)`, `Rotate(degrees)` and `Translate(-x, -y)` in one call,
   and like them it adds to the transform, so turns nest, `Save` and `Restore`
   undo it, and `CP_Math_ScreenToWorld` and `WorldToScreen` see it.
-  `examples/rotate_around.c` shows a shape turned around its middle, a corner,
-  a pin, an orbit, a sprite, a group and a pair of joints.
+  `examples/rotation.c` shows it.
 - **Typed text:** `CP_Input_GetTypedText` gives the text the player typed
   during the last frame, as UTF-8 (including accented letters and other
   languages), so a game can ask for a name for a high score.
