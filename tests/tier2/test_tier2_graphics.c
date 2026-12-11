@@ -364,6 +364,47 @@ void test_tier2_graphics_gradient_set_before_a_transform_stays_where_it_is(void)
 	assertColorWithin(12, CP_Color_Create(45, 0, 210, 255), tier2_SamplePixel(SCN_GRADIENT_FIXED, 165, 160));
 }
 
+// ---- Turning around a point ----
+
+void test_tier2_graphics_rotate_around_turns_what_is_drawn_around_the_point(void)
+{
+	const CP_Color red = CP_Color_Create(255, 0, 0, 255);
+	const CP_Color white = CP_Color_Create(255, 255, 255, 255);
+
+	// A bar across its own middle stands up: its ends are gone from the sides
+	assertColorWithin(4, red, tier2_SamplePixel(SCN_ROTATE_AROUND, 50, 15));
+	assertColorWithin(4, red, tier2_SamplePixel(SCN_ROTATE_AROUND, 50, 85));
+	assertColorWithin(4, white, tier2_SamplePixel(SCN_ROTATE_AROUND, 15, 50));
+	assertColorWithin(4, white, tier2_SamplePixel(SCN_ROTATE_AROUND, 85, 50));
+
+	// A box away from the pivot swings around it: from 50 to the right of
+	// (100, 50) to 50 below it
+	assertColorWithin(4, red, tier2_SamplePixel(SCN_ROTATE_AROUND, 100, 100));
+	assertColorWithin(4, white, tier2_SamplePixel(SCN_ROTATE_AROUND, 150, 50));
+}
+
+void test_tier2_graphics_rotate_around_adds_to_the_turn_and_restore_undoes_it(void)
+{
+	const CP_Color red = CP_Color_Create(255, 0, 0, 255);
+	const CP_Color white = CP_Color_Create(255, 255, 255, 255);
+
+	// Two turns of 90 degrees: from 50 to the right of (100, 170) to 50 to the left
+	assertColorWithin(4, red, tier2_SamplePixel(SCN_ROTATE_AROUND, 50, 170));
+	assertColorWithin(4, white, tier2_SamplePixel(SCN_ROTATE_AROUND, 150, 170));
+
+	// After Restore, the next bar is not turned
+	assertColorWithin(4, red, tier2_SamplePixel(SCN_ROTATE_AROUND, 172, 130));
+	assertColorWithin(4, white, tier2_SamplePixel(SCN_ROTATE_AROUND, 160, 142));
+}
+
+void test_tier2_graphics_rotate_around_is_seen_by_world_to_screen(void)
+{
+	// (150, 100) is 50 right of the pivot (100, 100): turned 90 degrees
+	// clockwise it is 50 below it
+	TEST_ASSERT_FLOAT_WITHIN(0.01f, 100.0f, tier2_scalars.rotateAroundScreenX);
+	TEST_ASSERT_FLOAT_WITHIN(0.01f, 150.0f, tier2_scalars.rotateAroundScreenY);
+}
+
 void test_tier2_graphics_fill_replaces_a_gradient_and_restore_brings_back_the_fill(void)
 {
 	assertColorWithin(4, CP_Color_Create(0, 200, 0, 255), tier2_SamplePixel(SCN_GRADIENT_FILL_SAVE_RESTORE, 50, 100));

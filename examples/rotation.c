@@ -25,7 +25,10 @@
 // goes from the pivot to the point the shape is drawn at.
 //
 // BeginRotation, EndRotation and DrawRectRotated below save writing the
-// five steps every time: copy them into your own game.
+// five steps every time: copy them into your own game. (When the pivot is a
+// point you know, CP_Settings_RotateAround(x, y, degrees) is Translate, Rotate
+// and Translate back in one call, and the shapes are drawn at their own
+// numbers: rotate_around.c shows it.)
 //
 // Everything turns on its own until Space stops it (Space again starts it).
 // Hold Left or Right to turn back or forward. Drag in the fourth box to slide

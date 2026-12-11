@@ -67,6 +67,7 @@ typedef enum
 	SCN_GRADIENT_RADIAL,
 	SCN_GRADIENT_TURNED,
 	SCN_GRADIENT_FIXED,
+	SCN_ROTATE_AROUND,
 	SCN_GRADIENT_FILL_SAVE_RESTORE,
 	SCN_GRADIENT_TEXT_AND_STROKE,
 	SCN_GRADIENT_FADE_TO_TRANSPARENT,
@@ -296,6 +297,10 @@ typedef struct
 
 	// CP_Settings_GetFill after a gradient (see Scn_GradientTextAndStroke)
 	bool gradientGetFillIsFirstColor;
+
+	// CP_Math_WorldToScreen of (150, 100) after CP_Settings_RotateAround(100, 100, 90) (see Scn_RotateAround)
+	float rotateAroundScreenX;
+	float rotateAroundScreenY;
 
 	// CP_Image_Save (see Scn_ImageSave)
 	bool saveReturnedTrue;        // saving an image made from data
