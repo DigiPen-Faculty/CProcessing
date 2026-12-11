@@ -16,9 +16,8 @@ more than their title.
 | [shapes.c](shapes.c) | Your own shapes: stars and polygons from a loop, a speech bubble and a waving flag with curves, a heart, a blob through points, and an arched window and a donut with holes. Space shows the points and control points, and J changes the star's corners. |
 | [curves.c](curves.c) | A pie chart, a loading ring, a Bezier curve with draggable handles, and a car that drives a winding road made of curves, facing the way it goes, at a steady speed. |
 | [rotation.c](rotation.c) | Turning shapes and sprites around any point: their middle, a corner, a pin anywhere, an orbit, joints, and aiming at the mouse, with helpers to copy. |
-| [rotate_around.c](rotate_around.c) | An experiment: turning with `CP_Settings_RotateAround(x, y, degrees)`, which keeps the shapes at the numbers you draw them with: both rect modes, a pin you place, an orbit, a sprite, a group, a button the mouse can hover, and joints that nest. |
-| [gradients.c](gradients.c) | A sunset over the hills in gradients: a three-color sky, a glowing sun, a lit button, a health bar that turns red as it empties, bars that go from green to red through brown or through yellow, and a flashlight. |
-| [tiled_fill.c](tiled_fill.c) | Shapes filled with tiles of an image: hills of dirt, brick walls with windows, a moving platform, drifting clouds, water in a porthole, a striped loading bar and pixel art, with every tile drawn in code. Space makes it night, with a tint. |
+| [rotate_around.c](rotate_around.c) | Turning with `CP_Settings_RotateAround(x, y, degrees)`, which keeps the shapes at the numbers you draw them with: both rect modes, a pin you place, an orbit, a sprite, a group, a button the mouse can hover, and joints that nest. |
+| [gradients.c](gradients.c) | A sunset over the hills in gradients: a three-color sky, a glowing sun, a lit button, a ball that changes color as it moves through a gradient fixed on the screen, a health bar that turns red as it empties, bars that go from green to red through brown or through yellow, and a flashlight. |
 | [clipping.c](clipping.c) | Drawing kept inside a box: an inventory that scrolls in its panel, a minimap, ability icons that refill as their cooldowns run out, and a title that wipes in. |
 | [color_picker.c](color_picker.c) | The companion to lesson 3: mix a color from red, green and blue or from hue, saturation and lightness, make it see-through, see the colors between two, and get its code. The sliders are a recipe of their own. |
 
@@ -48,6 +47,7 @@ more than their title.
 |---|---|
 | [sprite_animation.c](sprite_animation.c) | Animating a character from the frames of a sprite sheet, and flashing it white or red when it's hurt. |
 | [painting.c](painting.c) | A paint program: paint into an image with the mouse, save it as a PNG file and load it back with a key, save numbered screenshots, and pick a color from the painting with a right click. |
+| [tile_map.c](tile_map.c) | A tile map: a level kept as a grid of tile numbers and drawn from one sheet of tiles, painted with the mouse, with a player that stops at solid tiles and a night tint that leaves the torches bright. |
 | [tile_seams.c](tile_seams.c) | Tiles without seams: why thin lines show between tiles (a camera or zoom between pixels, a sprite sheet's neighbors, edges that fade), a key for each fix, and a magnifier that shows the pixels around the mouse. |
 
 ## Sound
@@ -61,8 +61,8 @@ more than their title.
 
 | Example | What it shows |
 |---|---|
-| [game_states.c](game_states.c) | A menu, play, pause and game over, each a game state of its own. The pause is a state that comes back to the game without starting it over, and F11 works in every state. |
-| [pause_menu.c](pause_menu.c) | A pause menu (Resume, Restart, Quit) over the frozen game, chosen with the mouse or the keyboard. The game's exit does nothing and the way back leaves out its init, so the game carries on exactly where it was. |
+| [game_states.c](game_states.c) | A menu, play and game over, each a game state of its own, and a pause that is a `paused` flag inside play. F11 works in every state. |
+| [pause_menu.c](pause_menu.c) | A pause that is a screen of its own: a menu (Resume, Restart, Quit) over the frozen game, chosen with the mouse or the keyboard. The game's exit does nothing and the way back leaves out its init, so the game carries on exactly where it was. |
 | [state_effects.c](state_effects.c) | Easing into slow motion under a level-up box, and a pause that turns the music down and blurs the game behind it, with a few lines of your own code. |
 
 ## Random and noise
@@ -115,20 +115,21 @@ Tricks that live inside an example about something bigger.
 | A cooldown icon that refills | [clipping.c](clipping.c) |
 | A minimap | [clipping.c](clipping.c) |
 | A scrolling list or inventory | [clipping.c](clipping.c) |
-| A loading bar or spinner | [tiled_fill.c](tiled_fill.c) (striped bar), [curves.c](curves.c) (ring) |
+| A loading bar or spinner | [curves.c](curves.c) (ring) |
 | A pie chart | [curves.c](curves.c) |
 | Something that follows a path: a car on a road, an enemy's flight path | [curves.c](curves.c) (`BezierPoint`, `BezierDirection`) |
 | A smooth path through points | [curves.c](curves.c) (`RoadCurve`), [shapes.c](shapes.c) (`AddSmoothVertices`) |
 | A glow, a flashlight, a sky | [gradients.c](gradients.c) |
-| Hills or terrain from noise | [noise.c](noise.c) (layers of noise, scrolling), [gradients.c](gradients.c), [tiled_fill.c](tiled_fill.c) |
+| A shape that changes color as it moves through a gradient | [gradients.c](gradients.c) (`DrawPassingBall`) |
+| Hills or terrain from noise | [noise.c](noise.c) (layers of noise, scrolling), [gradients.c](gradients.c) |
 | Clouds, a map or an island from noise | [noise.c](noise.c) |
 | Something that wanders, a flame that flickers | [noise.c](noise.c) |
 | Drawing pixel by pixel into an image | [noise.c](noise.c) (`CP_Image_UpdatePixelData`) |
 | A wobbling blob | [shapes.c](shapes.c) |
-| Brick, grass, water or other patterns | [tiled_fill.c](tiled_fill.c) |
-| A moving platform | [tiled_fill.c](tiled_fill.c) |
-| Pixel art from a little text map | [tiled_fill.c](tiled_fill.c) (`MakePixelArt`) |
-| Night, or any darker or colored scene, with lit windows that stay bright | [tiled_fill.c](tiled_fill.c) (`CP_Settings_Tint`, then `CP_Settings_NoTint`) |
+| A level made of tiles, from a grid of tile types | [tile_map.c](tile_map.c) (`CP_Image_DrawSubImage`) |
+| Painting tiles with the mouse, finding the tile under it | [tile_map.c](tile_map.c) |
+| A player that stops at solid tiles | [tile_map.c](tile_map.c) |
+| Night, or a colored mood over a whole scene | [tile_map.c](tile_map.c) (`CP_Settings_Tint`, `CP_Settings_NoTint`) |
 | Lines between tiles in a tile map | [tile_seams.c](tile_seams.c) |
 | A camera that doesn't blur pixel art | [tile_seams.c](tile_seams.c) (round where the world lands on the screen) |
 | A magnifier, or a zoomed-in view | [tile_seams.c](tile_seams.c) (`CP_Image_Screenshot`, drawn big with sharp pixels) |
@@ -170,12 +171,12 @@ Tricks that live inside an example about something bigger.
 | Numbered file names (`screenshot_1.png`...) | [painting.c](painting.c) (`snprintf`) |
 | Music that loops; effects with their own volume | [music_and_sounds.c](music_and_sounds.c) |
 | A sound that sounds different each time | [music_and_sounds.c](music_and_sounds.c) (pitch) |
-| A pause menu with its own music and clicks | [sound_control.c](sound_control.c) (`CP_Sound_PauseGroup`) |
-| Sound that pauses when the player switches windows | [sound_control.c](sound_control.c) (`CP_Sound_PauseAll`) |
-| A sound that's quieter far away | [sound_control.c](sound_control.c) (`CP_Sound_SetVolume`) |
+| A pause menu with its own music and clicks | [sound_control.c](sound_control.c) (`CP_SoundGroup_Pause`) |
+| Sound that pauses when the player switches windows | [sound_control.c](sound_control.c) (`CP_SOUND_GROUP_ALL`) |
+| A sound that's quieter far away | [sound_control.c](sound_control.c) (`CP_SoundInstance_SetVolume`) |
 | A coin sound that rises with each coin in a row | [sound_control.c](sound_control.c) |
 | A pause menu | [pause_menu.c](pause_menu.c), [game_states.c](game_states.c) |
-| A game that carries on where it was after a pause | [pause_menu.c](pause_menu.c) (`NULL` in place of the game's init) |
+| A game that carries on where it was after a pause | [game_states.c](game_states.c) (a `paused` flag), [pause_menu.c](pause_menu.c) (a state of its own, with `NULL` in place of the game's init) |
 | Restarting a level; keeping the best score | [game_states.c](game_states.c) |
 | A key that works in every state | [game_states.c](game_states.c) (`CP_Engine_SetPreUpdateFunction`) |
 | Slow motion | [state_effects.c](state_effects.c) |
@@ -186,7 +187,7 @@ Tricks that live inside an example about something bigger.
 | Shuffling cards or a playlist | [random.c](random.c) (`Shuffle`) |
 | A critical hit chance; rare and common loot | [random.c](random.c) (`PickWeighted`) |
 | Bullet spread, aim that wobbles | [random.c](random.c) (`CP_Random_Gaussian`) |
-| The same level every time, from a seed | [random.c](random.c) (`MakeWorld`), [noise.c](noise.c) (an island), [tiled_fill.c](tiled_fill.c) |
+| The same level every time, from a seed | [random.c](random.c) (`MakeWorld`), [noise.c](noise.c) (an island) |
 | Explosions, sparks, fire and smoke | [particles.c](particles.c) |
 | A trail behind something that moves | [particles.c](particles.c) (drawn into an image, or made of particles) |
 | A glow where lights overlap | [particles.c](particles.c) (`CP_BLEND_ADD`) |
@@ -244,11 +245,15 @@ template alone, with a page on the wiki for each. Their examples:
 
 Think of game states as cards on a table. `CP_Engine_SetNextGameState`
 clears the table and puts down a new card: a new part of the game. There is
-one card at a time. A pause is a card of its own, and the way to keep the game
-under it is to not clean it up: the game's exit does nothing, and the way back
-leaves out the game's init (`NULL` in its place), so its values are kept.
-The last picture is still on the canvas when the pause begins, so the pause
-can draw a cover over it, or take a screenshot of it.
+one card at a time. A pause isn't a new part of the game, so it is usually a
+`paused` variable the game checks: while it is true, the game draws itself with
+a cover over it and skips everything that moves ([game_states.c](game_states.c)).
+When the pause is a screen of its own, like a menu, it can be a card: keep the
+game under it by not cleaning it up (the game's exit does nothing) and leave
+out the game's init on the way back (`NULL` in its place), so its values are
+kept. The last picture is still on the canvas when that pause begins, so it
+can draw a cover over it, or take a screenshot of it
+([pause_menu.c](pause_menu.c)).
 
 The engine does what you couldn't do yourself, or would easily get wrong:
 keeping each state's picture and settings, and drawing into images. Effects

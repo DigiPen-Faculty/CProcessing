@@ -14,10 +14,16 @@
 // - give a bar one color that goes from green to red, through yellow, with
 //   CP_ColorHSL_Lerp, and see why CP_Color_Lerp goes through brown
 //
+// - set a gradient over the whole window and move a shape through it: the
+//   ball in the sky changes color as it goes
+//
 // A gradient is a fill, like CP_Settings_Fill: every shape after it uses it,
 // until the next fill. Its points are in the same coordinates as the shapes,
 // so a gradient from (0, 0) to (0, 600) runs down the whole window, whatever
-// shape you draw. Past its ends, it keeps the end colors.
+// shape you draw. Past its ends, it keeps the end colors. It stays where it
+// was set: a shape that moves, turns or grows after a Translate, Rotate or
+// Scale goes through it and takes the colors of where it is. To have a
+// gradient that goes with a shape, set it after the Translate or Rotate.
 //
 // Left and Right change the health, and F turns a flashlight on and off.
 // Point at the button to see it light up.
@@ -27,9 +33,10 @@
 // - Give the coin in a game a glow, with a radial gradient that fades out.
 // - Put a dark gradient across the bottom of the screen, behind the text,
 //   so it's easy to read over anything.
+// - Make DrawPassingBall's gradient go down the window instead, and bounce
+//   the ball up and down through it.
 //
-// See also: tiled_fill.c, for shapes filled with an image; color_picker.c,
-// for choosing the colors.
+// See also: color_picker.c, for choosing the colors.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
@@ -40,6 +47,7 @@
 //---------------------------------------------------------
 
 #include "cprocessing.h"
+#include <math.h>
 
 #define WINDOW_WIDTH  800.0f
 #define WINDOW_HEIGHT 600.0f
@@ -97,6 +105,25 @@ void DrawHills(float baseY, float height, float noiseY, CP_Color top, CP_Color b
 	CP_Graphics_AddVertex(WINDOW_WIDTH, WINDOW_HEIGHT);
 	CP_Graphics_AddVertex(0, WINDOW_HEIGHT);
 	CP_Graphics_EndShape();
+}
+
+// A ball that swings across the sky. The gradient is set first, across the
+// whole window, and then the ball is moved with a Translate: the gradient
+// stays where it is, so the ball is gold at the left of the window and pink
+// at the right, and changes color as it moves through. (Set after the
+// Translate, the gradient would go along with the ball, and the ball would
+// look the same wherever it was.)
+void DrawPassingBall(void)
+{
+	const float x = WINDOW_WIDTH / 2.0f + 320.0f * sinf(CP_System_GetSeconds() * 0.8f);
+
+	CP_Settings_NoStroke();
+	CP_Settings_FillLinearGradient(0, 0, CP_Color_Create(255, 215, 70, 255), WINDOW_WIDTH, 0, CP_Color_Create(240, 70, 170, 255));
+
+	CP_Settings_Save();
+	CP_Settings_Translate(x, 200);
+	CP_Graphics_DrawCircle(0, 0, 70);
+	CP_Settings_Restore();
 }
 
 //---------------------------------------------------------
@@ -235,6 +262,7 @@ void game_update(void)
 
 	DrawSky();
 	DrawSun(560, 330);
+	DrawPassingBall();
 	DrawHills(440, 140, 1.0f, CP_Color_Create(110, 70, 120, 255), CP_Color_Create(45, 30, 70, 255));
 	DrawHills(540, 120, 7.0f, CP_Color_Create(50, 110, 80, 255), CP_Color_Create(15, 40, 35, 255));
 	DrawButton(400, 520, 180, 56, "Play");

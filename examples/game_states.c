@@ -1,15 +1,14 @@
 //---------------------------------------------------------
 // file:	game_states.c
 //
-// Example: a game with a menu, play, pause and game over.
+// Example: a game with a menu, play and game over, and a pause.
 //
 // Shows how to:
 // - give each part of the game its own init, update and exit functions
 // - switch between them with CP_Engine_SetNextGameState
 // - restart the current state with CP_Engine_SetNextGameStateForced
-// - pause with a state of its own, and come back to the game where it was
-//   (the game's init function is left off when it comes back, so nothing
-//   starts over)
+// - pause with a variable inside the game: while it is set, the game is drawn
+//   with a cover over it, and nothing moves
 // - keep values, such as the best score, across states
 // - give every state the same key, once, with CP_Engine_SetPreUpdateFunction
 //
@@ -41,9 +40,6 @@ void menu_exit(void);
 void play_init(void);
 void play_update(void);
 void play_exit(void);
-void pause_init(void);
-void pause_update(void);
-void pause_exit(void);
 void game_over_init(void);
 void game_over_update(void);
 void game_over_exit(void);
@@ -100,7 +96,9 @@ CP_Vector blocks[BLOCK_COUNT];
 float blockSpeeds[BLOCK_COUNT]; // pixels per second
 const float blockSize = 40.0f;
 const float playerSize = 30.0f;
+CP_Vector player; // follows the mouse, except while the game is paused
 float survivedTime;
+bool paused; // true while the game is paused
 
 // Put a block back above the top of the window, somewhere across it
 void ResetBlock(int i)
@@ -117,16 +115,48 @@ void play_init(void)
 		ResetBlock(i);
 	}
 	survivedTime = 0.0f;
+	paused = false;
+	player = CP_Vector_Set(CP_Input_GetMouseX(), CP_System_GetWindowHeight() - 60.0f);
+}
+
+// Draws the game as it is now. The pause draws it too, under its cover.
+void DrawPlay(void)
+{
+	CP_Graphics_ClearBackground(background);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(230, 80, 60, 255));
+	for (int i = 0; i < BLOCK_COUNT; ++i)
+	{
+		CP_Graphics_DrawRect(blocks[i].x, blocks[i].y, blockSize, blockSize);
+	}
+	CP_Settings_Fill(CP_Color_Create(80, 200, 255, 255));
+	CP_Graphics_DrawRect(player.x, player.y, playerSize, playerSize);
+
+	char text[60];
+	snprintf(text, sizeof(text), "%.1f seconds", survivedTime);
+	DrawCenteredText(text, 30.0f, 24.0f);
+}
+
+// A see-through dark cover over the whole window, with words on it. It goes on
+// a game that was just drawn, so each frame has one cover and it never builds up.
+void DrawPauseCover(void)
+{
+	float width = (float)CP_System_GetWindowWidth();
+	float height = (float)CP_System_GetWindowHeight();
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
+	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
+
+	DrawCenteredText("PAUSED", 250.0f, 60.0f);
+	DrawCenteredText("P to keep playing, R to start over", 320.0f, 24.0f);
 }
 
 void play_update(void)
 {
-	// P pauses: go to the pause state. play_exit runs, but it has nothing to
-	// clean up, so the blocks and the time stay where they are. (A state
-	// that did clean up in its exit would lose that when it paused.)
+	// P pauses, and P again keeps playing
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		CP_Engine_SetNextGameState(pause_init, pause_update, pause_exit);
+		paused = !paused;
 	}
 
 	// R starts over. The next state is the current one, so
@@ -135,9 +165,19 @@ void play_update(void)
 	if (CP_Input_KeyTriggered(CP_KEY_R))
 	{
 		CP_Engine_SetNextGameStateForced(play_init, play_update, play_exit);
+		return;
 	}
 
-	CP_Vector player = CP_Vector_Set(CP_Input_GetMouseX(), CP_System_GetWindowHeight() - 60.0f);
+	// While it's paused the game is drawn with the cover on top, and we leave
+	// before anything moves, the player too
+	if (paused)
+	{
+		DrawPlay();
+		DrawPauseCover();
+		return;
+	}
+
+	player = CP_Vector_Set(CP_Input_GetMouseX(), CP_System_GetWindowHeight() - 60.0f);
 
 	float dt = CP_System_GetDt();
 	survivedTime += dt;
@@ -160,63 +200,10 @@ void play_update(void)
 		}
 	}
 
-	CP_Graphics_ClearBackground(background);
-	CP_Settings_NoStroke();
-	CP_Settings_Fill(CP_Color_Create(230, 80, 60, 255));
-	for (int i = 0; i < BLOCK_COUNT; ++i)
-	{
-		CP_Graphics_DrawRect(blocks[i].x, blocks[i].y, blockSize, blockSize);
-	}
-	CP_Settings_Fill(CP_Color_Create(80, 200, 255, 255));
-	CP_Graphics_DrawRect(player.x, player.y, playerSize, playerSize);
-
-	char text[60];
-	snprintf(text, sizeof(text), "%.1f seconds", survivedTime);
-	DrawCenteredText(text, 30.0f, 24.0f);
+	DrawPlay();
 }
 
 void play_exit(void)
-{
-}
-
-//-------------------------
-// PAUSE: a state of its own, with the game left as it was
-//
-// Going back to the game is the trick: the pause asks for the play state
-// with NULL where play_init goes, so play_init doesn't run, and the blocks
-// and the time are still in their variables. (It's a different state from
-// the one with play_init, so the switch isn't ignored.)
-//
-// The window isn't cleared between frames, so the game's last picture is
-// still there when the pause starts. The pause darkens it once and writes
-// on it, and the game stays frozen behind the text.
-
-void pause_init(void)
-{
-	float width = (float)CP_System_GetWindowWidth();
-	float height = (float)CP_System_GetWindowHeight();
-	CP_Settings_NoStroke();
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
-	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
-
-	DrawCenteredText("PAUSED", 250.0f, 60.0f);
-	DrawCenteredText("P to keep playing, R to start over", 320.0f, 24.0f);
-}
-
-void pause_update(void)
-{
-	if (CP_Input_KeyTriggered(CP_KEY_P))
-	{
-		CP_Engine_SetNextGameState(NULL, play_update, play_exit);
-	}
-	if (CP_Input_KeyTriggered(CP_KEY_R))
-	{
-		// A new game: this time play_init does run
-		CP_Engine_SetNextGameState(play_init, play_update, play_exit);
-	}
-}
-
-void pause_exit(void)
 {
 }
 
@@ -276,7 +263,7 @@ void game_over_exit(void)
 // the state's update clears the window after it.
 // (CP_Engine_SetPostUpdateFunction runs one after the state's update, and
 // that one can draw over everything: see state_effects.c. Draw only over
-// states that clear the window every frame, which the pause here doesn't.)
+// states that clear the window every frame, as these all do.)
 void EveryState(void)
 {
 	if (CP_Input_KeyTriggered(CP_KEY_F11))

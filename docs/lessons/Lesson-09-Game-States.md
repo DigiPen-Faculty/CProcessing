@@ -20,7 +20,7 @@ The finished program is in your template, and on GitHub, as [examples/lessons/09
 
 Every game you've played is a few different **modes**: a menu, the game, a pause, a game over screen. Each one draws different things and listens for different keys. The menu waits for Enter. The game moves bubbles. If they were all in one `game_update`, it would be a mess of `if` statements, and you could never tell which part of the code ran when.
 
-A **game state** is one of those modes, with its own code. CProcessing has been using one all along: your `game_init`, `game_update` and `game_exit`. This lesson has four of them.
+A **game state** is one of those modes, with its own code. CProcessing has been using one all along: your `game_init`, `game_update` and `game_exit`. This lesson has three: the menu, the game and the game over. (The pause is part of the game, and Step 6 shows how.)
 
 ## Step 2: Three functions
 
@@ -30,7 +30,7 @@ Each state is three functions, and they run at different times:
 * **update** runs **every frame** while the state is on. Read input, change things, draw.
 * **exit** runs **once**, when the state ends. Free what init loaded.
 
-The program has `menu_init`, `menu_update` and `menu_exit`, and the same three for `play`, `pause` and `over`. They are listed together at the top of the file, called **declarations**, so any state can switch to any other, whatever order they are written in:
+The program has `menu_init`, `menu_update` and `menu_exit`, and the same three for `play` and `over`. They are listed together at the top of the file, called **declarations**, so any state can switch to any other, whatever order they are written in:
 
 ```C
 void menu_init(void);
@@ -61,7 +61,7 @@ The switch doesn't happen on the spot. At the **start of the next frame**, CProc
 
 Because it waits, **the last request in a frame wins**, if two are made. That matters in the next steps.
 
-> **Try it:** add a `printf` to each init, update and exit, and play through: menu, play, pause. What order do they come in? (Add `#include <stdio.h>`, and uncomment `CP_System_ShowConsole(true);` in `main` or add it. Print in each update only once, or the console floods: give each state a counter, set it to 0 in its init, and write `if (frames++ == 0) printf("play_update\n");`.) [Game states](Game-states#what-runs-when) has a table of what runs for each kind of switch, to check against.
+> **Try it:** add a `printf` to each init, update and exit, and play through: menu, play, game over. What order do they come in? (Add `#include <stdio.h>`, and uncomment `CP_System_ShowConsole(true);` in `main` or add it. Print in each update only once, or the console floods: give each state a counter, set it to 0 in its init, and write `if (frames++ == 0) printf("play_update\n");`.) [Game states](Game-states#what-runs-when) has a table of what runs for each kind of switch, to check against.
 
 ## Step 4: Values that every state shares
 
@@ -106,51 +106,51 @@ New bubbles come faster as the score goes up, which is the whole difficulty curv
 
 Think of game states as **cards on a table**. `CP_Engine_SetNextGameState` clears the table and puts down a new card. That's right for a new part of the game: from the menu to the game, or from the game to game over. The old card is finished with, so its exit runs.
 
-A pause is different. The game isn't over, it's waiting, and when the pause ends it should carry on exactly where it was. The pause is a state of its own, and what keeps the game is **not cleaning it up**:
+A pause is different. It isn't a new part of the game. The game is waiting, and when the pause ends it should carry on exactly where it was. So the pause doesn't need a state of its own. It needs **one true-or-false variable**, which `play_update` checks:
 
 ```C
-// in play_update
+bool paused; // true while the game is paused
+```
+
+P turns it on and off:
+
+```C
 if (CP_Input_KeyTriggered(CP_KEY_P))
 {
-	CP_Engine_SetNextGameState(pause_init, pause_update, pause_exit);
+	paused = !paused;
 }
 ```
 
-At the start of the next frame `play_exit` runs, then `pause_init`, and then `pause_update` every frame. `play_exit` is **empty** in this game, so nothing is cleared: the bubbles, the score and the lives are all still there, because they are global variables. And the canvas still holds **play's last picture**, since nothing has drawn over it. (The canvas is the window's picture: it keeps what was drawn on it until something draws over it.)
+(`!` means *not*: `!paused` is false when `paused` is true, and true when it's false. So each press flips it.)
 
-So the pause doesn't draw the game. It draws on top of the picture it finds, once, in `pause_init`: a see-through dark rectangle and the words.
+While it's paused, `play_update` still draws the game, with a cover on top, and then **leaves before anything moves**:
 
 ```C
-void pause_init(void)
+if (paused)
 {
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
-	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
-	DrawCenteredText("PAUSED", 230.0f, 80.0f);
+	DrawGame();
+	DrawPauseCover();
+	return;
+}
+```
+
+`return` ends the function early. Everything after it, the timer, the growing bubbles, the clicks that pop them, never runs, so nothing changes: the bubbles, the score and the lives are all as you left them. Take `paused` back to false, and the game carries on.
+
+Why draw the game every frame while it's paused? `DrawGame` clears the window and draws the bubbles fresh, and then `DrawPauseCover` puts a see-through dark rectangle and the words on top. Every frame is the game plus **one** cover. (A see-through rectangle drawn over and over, without clearing, would build up until it's solid.)
+
+R and M work in the pause too: R starts a new game, and M goes to the menu. And `paused` is a value the game changes, so by Step 4's rule it's reset in `play_init`:
+
+```C
+void play_init(void)
+{
+	paused = false;
 	...
 }
 ```
 
-(The rectangle is placed by its middle, since the default rectangle mode is `CP_POSITION_CENTER`. And it's drawn once, not every frame: a see-through rectangle drawn over and over would build up until it's solid.) `pause_update` draws nothing, so the picture stays as it is.
+> **Try it:** delete `paused = false;` from `play_init`. Pause in the middle of a game, press R to start over, and look. Why does the new game start paused? Then put it back.
 
-Coming back is the clever part. Play's init would reset everything, so we leave it out:
-
-```C
-// in pause_update
-if (CP_Input_KeyTriggered(CP_KEY_P))
-{
-	CP_Engine_SetNextGameState(NULL, play_update, play_exit);
-}
-```
-
-**`NULL` where `play_init` goes**: play's update starts running again, and its init doesn't, so the bubbles and the score are as you left them. (This is a different set of three functions from the pause's, so CProcessing sees a real change.)
-
-R and M in the pause are new parts of the game: R gives `play_init` as usual, so a new game starts, and M goes to the menu.
-
-So: **to pause, leave the game's exit empty and go to the pause; to come back, leave off the game's init.** That's a trick that works for anything that comes up in the middle of a game, a pause, a dialog box or a "level up!" message.
-
-> **Try it:** change the way back to `CP_Engine_SetNextGameState(play_init, play_update, play_exit)`. Pause in the middle of a game, and unpause. What happened to the bubbles and the score, and why? (Which functions ran?) Then put it back.
-
-**Another way: a flag.** Games often pause with a variable: `paused`, a true or false that `play_update` checks, so that it still draws the game but skips moving it. That works too, and you will see it in other code. A state of its own keeps the pause's code out of the game's, and is easier when the pause becomes a whole screen of its own, with buttons and an options menu.
+**Another way: a state of its own.** When a pause becomes a whole screen, with buttons and an options menu, it can be a game state like the others. Then there's more to keep right: the game's exit must not clean anything up, and the way back has to skip the game's init so the game isn't reset (`NULL` where `play_init` goes). [pause_menu.c](https://github.com/DigiPen-Faculty/CProcessing/blob/main/examples/pause_menu.c) is a pause built that way. Start with the flag: it's the simpler one, and it's plenty for most games.
 
 ## Step 7: Restart
 
@@ -170,7 +170,7 @@ Use it when you want to restart the same state. That's the only difference.
 
 ## Step 8: A soft switch
 
-Switching is sudden, and a sudden change is a little jarring. The menu, play and game over set `stateTime` to 0 in their init, and add `dt` to it in their update, so it's the seconds since the state started. (The pause doesn't touch it: `stateTime` belongs to play, which carries on with it after the pause. The engine keeps a clock like it for every state, `CP_Engine_GetGameStateTime()`, which starts at 0 when the state's init runs.) `DrawFadeIn` uses it to draw a black cover over everything that fades away over half a second, using `EaseOutQuad`, the easing function from lesson 7 (the program has its own copy):
+Switching is sudden, and a sudden change is a little jarring. The menu, play and game over set `stateTime` to 0 in their init, and add `dt` to it in their update, so it's the seconds since the state started. (It stands still while the game is paused, so the fade waits too.) `DrawFadeIn` uses it to draw a black cover over everything that fades away over half a second, using `EaseOutQuad`, the easing function from lesson 7 (the program has its own copy):
 
 ```C
 const float progress = CP_Math_ClampFloat(stateTime / 0.5f, 0.0f, 1.0f);
@@ -196,8 +196,9 @@ Pick two or more.
 * When does a switch to another state happen?
 * How does a state hand a value to the next one?
 * What goes wrong if play's init forgets to reset a value?
-* Why is `play_exit` empty, and what would go wrong if it reset the score?
-* Why does the way back from the pause have `NULL` where `play_init` goes?
+* What does `paused` do, and where does `play_update` check it?
+* Why is the game drawn every frame while it's paused, and why isn't the cover drawn alone?
+* Why is `paused` set to false in `play_init`?
 * When do you need `SetNextGameStateForced`?
 
 ## Common mistakes
@@ -205,8 +206,9 @@ Pick two or more.
 * **The second game starts where the first ended.** Something isn't reset in init.
 * **A state never changes.** `SetNextGameState` was asked to switch to the state it's in. Use the Forced version.
 * **The program won't build: "undeclared" or "implicit declaration".** A state's functions are used before they're written, and aren't declared at the top.
-* **Pausing starts a new game.** The way back from the pause gave `play_init`, so it ran. Put `NULL` where `play_init` goes.
-* **The pause cover turns solid black.** A see-through rectangle drawn every frame builds up, frame after frame, until it's solid. Draw it once, in `pause_init`.
+* **The game still moves while it's paused.** Something that moves it runs before the `if (paused)` check. Everything that changes the game goes after the `return`.
+* **The pause cover turns solid black.** A see-through rectangle drawn every frame, on a picture that isn't cleared, builds up until it's solid. Draw the game first (it clears the window), and then the cover.
+* **A new game starts paused.** `paused` wasn't set to false in `play_init`.
 * **Things load again and again, or never free.** Loading in `update`, or an init without an exit to match it. Each state frees what it loads.
 * **Two requests in one frame.** The last one wins. Use `return` after the one that matters.
 

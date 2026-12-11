@@ -120,7 +120,7 @@ A gamepad stick is already a direction with a length from 0 to 1, where a half p
 
 ```C
 CP_Vector stick = CP_Input_GamepadLeftStick();
-direction = CP_Vector_Clamp(CP_Vector_Set(stick.x, -stick.y), 1.0f);
+direction = CP_Vector_Clamp(CP_Vector_Set(stick.x, -stick.y), 0.0f, 1.0f);
 ```
 
 ## Step 6: Stay in the window

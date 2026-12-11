@@ -928,18 +928,40 @@ static void Scn_GradientRadial(void)
 	CP_Graphics_DrawRect(100, 100, 200, 200);
 }
 
-// The gradient's numbers are placed when the shape is drawn, so they turn
-// and move with it: red at local x = 0 to blue at local x = 40, set before
-// the Translate and Rotate. Turned 90 degrees, local x runs down the screen.
+// A gradient is placed with the transform it is set under, so one set after
+// the Translate and Rotate turns and moves with the shape: red at local x = 0
+// to blue at local x = 40. Turned 90 degrees, local x runs down the screen.
 static void Scn_GradientTurned(void)
 {
 	CP_Graphics_ClearBackground(WHITE);
 	CP_Settings_NoStroke();
-	CP_Settings_FillLinearGradient(0, 0, RED, 40, 0, BLUE);
 	CP_Settings_Translate(100, 100);
 	CP_Settings_Rotate(90);
+	CP_Settings_FillLinearGradient(0, 0, RED, 40, 0, BLUE);
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	CP_Graphics_DrawRect(0, -20, 40, 40); // on screen: x 80 to 120, y 100 to 140
+}
+
+// One set before the transforms stays where it is on the screen, red at
+// x = 0 to blue at x = 200, and shapes that are turned, moved or scaled go
+// through it, taking the color of where they are
+static void Scn_GradientFixed(void)
+{
+	CP_Graphics_ClearBackground(WHITE);
+	CP_Settings_NoStroke();
+	CP_Settings_FillLinearGradient(0, 0, RED, 200, 0, BLUE);
+
+	CP_Settings_Save();
+	CP_Settings_Translate(100, 60);
+	CP_Settings_Rotate(90);
+	CP_Graphics_DrawRect(0, 0, 100, 20); // on screen: x 90 to 110, y 10 to 110
+	CP_Settings_Restore();
+
+	CP_Settings_Save();
+	CP_Settings_Translate(150, 160);
+	CP_Settings_Scale(2, 2);
+	CP_Graphics_DrawRect(0, 0, 20, 20); // on screen: x 130 to 170, y 140 to 180
+	CP_Settings_Restore();
 }
 
 // Fill replaces a gradient, and Save and Restore bring back whichever fill
@@ -992,155 +1014,6 @@ static void Scn_GradientFadeToTransparent(void)
 	CP_Settings_NoStroke();
 	CP_Settings_FillLinearGradient(0, 0, RED, 200, 0, CP_Color_Create(0, 0, 0, 0));
 	CP_Graphics_DrawRect(100, 100, 200, 200);
-}
-
-// ---- Image fills (CP_Settings_FillImage) ----
-// The four color image (red, green / blue, yellow) as 40x40 tiles, so each of
-// its pixels is a 20x20 square: the color at (x, y) is picked by whether
-// (x - tile x) / 20 and (y - tile y) / 20 are even or odd. Nearest filtering
-// keeps the squares sharp.
-
-// Top half: tiles from (0, 0) across a 200x100 rect, with the default wrap
-// mode (clamp to edge, which doesn't repeat an image drawn on its own).
-// Then strips of the same width with the tiles moved: a square to the right
-// (y 100 to 150, tiles from (20, 100)), and whole tiles to the left
-// (y 150 to 200, tiles from (-400, 150)), which looks the same as from 0.
-static void Scn_ImageFillTiles(void)
-{
-	CP_Graphics_ClearBackground(WHITE);
-	CP_Settings_NoStroke();
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_NEAREST);
-	CP_Image image = CreateFourColorImage();
-
-	CP_Settings_FillImage(image, 0, 0, 40, 40, 255);
-	CP_Graphics_DrawRect(0, 0, 200, 100);
-	CP_Settings_FillImage(image, 20, 100, 40, 40, 255);
-	CP_Graphics_DrawRect(0, 100, 200, 50);
-	CP_Settings_FillImage(image, -400, 150, 40, 40, 255);
-	CP_Graphics_DrawRect(0, 150, 200, 50);
-
-	CP_Image_Free(&image);
-}
-
-// Only the shape is filled. Top left: a circle 80 wide at (50, 50). Top
-// right: a square from (110, 10) to (190, 90) with a square hole from
-// (130, 30) to (170, 70). Bottom left: rects that fill nothing, with a NULL
-// image (y 100 to 150) and a tile of no size (y 150 to 200).
-static void Scn_ImageFillShapes(void)
-{
-	CP_Graphics_ClearBackground(WHITE);
-	CP_Settings_NoStroke();
-	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_NEAREST);
-	CP_Image image = CreateFourColorImage();
-	CP_Settings_FillImage(image, 0, 0, 40, 40, 255);
-	CP_Graphics_DrawCircle(50, 50, 80);
-
-	CP_Graphics_BeginShape();
-	CP_Graphics_AddVertex(110, 10);
-	CP_Graphics_AddVertex(190, 10);
-	CP_Graphics_AddVertex(190, 90);
-	CP_Graphics_AddVertex(110, 90);
-	CP_Graphics_BeginHole();
-	CP_Graphics_AddVertex(130, 30);
-	CP_Graphics_AddVertex(130, 70);
-	CP_Graphics_AddVertex(170, 70);
-	CP_Graphics_AddVertex(170, 30);
-	CP_Graphics_EndHole();
-	CP_Graphics_EndShape();
-
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_FillImage(NULL, 0, 0, 40, 40, 255);
-	CP_Graphics_DrawRect(0, 100, 100, 50);
-	CP_Settings_FillImage(image, 0, 0, 0, 40, 255);
-	CP_Graphics_DrawRect(0, 150, 100, 50);
-	CP_Image_Free(&image);
-}
-
-// A fill set to an image that is then freed. CP_Image_Free deletes the image
-// at the end of the frame, so it's the next frame that fills with an image
-// that's gone: it fills nothing, and doesn't crash.
-static void Scn_ImageFillFreed(void)
-{
-	CP_Graphics_ClearBackground(WHITE);
-	CP_Image image = CreateFourColorImage();
-	CP_Settings_FillImage(image, 0, 0, 40, 40, 255);
-	CP_Image_Free(&image);
-}
-
-static void Scn_ImageFillFreedNextFrame(void)
-{
-	CP_Graphics_ClearBackground(WHITE);
-	CP_Settings_NoStroke();
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Graphics_DrawRect(0, 0, 200, 200);
-}
-
-// Left: the tiles at half alpha over white (0 to 100, all the way down).
-// Right: the tiles follow the transform like the shape's numbers do: 20x20
-// tiles from (0, 0), with (0, 0) moved to (100, 0) and everything twice the
-// size, so on screen the tiles are 40x40 from (100, 0) and each image pixel
-// is a 20x20 square again.
-static void Scn_ImageFillTransformed(void)
-{
-	CP_Graphics_ClearBackground(WHITE);
-	CP_Settings_NoStroke();
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_NEAREST);
-	CP_Image image = CreateFourColorImage();
-
-	CP_Settings_FillImage(image, 0, 0, 40, 40, 128);
-	CP_Graphics_DrawRect(0, 0, 100, 200);
-
-	CP_Settings_FillImage(image, 0, 0, 20, 20, 255);
-	CP_Settings_Translate(100, 0);
-	CP_Settings_Scale(2, 2);
-	CP_Graphics_DrawRect(0, 0, 50, 100);
-
-	CP_Image_Free(&image);
-}
-
-// Top left: Fill was set, then FillImage between Save and Restore: green.
-// Top right: FillImage, then Fill between Save and Restore: the tiles, from
-// (0, 0). Bottom left: text drawn with FillImage set, after Fill(BLUE): blue,
-// and GetFill gives blue. Bottom right: the image drawn as a sub-image twice
-// its size right after a tiled shape, with the default wrap mode (clamp to
-// edge): the fill's repeat doesn't stay, so past the image's edge are its
-// edge pixels stretched out, not the image again.
-static void Scn_ImageFillSettings(void)
-{
-	CP_Graphics_ClearBackground(WHITE);
-	CP_Settings_NoStroke();
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_ImageMode(CP_POSITION_CORNER);
-	CP_Settings_ImageFilterMode(CP_IMAGE_FILTER_NEAREST);
-	CP_Image image = CreateFourColorImage();
-
-	CP_Settings_Fill(GREEN);
-	CP_Settings_Save();
-	CP_Settings_FillImage(image, 0, 0, 40, 40, 255);
-	CP_Settings_Restore();
-	CP_Graphics_DrawRect(0, 0, 100, 100);
-
-	CP_Settings_FillImage(image, 0, 0, 40, 40, 255);
-	CP_Settings_Save();
-	CP_Settings_Fill(GREEN);
-	CP_Settings_Restore();
-	CP_Graphics_DrawRect(100, 0, 100, 100);
-
-	CP_Settings_Fill(BLUE);
-	CP_Settings_FillImage(image, 0, 0, 40, 40, 255);
-	const CP_Color fill = CP_Settings_GetFill();
-	tier2_scalars.imageFillGetFillKept = fill.r == 0 && fill.g == 0 && fill.b == 255 && fill.a == 255;
-	CP_Font_Set(CP_Font_GetDefault());
-	CP_Settings_TextSize(120.0f);
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
-	CP_Font_DrawText("I", 50, 150);
-
-	CP_Graphics_DrawRect(100, 100, 10, 10); // a tiled shape, then the sub-image
-	CP_Image_DrawSubImage(image, 110, 110, 80, 80, 0, 0, 4, 4, 255);
-
-	CP_Image_Free(&image);
 }
 
 // Drawing an image used to leave NanoVG's fill set to the image, so a shape
@@ -1993,6 +1866,21 @@ static void Scn_SystemEngineState(void)
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture"); // just must not crash
 }
 
+#ifdef _WIN32
+// A window with no icon of its own still answers WM_GETICON with the icon of
+// its window class (the default application icon), so the question is
+// whether it has one other than that
+static bool WindowHasOwnIcon(HWND window)
+{
+	if (window == NULL)
+	{
+		return false;
+	}
+	LRESULT icon = SendMessageW(window, WM_GETICON, ICON_BIG, 0);
+	return icon != 0 && icon != (LRESULT)GetClassLongPtrW(window, GCLP_HICON);
+}
+#endif
+
 // CP_System_SetWindowIcon must not crash on a good picture, no picture (back to
 // the default), an empty name, a missing file or a file that isn't a picture.
 // On Windows the window can be asked for its icon, so that is checked too.
@@ -2005,7 +1893,7 @@ static void Scn_SystemWindowIcon(void)
 	CP_System_SetWindowIcon("assets/quadrants.png");
 #ifdef _WIN32
 	tier2_scalars.windowIconChecked = window != NULL;
-	tier2_scalars.windowIconSet = window != NULL && SendMessageW(window, WM_GETICON, ICON_BIG, 0) != 0;
+	tier2_scalars.windowIconSet = WindowHasOwnIcon(window);
 #endif
 	CP_System_SetWindowIcon(NULL);
 	CP_System_SetWindowIcon("");
@@ -2058,59 +1946,84 @@ static void Scn_SoundRoundTrip(void)
 
 	CP_Sound sound = CP_Sound_Load("assets/beep.wav");
 
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_SFX, 0.3f);
-	tier2_scalars.volumeAfterSet = CP_Sound_GetGroupVolume(CP_SOUND_GROUP_SFX);
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_SFX, 1.5f);
-	tier2_scalars.pitchAfterSet = CP_Sound_GetGroupPitch(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_SFX, 0.3f);
+	tier2_scalars.volumeAfterSet = CP_SoundGroup_GetVolume(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_SFX, 1.5f);
+	tier2_scalars.pitchAfterSet = CP_SoundGroup_GetPitch(CP_SOUND_GROUP_SFX);
+
+	// CP_SOUND_GROUP_ALL is a master over every group: it reads back what was
+	// set, and leaves each group's own value alone
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_ALL, 0.4f);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_ALL, 0.8f);
+	tier2_scalars.masterVolumeAfterSet = CP_SoundGroup_GetVolume(CP_SOUND_GROUP_ALL);
+	tier2_scalars.masterPitchAfterSet = CP_SoundGroup_GetPitch(CP_SOUND_GROUP_ALL);
+	tier2_scalars.groupVolumeUnderMaster = CP_SoundGroup_GetVolume(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_ALL, 1.0f);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_ALL, 1.0f);
 
 	// One playing sound, by its instance: two looping copies, stop one
 	tier2_scalars.soundLoaded = sound != NULL;
 	CP_SoundInstance first = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_SFX);
 	CP_SoundInstance second = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_SFX);
 	tier2_scalars.instanceGiven = first != 0 && second != 0 && first != second;
-	tier2_scalars.playingAfterPlay = CP_Sound_IsPlaying(first);
-	CP_Sound_Pause(first);
-	CP_Sound_Resume(first);
-	CP_Sound_SetVolume(first, 0.0f);
-	CP_Sound_SetPitch(first, 1.0f);
-	tier2_scalars.playingAfterPauseResume = CP_Sound_IsPlaying(first);
-	CP_Sound_Stop(first);
-	tier2_scalars.playingAfterStop = CP_Sound_IsPlaying(first);
-	tier2_scalars.otherPlayingAfterStop = CP_Sound_IsPlaying(second);
-	CP_Sound_Stop(second);
-	CP_Sound_Stop(first); // stopping a sound that has stopped is fine
-	CP_Sound_Pause(0);
-	CP_Sound_Resume(0);
-	CP_Sound_Stop(0);
-	CP_Sound_SetVolume(0, 1.0f);
-	CP_Sound_SetPitch(0, 1.0f);
-	tier2_scalars.noInstanceIsNotPlaying = !CP_Sound_IsPlaying(0);
+	tier2_scalars.playingAfterPlay = CP_SoundInstance_IsPlaying(first);
+	CP_SoundInstance_SetVolume(first, 0.7f);
+	CP_SoundInstance_SetPitch(first, 1.25f);
+	tier2_scalars.instanceVolumeAfterSet = CP_SoundInstance_GetVolume(first);
+	tier2_scalars.instancePitchAfterSet = CP_SoundInstance_GetPitch(first);
+	CP_SoundInstance_Pause(first);
+	CP_SoundInstance_Resume(first);
+	CP_SoundInstance_SetVolume(first, 0.0f);
+	CP_SoundInstance_SetPitch(first, 1.0f);
+	tier2_scalars.playingAfterPauseResume = CP_SoundInstance_IsPlaying(first);
+	CP_SoundInstance_Stop(first);
+	tier2_scalars.playingAfterStop = CP_SoundInstance_IsPlaying(first);
+	tier2_scalars.instanceVolumeAfterStop = CP_SoundInstance_GetVolume(first);
+	tier2_scalars.noInstanceVolume = CP_SoundInstance_GetVolume(0);
+	tier2_scalars.otherPlayingAfterStop = CP_SoundInstance_IsPlaying(second);
+	CP_SoundInstance_Stop(second);
+	CP_SoundInstance_Stop(first); // stopping a sound that has stopped is fine
+	CP_SoundInstance_Pause(0);
+	CP_SoundInstance_Resume(0);
+	CP_SoundInstance_Stop(0);
+	CP_SoundInstance_SetVolume(0, 1.0f);
+	CP_SoundInstance_SetPitch(0, 1.0f);
+	tier2_scalars.noInstanceIsNotPlaying = !CP_SoundInstance_IsPlaying(0);
 
-	// Pausing or resuming a sound that CP_Sound_Stop ended does nothing, and
+	// Pausing or resuming a sound that CP_SoundInstance_Stop ended does nothing, and
 	// says so, once each. One that ended another way (here StopGroup; a sound
 	// that finished by itself takes the same path) says nothing: pausing
 	// every sound for a pause menu can reach those, and that's no mistake.
 	BeginMessages();
 	CP_SoundInstance stopped = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_SFX);
-	CP_Sound_Stop(stopped);
-	CP_Sound_Resume(stopped);
-	CP_Sound_Pause(stopped);
-	CP_Sound_Resume(stopped);
-	CP_Sound_Pause(stopped);
+	CP_SoundInstance_Stop(stopped);
+	CP_SoundInstance_Resume(stopped);
+	CP_SoundInstance_Pause(stopped);
+	CP_SoundInstance_Resume(stopped);
+	CP_SoundInstance_Pause(stopped);
 	CP_SoundInstance ended = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_MUSIC);
-	CP_Sound_StopGroup(CP_SOUND_GROUP_MUSIC);
-	CP_Sound_Pause(ended);
-	CP_Sound_Resume(ended);
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_MUSIC);
+	CP_SoundInstance_Pause(ended);
+	CP_SoundInstance_Resume(ended);
 	EndMessages(tier2_scalars.messageStoppedSound, sizeof(tier2_scalars.messageStoppedSound));
 
+	// A sound plays in one group: ALL is for the CP_SoundGroup_ functions, so
+	// PlayAdvanced says so, once, and plays it in SFX
+	BeginMessages();
+	CP_SoundInstance inAll = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_ALL);
+	CP_SoundInstance inAllAgain = CP_Sound_PlayAdvanced(sound, 0.0f, 1.0f, true, CP_SOUND_GROUP_ALL);
+	EndMessages(tier2_scalars.messageGroupAll, sizeof(tier2_scalars.messageGroupAll));
+	tier2_scalars.playedInAllGroup = inAll != 0 && inAllAgain != 0;
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_SFX);
+
 	CP_Sound_PlayAdvanced(sound, 0.1f, 1.0f, false, CP_SOUND_GROUP_SFX);
-	CP_Sound_PauseGroup(CP_SOUND_GROUP_SFX);
-	CP_Sound_ResumeGroup(CP_SOUND_GROUP_SFX);
-	CP_Sound_PauseAll();
-	CP_Sound_ResumeAll();
-	CP_Sound_StopGroup(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_Pause(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_Resume(CP_SOUND_GROUP_SFX);
+	CP_SoundGroup_Pause(CP_SOUND_GROUP_ALL);
+	CP_SoundGroup_Resume(CP_SOUND_GROUP_ALL);
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_SFX);
 	CP_Sound_Play(sound);
-	CP_Sound_StopAll();
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
 
 	CP_Sound_Free(&sound);
 }
@@ -2150,8 +2063,7 @@ static void GoBackToHarness(void)
 
 // The harness draws red, sets a fill, and asks for state A. A runs two frames
 // and asks for B, which runs one frame and goes back to the harness. Each
-// state starts with the picture and the settings the last one left, and with
-// its own clock at zero.
+// state starts with the picture and the settings the last one left.
 static CP_Color statePixels[TIER2_CANVAS_SIZE * TIER2_CANVAS_SIZE];
 
 static void StateLog(const char* what)
@@ -2163,7 +2075,6 @@ static void StateLog(const char* what)
 static void StateB_Init(void)
 {
 	StateLog("B.init");
-	tier2_scalars.stateTimeInInit = CP_Engine_GetGameStateTime(); // A has run two frames
 	tier2_scalars.stateStartsWithSettings = tier2_scalars.stateStartsWithSettings && SameColor(CP_Settings_GetFill(), kStateAFill);
 }
 static void StateB_Update(void) { GoBackToHarness(); }
@@ -2182,13 +2093,11 @@ static void StateA_Update(void)
 	switch (stateAFrame++)
 	{
 	case 0:
-		tier2_scalars.stateTimeFirstUpdate = CP_Engine_GetGameStateTime();
 		CaptureInto(statePixels);
 		tier2_scalars.stateStartsWithPicture = SameColor(statePixels[100 * TIER2_CANVAS_SIZE + 100], RED);
 		CP_Settings_Fill(kStateAFill);
 		break;
 	case 1:
-		tier2_scalars.stateTimeSecondUpdate = CP_Engine_GetGameStateTime();
 		CP_Engine_SetNextGameState(StateB_Init, StateB_Update, StateB_Exit);
 		break;
 	default:
@@ -2787,6 +2696,83 @@ static void Scn_InputMessagesNextFrame(void)
 	CP_Graphics_ClearBackground(WHITE);
 }
 
+// ---- Asking for game states ----
+// The harness asks for P, which asks for things on each frame it runs. Every
+// init, exit and update goes in a log. What each frame asks for, and what that
+// should do:
+//   0  P again (nothing: it's running), then a state with no update function
+//      (said, and ignored: the request before it stays)
+//   1  P again, forced: exit then init, at the start of the next frame
+//   2  Q then P: the last request wins, and P is the running state: nothing
+//   3  Q
+//   4  (in Q) Q's init asked for P, which waited for the frame after Q's init
+//   5  (in P) back to the harness
+static int requestStep = 0;
+
+static void RequestLog(const char* what)
+{
+	size_t used = strlen(tier2_scalars.stateRequestLog);
+	snprintf(tier2_scalars.stateRequestLog + used, sizeof(tier2_scalars.stateRequestLog) - used, "%s%s", used ? " " : "", what);
+}
+
+static void RequestP_Init(void) { RequestLog("P.init"); }
+static void RequestP_Update(void);
+static void RequestP_Exit(void) { RequestLog("P.exit"); }
+
+static void RequestQ_Init(void)
+{
+	RequestLog("Q.init");
+	CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit); // waits for the next frame
+}
+static void RequestQ_Update(void)
+{
+	char what[16];
+	snprintf(what, sizeof(what), "Q.u%d", requestStep++);
+	RequestLog(what);
+}
+static void RequestQ_Exit(void) { RequestLog("Q.exit"); }
+
+static void RequestP_Update(void)
+{
+	char what[16];
+	const int step = requestStep++;
+	snprintf(what, sizeof(what), "P.u%d", step);
+	RequestLog(what);
+
+	switch (step)
+	{
+	case 0:
+		CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit);
+		BeginMessages();
+		CP_Engine_SetNextGameState(RequestQ_Init, NULL, RequestQ_Exit);
+		CP_Engine_SetNextGameStateForced(RequestQ_Init, NULL, RequestQ_Exit); // said once
+		EndMessages(tier2_scalars.messageStateRequests, sizeof(tier2_scalars.messageStateRequests));
+		break;
+	case 1:
+		CP_Engine_SetNextGameStateForced(RequestP_Init, RequestP_Update, RequestP_Exit);
+		break;
+	case 2:
+		CP_Engine_SetNextGameState(RequestQ_Init, RequestQ_Update, RequestQ_Exit);
+		CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit);
+		break;
+	case 3:
+		CP_Engine_SetNextGameState(RequestQ_Init, RequestQ_Update, RequestQ_Exit);
+		break;
+	case 5:
+		GoBackToHarness();
+		break;
+	default:
+		break;
+	}
+}
+
+static void Scn_GameStateRequests(void)
+{
+	requestStep = 0;
+	CP_Graphics_ClearBackground(WHITE);
+	CP_Engine_SetNextGameState(RequestP_Init, RequestP_Update, RequestP_Exit);
+}
+
 typedef void (*ScenarioFunc)(void);
 
 static const ScenarioFunc kScenarios[SCN_COUNT] = {
@@ -2828,15 +2814,10 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_GRADIENT_LINEAR] = Scn_GradientLinear,
 	[SCN_GRADIENT_RADIAL] = Scn_GradientRadial,
 	[SCN_GRADIENT_TURNED] = Scn_GradientTurned,
+	[SCN_GRADIENT_FIXED] = Scn_GradientFixed,
 	[SCN_GRADIENT_FILL_SAVE_RESTORE] = Scn_GradientFillSaveRestore,
 	[SCN_GRADIENT_TEXT_AND_STROKE] = Scn_GradientTextAndStroke,
 	[SCN_GRADIENT_FADE_TO_TRANSPARENT] = Scn_GradientFadeToTransparent,
-	[SCN_IMAGE_FILL_TILES] = Scn_ImageFillTiles,
-	[SCN_IMAGE_FILL_SHAPES] = Scn_ImageFillShapes,
-	[SCN_IMAGE_FILL_TRANSFORMED] = Scn_ImageFillTransformed,
-	[SCN_IMAGE_FILL_SETTINGS] = Scn_ImageFillSettings,
-	[SCN_IMAGE_FILL_FREED] = Scn_ImageFillFreed,
-	[SCN_IMAGE_FILL_FREED_NEXT_FRAME] = Scn_ImageFillFreedNextFrame,
 	[SCN_FILL_AFTER_IMAGE] = Scn_FillAfterImage,
 	[SCN_CLIP_CORNER] = Scn_ClipCorner,
 	[SCN_CLIP_CENTER] = Scn_ClipCenter,
@@ -2908,6 +2889,7 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_DRAWING_MESSAGES_NEXT_FRAME] = Scn_DrawingMessagesNextFrame,
 	[SCN_INPUT_MESSAGES] = Scn_InputMessages,
 	[SCN_INPUT_MESSAGES_NEXT_FRAME] = Scn_InputMessagesNextFrame,
+	[SCN_GAMESTATE_REQUESTS] = Scn_GameStateRequests,
 	[SCN_SYSTEM_WINDOW_SETTINGS] = Scn_SystemWindowSettings,
 	[SCN_ASSETS_NEXT_TO_PROGRAM] = Scn_AssetsNextToProgram,
 };
@@ -2926,6 +2908,13 @@ static void HarnessInit(void)
 
 	// the window now exists; the cursor was hidden before it did
 	tier2_scalars.cursorVisibleAtStart = CP_System_GetCursorVisible();
+
+	// the icon chosen before CP_Engine_Run is already on the window
+#ifdef _WIN32
+	HWND window = (HWND)CP_System_GetWindowHandle();
+	tier2_scalars.windowIconBeforeRunChecked = window != NULL;
+	tier2_scalars.windowIconBeforeRunSet = WindowHasOwnIcon(window);
+#endif
 
 	CP_System_SetWindowSize(TIER2_CANVAS_SIZE, TIER2_CANVAS_SIZE);
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture");
@@ -2976,7 +2965,7 @@ static void HarnessUpdate(void)
 
 	if (scenarioIndex < SCN_COUNT)
 	{
-		if (scenarioIndex != SCN_SETTINGS_BEFORE_RUN && scenarioIndex != SCN_IMAGE_FILL_FREED_NEXT_FRAME)
+		if (scenarioIndex != SCN_SETTINGS_BEFORE_RUN)
 		{
 			ResetToBaseline();
 		}
@@ -3053,6 +3042,11 @@ void tier2_RunCaptureOnce(void)
 	tier2_scalars.cursorVisibleBeforeRun = CP_System_GetCursorVisible();
 	tier2_scalars.cursorModeBeforeRun = CP_System_GetCursorMode();
 	CP_System_SetWindowTitle("CProcessing Tier 2 Test Capture");
+	// The icon, like the title, can be chosen before the window exists: it is
+	// kept and used when the window opens (HarnessInit asks the window)
+	BeginMessages();
+	CP_System_SetWindowIcon("assets/quadrants.png");
+	EndMessages(tier2_scalars.messageIconBeforeRun, sizeof(tier2_scalars.messageIconBeforeRun));
 	tier2_scalars.windowFocusBeforeRun = CP_System_IsWindowFocused();
 	tier2_scalars.displayRefreshRateBeforeRun = CP_System_GetDisplayRefreshRate();
 	CP_Engine_Terminate(); // nothing to terminate yet: must not stop the run below

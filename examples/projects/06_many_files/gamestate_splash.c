@@ -11,8 +11,12 @@
 #include "gamestate_splash.h"
 #include "gamestate_menu.h"
 
+// How long the splash has been showing; static: only this file can see it
+static float timer;
+
 void gamestate_splash_init(void)
 {
+	timer = 0.0f;
 }
 
 void gamestate_splash_update(void)
@@ -24,8 +28,9 @@ void gamestate_splash_update(void)
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_CENTER, CP_TEXT_ALIGN_V_MIDDLE);
 	CP_Font_DrawText("My Game", CP_System_GetWindowWidth() / 2.0f, CP_System_GetWindowHeight() / 2.0f);
 
-	// After two seconds in this state, go to the menu
-	if (CP_Engine_GetGameStateTime() > 2.0f)
+	// After two seconds, go to the menu
+	timer += CP_System_GetDt();
+	if (timer > 2.0f)
 	{
 		CP_Engine_SetNextGameState(gamestate_menu_init, gamestate_menu_update, gamestate_menu_exit);
 	}

@@ -95,7 +95,8 @@ int main(void)
 	RUN_TEST(test_tier2_graphics_shape_overlapping_holes_fill_where_they_overlap);
 	RUN_TEST(test_tier2_graphics_linear_gradient_goes_between_its_points_and_keeps_the_end_colors);
 	RUN_TEST(test_tier2_graphics_radial_gradient_uses_diameters);
-	RUN_TEST(test_tier2_graphics_gradient_moves_and_turns_with_the_shape);
+	RUN_TEST(test_tier2_graphics_gradient_set_after_a_transform_moves_and_turns_with_it);
+	RUN_TEST(test_tier2_graphics_gradient_set_before_a_transform_stays_where_it_is);
 	RUN_TEST(test_tier2_graphics_fill_replaces_a_gradient_and_restore_brings_back_the_fill);
 	RUN_TEST(test_tier2_graphics_gradient_text_uses_the_first_color_and_outlines_the_stroke);
 	RUN_TEST(test_tier2_graphics_gradient_fades_to_transparent_without_a_dark_band);
@@ -131,15 +132,6 @@ int main(void)
 	RUN_TEST(test_tier2_image_16_bit_png_loads_and_draws);
 	RUN_TEST(test_tier2_image_filter_mode_nearest_and_linear);
 	RUN_TEST(test_tier2_image_wrap_modes);
-	RUN_TEST(test_tier2_image_fill_repeats_the_tiles_whatever_the_wrap_mode);
-	RUN_TEST(test_tier2_image_fill_tiles_start_at_their_corner);
-	RUN_TEST(test_tier2_image_fill_fills_only_the_shape);
-	RUN_TEST(test_tier2_image_fill_with_no_image_or_no_size_fills_nothing);
-	RUN_TEST(test_tier2_image_fill_alpha);
-	RUN_TEST(test_tier2_image_fill_follows_translate_and_scale);
-	RUN_TEST(test_tier2_image_fill_is_replaced_by_fill_and_kept_by_save_restore);
-	RUN_TEST(test_tier2_image_fill_text_keeps_the_last_fill_color);
-	RUN_TEST(test_tier2_image_fill_leaves_the_wrap_mode_for_images);
 	RUN_TEST(test_tier2_shared_image_survives_freeing_one_load);
 	RUN_TEST(test_tier2_shared_font_and_sound_survive_freeing_one_load);
 	RUN_TEST(test_tier2_assets_still_loaded_are_reported_at_exit);
@@ -168,8 +160,11 @@ int main(void)
 	// test_tier2_gamestates.c
 	RUN_TEST(test_tier2_gamestate_a_change_runs_the_exit_then_the_init);
 	RUN_TEST(test_tier2_gamestate_a_new_state_starts_with_the_picture_and_settings_the_last_left);
-	RUN_TEST(test_tier2_gamestate_a_state_has_its_own_clock);
 	RUN_TEST(test_tier2_gamestate_the_running_state_exits_when_the_program_ends);
+	RUN_TEST(test_tier2_gamestate_a_request_for_the_running_state_does_nothing_and_forced_restarts_it);
+	RUN_TEST(test_tier2_gamestate_the_last_request_in_a_frame_wins);
+	RUN_TEST(test_tier2_gamestate_a_request_made_in_an_init_waits_for_the_next_frame);
+	RUN_TEST(test_tier2_gamestate_a_state_with_no_update_function_is_ignored_and_said_once);
 	RUN_TEST(test_tier2_gamestate_a_screenshot_drawn_in_the_next_state_blends_over_it);
 	RUN_TEST(test_tier2_gamestate_a_screenshot_in_the_next_init_is_what_the_last_state_drew);
 	RUN_TEST(test_tier2_image_drawing_into_an_image);
@@ -184,6 +179,7 @@ int main(void)
 	RUN_TEST(test_tier2_system_frame_count_advances);
 	RUN_TEST(test_tier2_system_frame_rate_zero_means_no_limit);
 	RUN_TEST(test_tier2_system_window_icon_survives_good_and_bad_files);
+	RUN_TEST(test_tier2_system_window_icon_before_run_is_used);
 	RUN_TEST(test_tier2_system_window_icon_is_on_the_window);
 	RUN_TEST(test_tier2_system_vsync_and_resizable_chosen_before_run_are_kept);
 	RUN_TEST(test_tier2_system_vsync_and_resizable_getters_follow_the_setters);
@@ -226,6 +222,10 @@ int main(void)
 	RUN_TEST(test_tier2_sound_play_returns_an_instance_that_stops_one_sound);
 	RUN_TEST(test_tier2_sound_no_instance_is_not_playing_and_is_safe);
 	RUN_TEST(test_tier2_sound_pause_or_resume_after_stop_says_so_once);
+	RUN_TEST(test_tier2_sound_all_is_a_master_over_every_group);
+	RUN_TEST(test_tier2_sound_instance_reads_back_its_own_volume_and_pitch);
+	RUN_TEST(test_tier2_sound_instance_that_is_not_playing_reads_as_normal);
+	RUN_TEST(test_tier2_sound_play_in_group_all_plays_in_sfx_and_says_so_once);
 
 	// test_tier2_input.c
 	RUN_TEST(test_tier2_input_gamepad_default_is_index_0_and_indexes_have_no_gaps);

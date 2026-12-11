@@ -16,7 +16,6 @@
 #include "cprocessing.h"
 #include "Internal_System.h"
 #include "Internal_Monitor.h"
-#include "Internal_GameStateLogic.h"
 #include "Internal_File.h"
 #include "stb_image.h" // reading the icon (declarations only: nanovg.c has the code)
 #include <stdarg.h>
@@ -588,78 +587,66 @@ CP_DrawInfoPtr GetDrawInfo(void)
 
 //---------------------------------------------------------
 // GAME STATES:
-//		One state runs at a time (Internal_GameStateLogic.h has the rules)
+//		One state runs at a time. A request to change is kept until the start
+//		of the next frame; asking again before then replaces it (the last one
+//		wins).
 
-static CP_GSL_Machine _states;
-static float _stateTime = 0.0f; // seconds since the running state's init
-
-static void CP_GameStates_Enter(void* user)
+typedef struct GameState
 {
-	UNREFERENCED_PARAMETER(user);
-	_stateTime = 0.0f;
-	const CP_FunctionPtr init = _states.current.init;
-	if (init)
-	{
-		init();
-	}
-	CP_ApplyWindowSizeChosenInInit();
-}
+	CP_FunctionPtr init;
+	CP_FunctionPtr update;
+	CP_FunctionPtr exit;
+} GameState;
 
-static void CP_GameStates_Leave(void* user)
+static GameState _currState;
+static GameState _nextState;
+static bool _stateIsRunning = false;  // false until the first state starts, and after the last one ends
+static bool _stateIsChanging = false; // a request is waiting for the next frame
+static bool _stateChangeIsForced = false;
+
+static void CP_GameStates_Request(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit, bool forced)
 {
-	UNREFERENCED_PARAMETER(user);
-	const CP_FunctionPtr exit = _states.current.exit;
-	if (exit)
+	if (update == NULL)
 	{
-		exit();
-	}
-}
-
-static const CP_GSL_Hooks _hooks = {
-	CP_GameStates_Enter,
-	CP_GameStates_Leave,
-	NULL
-};
-
-static void CP_GameStates_Warn(CP_GSL_Result result)
-{
-	switch (result)
-	{
-	case CP_GSL_NO_UPDATE:
 		CP_WARN_ONCE("a game state needs an update function; this one was ignored.");
-		break;
-	case CP_GSL_SAME_STATE:
-		CP_WARN_ONCE("CP_Engine_SetNextGameState was given the state that is already running, so nothing happened. "
-					 "To start it over (to restart a level), use CP_Engine_SetNextGameStateForced.");
-		break;
-	default:
-		break;
+		return;
 	}
+	_nextState = (GameState){ init, update, exit };
+	_stateChangeIsForced = forced;
+	_stateIsChanging = true;
 }
 
-static void CP_GameStates_Request(CP_GSL_RequestKind kind, CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit)
-{
-	CP_GSL_State state = { init, update, exit };
-	CP_GameStates_Warn(CP_GSL_Ask(&_states, kind, state));
-}
-
-// Apply the change asked for since the last frame
+// Apply the change asked for since the last frame: the state that is running
+// ends, then the new one starts
 static void CP_GameStates_ApplyRequest(void)
 {
-	CP_GSL_Request request;
-	if (CP_GSL_TakeRequest(&_states, &request))
+	if (!_stateIsChanging)
 	{
-		CP_GameStates_Warn(CP_GSL_Apply(&_states, &request, &_hooks));
+		return;
 	}
-}
+	// take the request first, so one made by an init or an exit waits for the next frame
+	const GameState next = _nextState;
+	const bool forced = _stateChangeIsForced;
+	_stateIsChanging = false;
 
-static void CP_GameStates_Update(void)
-{
-	if (_states.running)
+	if (!forced && _stateIsRunning && next.init == _currState.init && next.update == _currState.update && next.exit == _currState.exit)
 	{
-		_stateTime += CP_System_GetDt();
-		_states.current.update();
+		CP_WARN_ONCE("CP_Engine_SetNextGameState was given the state that is already running, so nothing happened. "
+					 "To start it over (to restart a level), use CP_Engine_SetNextGameStateForced.");
+		return;
 	}
+
+	if (_stateIsRunning && _currState.exit)
+	{
+		_currState.exit();
+	}
+	_currState = next;
+	_stateIsRunning = true;
+	if (_currState.init)
+	{
+		_currState.init();
+	}
+	CP_ApplyWindowSizeChosenInInit();
 }
 
 //---------------------------------------------------------
@@ -694,7 +681,10 @@ CP_API void CP_Engine_Run(void)
 		// change state, and call the exit and init functions
 		CP_GameStates_ApplyRequest();
 
-		CP_GameStates_Update();
+		if (_stateIsRunning)
+		{
+			_currState.update();
+		}
 
 		if (_postUpdateFunction) _postUpdateFunction();
 
@@ -706,7 +696,11 @@ CP_API void CP_Engine_Run(void)
 	CP_Canvas_Bind();
 	nvgBeginFrame(_CORE.nvg, (float)_CORE.window_width, (float)_CORE.window_height, _CORE.pixel_ratio);
 	_nvgFrameOpen = true;
-	CP_GSL_End(&_states, &_hooks);
+	if (_stateIsRunning && _currState.exit)
+	{
+		_currState.exit();
+	}
+	_stateIsRunning = false;
 	nvgEndFrame(_CORE.nvg);
 	_nvgFrameOpen = false;
 
@@ -726,19 +720,14 @@ CP_API void CP_Engine_Terminate(void)
 // ends and this one starts. Nothing happens if it is already running. update must have a valid input function, init and exit may be NULL.
 CP_API void CP_Engine_SetNextGameState(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit)
 {
-	CP_GameStates_Request(CP_GSL_SET, init, update, exit);
+	CP_GameStates_Request(init, update, exit, false);
 }
 
 // The same, but it also restarts the state it's already in: its exit runs,
 // then its init.
 CP_API void CP_Engine_SetNextGameStateForced(CP_FunctionPtr init, CP_FunctionPtr update, CP_FunctionPtr exit)
 {
-	CP_GameStates_Request(CP_GSL_SET_FORCED, init, update, exit);
-}
-
-CP_API float CP_Engine_GetGameStateTime(void)
-{
-	return _stateTime;
+	CP_GameStates_Request(init, update, exit, true);
 }
 
 CP_API void CP_Engine_SetPreUpdateFunction(CP_FunctionPtr preUpdateFunction)

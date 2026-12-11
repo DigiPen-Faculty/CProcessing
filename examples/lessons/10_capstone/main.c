@@ -20,8 +20,8 @@
 //             text bumps
 //   8         sound: music, a chime that rises with the combo, and a hit
 //             that dips the music
-//   9         game states: menu, play, game over, and a pause that play
-//             goes to and comes back from without starting over
+//   9         game states: menu, play and game over, and a pause that is a
+//             flag inside play
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
@@ -48,10 +48,6 @@ void menu_exit(void);
 void play_init(void);
 void play_update(void);
 void play_exit(void);
-void FreeGameAssets(void);
-void pause_init(void);
-void pause_update(void);
-void pause_exit(void);
 void over_init(void);
 void over_update(void);
 void over_exit(void);
@@ -178,9 +174,7 @@ CP_Sound coinSound;
 CP_Sound hitSound;
 CP_SoundInstance musicInstance = 0;
 
-// True while the game is on its way to the pause, or paused. play_exit and
-// pause_exit read it to know whether to clean up, or keep everything.
-bool paused = false;
+bool paused; // true while the game is paused (lesson 9)
 
 // The slime
 const float slimeRadius = 24.0f;
@@ -252,10 +246,11 @@ void play_init(void)
 	coinSound = CP_Sound_Load("assets/Coin.wav");
 	hitSound = CP_Sound_Load("assets/Hit.wav");
 	musicInstance = CP_Sound_PlayAdvanced(music, 1.0f, 1.0f, true, CP_SOUND_GROUP_MUSIC);
-	CP_Sound_SetGroupVolume(CP_SOUND_GROUP_MUSIC, 0.5f);
+	CP_SoundGroup_SetVolume(CP_SOUND_GROUP_MUSIC, 0.5f);
 
 	// Start fresh. Every value the game changes is set here, so playing
 	// again, or restarting, always begins the same way.
+	paused = false;
 	slimePosition = CP_Vector_Set(400.0f, 360.0f);
 	facingLeft = false;
 	currentFrame = 0;
@@ -296,19 +291,102 @@ void CollectCoin(void)
 	PlaceCoin();
 }
 
+// Draws the game as it is now: the arena, the coin, the balls, the slime and
+// the HUD. The pause calls it too, so a paused game is drawn again each frame.
+void DrawPlay(void)
+{
+	CP_Graphics_ClearBackground(background);
+	CP_Settings_NoStroke();
+
+	// The arena
+	CP_Settings_Fill(CP_Color_Create(40, 52, 66, 255));
+	CP_Graphics_DrawRect(CP_System_GetWindowWidth() / 2.0f, (hudHeight + CP_System_GetWindowHeight()) / 2.0f,
+		(float)CP_System_GetWindowWidth(), CP_System_GetWindowHeight() - hudHeight);
+
+	// The coin pops in: it grows to full size with a bounce
+	const float coinScale = EaseOutBounce(CP_Math_ClampFloat(coinAge / 0.5f, 0.0f, 1.0f));
+	CP_Settings_Fill(CP_Color_Create(250, 210, 60, 255));
+	CP_Graphics_DrawCircle(coinPosition.x, coinPosition.y, coinRadius * 2.0f * coinScale);
+	CP_Settings_Fill(CP_Color_Create(255, 245, 190, 255));
+	CP_Graphics_DrawCircle(coinPosition.x - 4.0f, coinPosition.y - 4.0f, coinRadius * 0.6f * coinScale);
+
+	CP_Settings_Fill(CP_Color_Create(235, 80, 80, 255));
+	for (int i = 0; i < ballCount; i++)
+	{
+		CP_Graphics_DrawCircle(ballPositions[i].x, ballPositions[i].y, ballRadius * 2.0f);
+	}
+
+	// The slime blinks while it is safe after a hit
+	const int slimeAlpha = (safeTimer > 0.0f && (int)(safeTimer * 12.0f) % 2 == 0) ? 90 : 255;
+	DrawSlime(slimeSheet, CP_Vector_Set(slimePosition.x, slimePosition.y - 18.0f), currentFrame, facingLeft, 84.0f, slimeAlpha);
+
+	// The HUD: the score text is bumped bigger after a coin
+	CP_Settings_Fill(CP_Color_Create(24, 24, 40, 255));
+	CP_Graphics_DrawRect(CP_System_GetWindowWidth() / 2.0f, hudHeight / 2.0f, (float)CP_System_GetWindowWidth(), hudHeight);
+	char text[60];
+	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_MIDDLE);
+	CP_Settings_Fill(white);
+	CP_Settings_TextSize(26.0f + 12.0f * EaseOutQuad(scorePop));
+	snprintf(text, sizeof(text), "Score: %d", score);
+	CP_Font_DrawText(text, 20.0f, hudHeight / 2.0f);
+	CP_Settings_TextSize(24.0f);
+	if (combo > 1)
+	{
+		snprintf(text, sizeof(text), "Combo x%d", combo);
+		CP_Settings_Fill(CP_Color_Create(250, 210, 60, 255));
+		CP_Font_DrawText(text, 300.0f, hudHeight / 2.0f);
+	}
+	// A heart for each life left
+	CP_Settings_Fill(CP_Color_Create(235, 80, 80, 255));
+	for (int i = 0; i < lives; i++)
+	{
+		CP_Graphics_DrawCircle(700.0f + i * 30.0f, hudHeight / 2.0f, 20.0f);
+	}
+}
+
+// The pause: a see-through dark cover over the whole window, and the words.
+// It goes on top of a game that was just drawn, so every frame is the game
+// plus one cover, and the cover never builds up.
+void DrawPauseCover(void)
+{
+	const float width = (float)CP_System_GetWindowWidth();
+	const float height = (float)CP_System_GetWindowHeight();
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
+	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
+	DrawCenteredText("PAUSED", 270.0f, 80.0f);
+	DrawCenteredText("P to keep playing", 350.0f, 26.0f);
+}
+
 void play_update(void)
 {
 	const float dt = CP_System_GetDt();
-	stateTime += dt;
 
-	// P goes to the pause (lesson 9). The flag tells play_exit to keep the
-	// pictures and sounds, since we're coming back to them.
+	// P pauses, and P again keeps playing (lesson 9). The music stops while
+	// the game is paused, and carries on from where it stopped.
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		paused = true;
-		CP_Engine_SetNextGameState(pause_init, pause_update, pause_exit);
+		paused = !paused;
+		if (paused)
+		{
+			CP_SoundInstance_Pause(musicInstance);
+		}
+		else
+		{
+			CP_SoundInstance_Resume(musicInstance);
+		}
+	}
+
+	// While it's paused the game is drawn with the cover on top, and we leave
+	// before anything moves
+	if (paused)
+	{
+		DrawPlay();
+		DrawPauseCover();
 		return;
 	}
+
+	stateTime += dt;
 
 	//-------------------------------------------------
 	// The slime moves (lesson 5) and animates (lesson 7)
@@ -370,7 +448,7 @@ void play_update(void)
 	}
 	scorePop = CP_Math_ClampFloat(scorePop - dt / 0.35f, 0.0f, 1.0f);
 	musicDip = CP_Math_ClampFloat(musicDip - dt / 0.9f, 0.0f, 1.0f);
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_MUSIC, 1.0f - 0.35f * EaseOutQuad(musicDip));
 
 	//-------------------------------------------------
 	// Collision (lesson 6): the coin, then the balls
@@ -407,55 +485,7 @@ void play_update(void)
 		}
 	}
 
-	//-----------------------------------------------------
-	// Draw
-	CP_Graphics_ClearBackground(background);
-	CP_Settings_NoStroke();
-
-	// The arena
-	CP_Settings_Fill(CP_Color_Create(40, 52, 66, 255));
-	CP_Graphics_DrawRect(CP_System_GetWindowWidth() / 2.0f, (hudHeight + CP_System_GetWindowHeight()) / 2.0f,
-		(float)CP_System_GetWindowWidth(), CP_System_GetWindowHeight() - hudHeight);
-
-	// The coin pops in: it grows to full size with a bounce
-	const float coinScale = EaseOutBounce(CP_Math_ClampFloat(coinAge / 0.5f, 0.0f, 1.0f));
-	CP_Settings_Fill(CP_Color_Create(250, 210, 60, 255));
-	CP_Graphics_DrawCircle(coinPosition.x, coinPosition.y, coinRadius * 2.0f * coinScale);
-	CP_Settings_Fill(CP_Color_Create(255, 245, 190, 255));
-	CP_Graphics_DrawCircle(coinPosition.x - 4.0f, coinPosition.y - 4.0f, coinRadius * 0.6f * coinScale);
-
-	CP_Settings_Fill(CP_Color_Create(235, 80, 80, 255));
-	for (int i = 0; i < ballCount; i++)
-	{
-		CP_Graphics_DrawCircle(ballPositions[i].x, ballPositions[i].y, ballRadius * 2.0f);
-	}
-
-	// The slime blinks while it is safe after a hit
-	const int slimeAlpha = (safeTimer > 0.0f && (int)(safeTimer * 12.0f) % 2 == 0) ? 90 : 255;
-	DrawSlime(slimeSheet, CP_Vector_Set(slimePosition.x, slimePosition.y - 18.0f), currentFrame, facingLeft, 84.0f, slimeAlpha);
-
-	// The HUD: the score text is bumped bigger after a coin
-	CP_Settings_Fill(CP_Color_Create(24, 24, 40, 255));
-	CP_Graphics_DrawRect(CP_System_GetWindowWidth() / 2.0f, hudHeight / 2.0f, (float)CP_System_GetWindowWidth(), hudHeight);
-	char text[60];
-	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_MIDDLE);
-	CP_Settings_Fill(white);
-	CP_Settings_TextSize(26.0f + 12.0f * EaseOutQuad(scorePop));
-	snprintf(text, sizeof(text), "Score: %d", score);
-	CP_Font_DrawText(text, 20.0f, hudHeight / 2.0f);
-	CP_Settings_TextSize(24.0f);
-	if (combo > 1)
-	{
-		snprintf(text, sizeof(text), "Combo x%d", combo);
-		CP_Settings_Fill(CP_Color_Create(250, 210, 60, 255));
-		CP_Font_DrawText(text, 300.0f, hudHeight / 2.0f);
-	}
-	// A heart for each life left
-	CP_Settings_Fill(CP_Color_Create(235, 80, 80, 255));
-	for (int i = 0; i < lives; i++)
-	{
-		CP_Graphics_DrawCircle(700.0f + i * 30.0f, hudHeight / 2.0f, 20.0f);
-	}
+	DrawPlay();
 
 	if (lives <= 0)
 	{
@@ -463,65 +493,15 @@ void play_update(void)
 	}
 }
 
+// Stops the sound and frees everything play_init loaded
 void play_exit(void)
 {
-	if (paused)
-	{
-		return; // only going to the pause: keep everything for the way back
-	}
-	FreeGameAssets();
-}
-
-// Stops the sound and frees everything play_init loaded
-void FreeGameAssets(void)
-{
-	CP_Sound_StopAll();
-	CP_Sound_SetGroupPitch(CP_SOUND_GROUP_MUSIC, 1.0f);
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
+	CP_SoundGroup_SetPitch(CP_SOUND_GROUP_MUSIC, 1.0f);
 	CP_Image_Free(&slimeSheet);
 	CP_Sound_Free(&music);
 	CP_Sound_Free(&coinSound);
 	CP_Sound_Free(&hitSound);
-}
-
-//---------------------------------------------------------
-// PAUSE STATE. Play's variables are all still as they were (play_exit
-// returned early), and play's last picture is still on the canvas. So the
-// pause draws a dark cover and the words once on top of it, and the music
-// stops while the pause is on.
-//---------------------------------------------------------
-void pause_init(void)
-{
-	CP_Sound_Pause(musicInstance);
-
-	const float width = (float)CP_System_GetWindowWidth();
-	const float height = (float)CP_System_GetWindowHeight();
-	CP_Settings_NoStroke();
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
-	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
-	DrawCenteredText("PAUSED", 270.0f, 80.0f);
-	DrawCenteredText("P to keep playing", 350.0f, 26.0f);
-}
-
-void pause_update(void)
-{
-	if (CP_Input_KeyTriggered(CP_KEY_P))
-	{
-		// Back to play with NULL where play_init goes, so the game isn't
-		// reset. The music carries on from where it stopped.
-		paused = false;
-		CP_Sound_Resume(musicInstance);
-		CP_Engine_SetNextGameState(NULL, play_update, play_exit);
-	}
-}
-
-void pause_exit(void)
-{
-	// Also runs if the window is closed during the pause. Then play_exit
-	// never will, so the pause does the cleanup play_exit skipped.
-	if (paused)
-	{
-		FreeGameAssets();
-	}
 }
 
 //---------------------------------------------------------

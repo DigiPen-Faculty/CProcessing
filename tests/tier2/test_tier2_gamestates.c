@@ -27,19 +27,44 @@ void test_tier2_gamestate_a_new_state_starts_with_the_picture_and_settings_the_l
 	TEST_ASSERT_TRUE(tier2_scalars.stateStartsWithSettings);
 }
 
-void test_tier2_gamestate_a_state_has_its_own_clock(void)
-{
-	// the time since its init: one frame's dt in the first update (dt is at
-	// most 0.1), more in the second, and zero again when another state starts
-	TEST_ASSERT_GREATER_THAN_FLOAT(0.0f, tier2_scalars.stateTimeFirstUpdate);
-	TEST_ASSERT_LESS_OR_EQUAL_FLOAT(0.1f, tier2_scalars.stateTimeFirstUpdate);
-	TEST_ASSERT_GREATER_THAN_FLOAT(tier2_scalars.stateTimeFirstUpdate, tier2_scalars.stateTimeSecondUpdate);
-	TEST_ASSERT_EQUAL_FLOAT(0.0f, tier2_scalars.stateTimeInInit);
-}
-
 void test_tier2_gamestate_the_running_state_exits_when_the_program_ends(void)
 {
 	TEST_ASSERT_TRUE(tier2_scalars.shutdownExitRan);
+}
+
+// Scn_GameStateRequests: P runs frames 0 and 1, restarts, runs 2 and 3, goes to
+// Q (which asks for P in its init), runs frame 4, then P runs frame 5 and the
+// program goes back to the harness. The log is the whole story; each test
+// below checks the part of it its name is about.
+#define REQUESTS_LOG tier2_scalars.stateRequestLog
+
+void test_tier2_gamestate_a_request_for_the_running_state_does_nothing_and_forced_restarts_it(void)
+{
+	// P asked for itself in frame 0: no exit or init between u0 and u1.
+	// Forced in frame 1: exit then init, then u2
+	TEST_ASSERT_NOT_NULL(strstr(REQUESTS_LOG, "P.init P.u0 P.u1 P.exit P.init P.u2"));
+}
+
+void test_tier2_gamestate_the_last_request_in_a_frame_wins(void)
+{
+	// frame 2 asked for Q, then for P (running): nothing, so u3 follows u2
+	TEST_ASSERT_NOT_NULL(strstr(REQUESTS_LOG, "P.u2 P.u3 P.exit Q.init"));
+}
+
+void test_tier2_gamestate_a_request_made_in_an_init_waits_for_the_next_frame(void)
+{
+	// Q's init asked for P: Q still runs a frame (u4) before the change
+	TEST_ASSERT_NOT_NULL(strstr(REQUESTS_LOG, "Q.init Q.u4 Q.exit P.init P.u5"));
+	TEST_ASSERT_EQUAL_STRING("P.init P.u0 P.u1 P.exit P.init P.u2 P.u3 P.exit Q.init Q.u4 Q.exit P.init P.u5 P.exit", REQUESTS_LOG);
+}
+
+void test_tier2_gamestate_a_state_with_no_update_function_is_ignored_and_said_once(void)
+{
+	// frame 0 asked for one with no update after asking for P: P stayed (the
+	// log has no Q before frame 3), and the message came once for two requests
+	const char* messages = tier2_scalars.messageStateRequests;
+	TEST_ASSERT_EQUAL_INT_MESSAGE(1, tier2_CountText(messages, "CProcessing: a game state needs an update function; this one was ignored."), messages);
+	TEST_ASSERT_EQUAL_INT_MESSAGE(1, tier2_CountText(messages, "CProcessing: "), messages);
 }
 
 void test_tier2_gamestate_a_screenshot_drawn_in_the_next_state_blends_over_it(void)

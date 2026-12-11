@@ -66,18 +66,10 @@ typedef enum
 	SCN_GRADIENT_LINEAR,
 	SCN_GRADIENT_RADIAL,
 	SCN_GRADIENT_TURNED,
+	SCN_GRADIENT_FIXED,
 	SCN_GRADIENT_FILL_SAVE_RESTORE,
 	SCN_GRADIENT_TEXT_AND_STROKE,
 	SCN_GRADIENT_FADE_TO_TRANSPARENT,
-	SCN_IMAGE_FILL_TILES,
-	SCN_IMAGE_FILL_SHAPES,
-	SCN_IMAGE_FILL_TRANSFORMED,
-	SCN_IMAGE_FILL_SETTINGS,
-	// These two must stay consecutive: the first sets an image fill and frees
-	// the image, and the second fills with it, a frame later, when the image
-	// is really gone (ResetToBaseline isn't run before it)
-	SCN_IMAGE_FILL_FREED,
-	SCN_IMAGE_FILL_FREED_NEXT_FRAME,
 	SCN_FILL_AFTER_IMAGE,
 	SCN_CLIP_CORNER,
 	SCN_CLIP_CENTER,
@@ -160,6 +152,9 @@ typedef enum
 	// and these: the first asks for the state already running
 	SCN_INPUT_MESSAGES,
 	SCN_INPUT_MESSAGES_NEXT_FRAME,
+	// Asks for game states in the ways the rules cover (see Scn_GameStateRequests).
+	// After the pair above, which reads the message about the running state.
+	SCN_GAMESTATE_REQUESTS,
 	SCN_SYSTEM_WINDOW_SETTINGS,
 	SCN_ASSETS_NEXT_TO_PROGRAM,
 	SCN_COUNT
@@ -217,13 +212,16 @@ typedef struct
 	bool soundAvailable;
 	bool soundAndStreamDiffer;
 	bool sharedSoundReloadSame;
-	bool frameRateNoLimitSet; // SetFrameRate(0) and (-30) ran
-	bool windowIconRan;       // SetWindowIcon with a picture, no picture and bad paths ran
-	bool windowIconChecked;   // the window could be asked for its icon (Windows only)
-	bool windowIconSet;       // and it had one after a good picture was given
-	float secondsBeforeStall; // CP_System_GetSeconds as the 0.3 s stall began
-	float secondsAfterStall;  // and in the frame after it
-	float dtAfterStall;       // CP_System_GetDt in the frame after the stall
+	bool frameRateNoLimitSet;        // SetFrameRate(0) and (-30) ran
+	bool windowIconRan;              // SetWindowIcon with a picture, no picture and bad paths ran
+	bool windowIconChecked;          // the window could be asked for its icon (Windows only)
+	bool windowIconSet;              // and it had one after a good picture was given
+	bool windowIconBeforeRunChecked; // the same question, once the window opened
+	bool windowIconBeforeRunSet;     // and it had the icon given before CP_Engine_Run
+	char messageIconBeforeRun[256];  // what SetWindowIcon said before CP_Engine_Run (nothing)
+	float secondsBeforeStall;        // CP_System_GetSeconds as the 0.3 s stall began
+	float secondsAfterStall;         // and in the frame after it
+	float dtAfterStall;              // CP_System_GetDt in the frame after the stall
 
 	// System getters (see Scn_SystemGetters)
 	bool vsyncBeforeRun; // set to true before CP_Engine_Run
@@ -270,8 +268,18 @@ typedef struct
 	bool playingAfterPlay;
 	bool playingAfterPauseResume;
 	bool playingAfterStop;
-	bool otherPlayingAfterStop;  // stopping one sound leaves another playing
-	bool noInstanceIsNotPlaying; // instance 0, and calls with it don't crash
+	bool otherPlayingAfterStop;   // stopping one sound leaves another playing
+	bool noInstanceIsNotPlaying;  // instance 0, and calls with it don't crash
+	float instanceVolumeAfterSet; // CP_SoundInstance_GetVolume, its own (not times its group's)
+	float instancePitchAfterSet;
+	float instanceVolumeAfterStop; // 1 once it is no longer playing
+	float noInstanceVolume;        // and for instance 0
+	// CP_SOUND_GROUP_ALL: a master over every group (see Scn_SoundRoundTrip)
+	float masterVolumeAfterSet;
+	float masterPitchAfterSet;
+	float groupVolumeUnderMaster; // the SFX group keeps its own value
+	char messageGroupAll[256];    // PlayAdvanced given ALL: said once, played in SFX
+	bool playedInAllGroup;
 
 	// CP_Input (quiescent-state defaults only -- see Scn_InputQuiescentDefaults)
 	bool gamepadConnected;
@@ -299,7 +307,6 @@ typedef struct
 	bool saveCapitalPNG;          // "...PNG" is saved too
 	int saveRefusals;             // of 5 saves that must fail, how many did
 	bool saveRefusedLeftNoFile;   // the refused .jpg and missing folder made no file
-	bool imageFillGetFillKept;    // GetFill after FillImage: the color from before
 
 	// CP_System_GetWindowHandle
 	bool windowHandleIsNull;
@@ -382,10 +389,11 @@ typedef struct
 	char stateLog[256];           // the states' inits and exits, in order
 	bool stateStartsWithPicture;  // a new state starts with what the last one drew
 	bool stateStartsWithSettings; // ...and with the settings the last one had
-	float stateTimeFirstUpdate;   // CP_Engine_GetGameStateTime in A's first update: one frame's dt
-	float stateTimeSecondUpdate;  // ...and in its second
-	float stateTimeInInit;        // ...and in B's init, after A ran: zero again
 	bool shutdownExitRan;         // the running state's exit runs when the program ends
+
+	// Asking for game states (see Scn_GameStateRequests)
+	char stateRequestLog[256];      // inits, exits and updates, in order
+	char messageStateRequests[512]; // what a request with no update function printed
 
 	// A screenshot drawn in the next state (see Scn_GameStateSnapshot)
 	bool snapshotTaken;

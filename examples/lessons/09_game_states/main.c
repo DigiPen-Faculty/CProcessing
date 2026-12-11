@@ -20,11 +20,9 @@
 //   switching      CP_Engine_SetNextGameState, and the Forced version to
 //                  restart the state you're already in
 //   shared values  global variables outlive every state (the best score)
-//   pausing        the pause is a state of its own. The game's exit does
-//                  nothing, so the game's values are kept, and coming back
-//                  uses SetNextGameState with NULL in place of play_init,
-//                  so the game isn't reset. The last picture is still on
-//                  the canvas, so the pause just draws a cover over it.
+//   pausing        the pause is a variable inside the game. While `paused` is
+//                  true, play_update draws the game with a cover over it and
+//                  leaves before anything moves, so nothing is lost.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
@@ -50,9 +48,6 @@ void menu_exit(void);
 void play_init(void);
 void play_update(void);
 void play_exit(void);
-void pause_init(void);
-void pause_update(void);
-void pause_exit(void);
 void over_init(void);
 void over_update(void);
 void over_exit(void);
@@ -113,6 +108,7 @@ typedef struct Bubble
 } Bubble;
 
 Bubble bubbles[BUBBLE_COUNT];
+bool paused; // true while the game is paused
 float spawnTimer;
 float spawnGap; // seconds between new bubbles, shorter as you go
 const float burstRadius = 55.0f;
@@ -163,6 +159,23 @@ void DrawGame(void)
 	CP_Font_DrawText(text, 680.0f, 30.0f);
 }
 
+// The pause: a see-through dark cover over the whole window, and the words.
+// It goes on top of a game that was just drawn, so every frame is the game
+// plus one cover, and the cover never builds up.
+void DrawPauseCover(void)
+{
+	// (The default rectangle mode is CENTER, so it's placed by its middle.)
+	const float width = (float)CP_System_GetWindowWidth();
+	const float height = (float)CP_System_GetWindowHeight();
+	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
+	CP_Settings_NoStroke();
+	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
+
+	DrawCenteredText("PAUSED", 230.0f, 80.0f);
+	DrawCenteredText("P to keep playing", 320.0f, 26.0f);
+	DrawCenteredText("R to start over, M for the menu", 360.0f, 26.0f);
+}
+
 //---------------------------------------------------------
 // MENU STATE
 //---------------------------------------------------------
@@ -206,8 +219,8 @@ void play_init(void)
 {
 	stateTime = 0.0f;
 
-	// A new game. (Coming back from the pause doesn't run this: the pause
-	// returns with NULL in place of play_init, so these values are kept.)
+	// A new game
+	paused = false;
 	for (int i = 0; i < BUBBLE_COUNT; i++)
 	{
 		bubbles[i].active = false;
@@ -220,24 +233,39 @@ void play_init(void)
 
 void play_update(void)
 {
-	const float dt = CP_System_GetDt();
-	stateTime += dt;
-
-	// P goes to the pause. play_exit is empty, so nothing is cleaned up:
-	// the bubbles, score and lives all stay as they are.
+	// P pauses, and P again keeps playing (! means not: true becomes false,
+	// false becomes true)
 	if (CP_Input_KeyTriggered(CP_KEY_P))
 	{
-		CP_Engine_SetNextGameState(pause_init, pause_update, pause_exit);
+		paused = !paused;
 	}
 
-	// R starts over. The state we want is the one we're already in, so the
-	// plain SetNextGameState would do nothing. The Forced version runs
-	// play_exit and play_init anyway.
+	// R starts over, paused or not. The state we want is the one we're
+	// already in, so the plain SetNextGameState would do nothing. The Forced
+	// version runs play_exit and play_init anyway.
 	if (CP_Input_KeyTriggered(CP_KEY_R))
 	{
 		CP_Engine_SetNextGameStateForced(play_init, play_update, play_exit);
 		return;
 	}
+
+	if (paused)
+	{
+		if (CP_Input_KeyTriggered(CP_KEY_M))
+		{
+			CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
+		}
+
+		// The game stands still: it is drawn, with the cover on top, and then
+		// we leave before anything moves. The bubbles, score and lives stay
+		// as they are.
+		DrawGame();
+		DrawPauseCover();
+		return;
+	}
+
+	const float dt = CP_System_GetDt();
+	stateTime += dt;
 
 	// New bubbles, a little faster as the score goes up
 	spawnTimer -= dt;
@@ -281,52 +309,6 @@ void play_update(void)
 }
 
 void play_exit(void)
-{
-}
-
-//---------------------------------------------------------
-// PAUSE STATE. Going here from play leaves everything in play's variables
-// alone (play_exit is empty), and the last picture of the game is still on
-// the canvas. So the pause doesn't redraw the game: it draws a dark cover
-// and the words once, on top of the picture it finds. Nothing is drawn
-// after that, so the picture stays put until we leave.
-//---------------------------------------------------------
-void pause_init(void)
-{
-	// A see-through black rectangle over the whole window. (The default
-	// rectangle mode is CENTER, so it's placed by its middle.)
-	const float width = (float)CP_System_GetWindowWidth();
-	const float height = (float)CP_System_GetWindowHeight();
-	CP_Settings_Fill(CP_Color_Create(0, 0, 0, 150));
-	CP_Settings_NoStroke();
-	CP_Graphics_DrawRect(width / 2.0f, height / 2.0f, width, height);
-
-	DrawCenteredText("PAUSED", 230.0f, 80.0f);
-	DrawCenteredText("P to keep playing", 320.0f, 26.0f);
-	DrawCenteredText("R to start over, M for the menu", 360.0f, 26.0f);
-}
-
-void pause_update(void)
-{
-	if (CP_Input_KeyTriggered(CP_KEY_P))
-	{
-		// Back to play, with NULL where play_init goes. play_update and
-		// play_exit differ from the pause's, so the change happens, and
-		// with no init the game carries on where it was.
-		CP_Engine_SetNextGameState(NULL, play_update, play_exit);
-	}
-	if (CP_Input_KeyTriggered(CP_KEY_R))
-	{
-		// This time play_init is given, so it starts a new game
-		CP_Engine_SetNextGameState(play_init, play_update, play_exit);
-	}
-	if (CP_Input_KeyTriggered(CP_KEY_M))
-	{
-		CP_Engine_SetNextGameState(menu_init, menu_update, menu_exit);
-	}
-}
-
-void pause_exit(void)
 {
 }
 

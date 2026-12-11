@@ -5,18 +5,19 @@
 // a radio that gets quieter far away, and pausing when the window is left.
 //
 // Shows how to:
-// - pause the game's sounds for a pause menu (CP_Sound_PauseGroup), while
+// - pause the game's sounds for a pause menu (CP_SoundGroup_Pause), while
 //   the menu's own music and clicks play in a group of their own
-// - bring them back with CP_Sound_ResumeGroup, then pause again what the
+// - bring them back with CP_SoundGroup_Resume, then pause again what the
 //   player had paused on purpose: resuming brings back everything in the
 //   group
-// - pause every sound while the window isn't in front (CP_Sound_PauseAll),
-//   and resume them when it is again (CP_Sound_ResumeAll)
-// - change one playing sound's volume and pitch (CP_Sound_SetVolume and
-//   CP_Sound_SetPitch on its instance): a radio that's quieter far away,
+// - pause every sound while the window isn't in front (CP_SoundGroup_Pause
+//   with CP_SOUND_GROUP_ALL), and resume them when it is again
+//   (CP_SoundGroup_Resume with CP_SOUND_GROUP_ALL)
+// - change one playing sound's volume and pitch (CP_SoundInstance_SetVolume and
+//   CP_SoundInstance_SetPitch on its instance): a radio that's quieter far away,
 //   and slows down while Shift is held
 // - raise a sound's pitch for each coin in a quick row, a combo
-// - stop a whole group at once with CP_Sound_StopGroup
+// - stop a whole group at once with CP_SoundGroup_Stop
 // - play a sound the simple way, with CP_Sound_Play
 //
 // Keys: WASD or the arrow keys move. Space jumps. R turns the radio off or
@@ -109,12 +110,12 @@ void ApplyPauses(void)
 {
 	if (menuOpen)
 	{
-		CP_Sound_PauseGroup(GAME_MUSIC);
-		CP_Sound_PauseGroup(GAME_SFX);
+		CP_SoundGroup_Pause(GAME_MUSIC);
+		CP_SoundGroup_Pause(GAME_SFX);
 	}
 	if (!radioOn)
 	{
-		CP_Sound_Pause(radio);
+		CP_SoundInstance_Pause(radio);
 	}
 }
 
@@ -130,9 +131,9 @@ void OpenMenu(void)
 void CloseMenu(void)
 {
 	menuOpen = false;
-	CP_Sound_StopGroup(MENU_GROUP); // the menu's notes that are still ringing
-	CP_Sound_ResumeGroup(GAME_MUSIC);
-	CP_Sound_ResumeGroup(GAME_SFX);
+	CP_SoundGroup_Stop(MENU_GROUP); // the menu's notes that are still ringing
+	CP_SoundGroup_Resume(GAME_MUSIC);
+	CP_SoundGroup_Resume(GAME_SFX);
 	ApplyPauses(); // the radio stays off if the player turned it off
 }
 
@@ -232,11 +233,11 @@ void UpdateGame(float dt)
 		radioOn = !radioOn;
 		if (radioOn)
 		{
-			CP_Sound_Resume(radio);
+			CP_SoundInstance_Resume(radio);
 		}
 		else
 		{
-			CP_Sound_Pause(radio);
+			CP_SoundInstance_Pause(radio);
 		}
 	}
 
@@ -244,13 +245,13 @@ void UpdateGame(float dt)
 	// multiplies this.
 	float distance = CP_Vector_Distance(player, radioPosition);
 	radioVolume = CP_Math_ClampFloat(1.0f - distance / 800.0f, 0.0f, 1.0f);
-	CP_Sound_SetVolume(radio, radioVolume);
+	CP_SoundInstance_SetVolume(radio, radioVolume);
 
 	// Holding Shift slows it down, like a tape running out, and it speeds
 	// up again when Shift is let go
 	float target = CP_Input_KeyDown(CP_KEY_LEFT_SHIFT) || CP_Input_KeyDown(CP_KEY_RIGHT_SHIFT) ? 0.5f : 1.0f;
 	radioPitch += (target - radioPitch) * CP_Math_ClampFloat(dt * 3.0f, 0.0f, 1.0f);
-	CP_Sound_SetPitch(radio, radioPitch);
+	CP_SoundInstance_SetPitch(radio, radioPitch);
 
 	// Its rings grow once a second at normal pitch, and slower as it slows.
 	// Adding a little each frame follows the pitch as it changes; time
@@ -341,7 +342,7 @@ void UpdateMenu(float dt)
 	}
 	if (menuChoice > 0 && change != 0.0f)
 	{
-		CP_Sound_SetGroupVolume(group, CP_Math_ClampFloat(CP_Sound_GetGroupVolume(group) + change, 0.0f, 1.0f));
+		CP_SoundGroup_SetVolume(group, CP_Math_ClampFloat(CP_SoundGroup_GetVolume(group) + change, 0.0f, 1.0f));
 		CP_Sound_PlayAdvanced(clickSound, 0.4f, 1.0f, false, MENU_GROUP);
 	}
 
@@ -377,7 +378,7 @@ void DrawMenu(void)
 			CP_Settings_Fill(CP_Color_Create(60, 64, 84, 255));
 			CP_Graphics_DrawRect(x + 210.0f, rowY - 14.0f, 160.0f, 12.0f);
 			CP_Settings_Fill(CP_Color_Create(150, 200, 255, 255));
-			CP_Graphics_DrawRect(x + 210.0f, rowY - 14.0f, 160.0f * CP_Sound_GetGroupVolume(group), 12.0f);
+			CP_Graphics_DrawRect(x + 210.0f, rowY - 14.0f, 160.0f * CP_SoundGroup_GetVolume(group), 12.0f);
 		}
 	}
 }
@@ -398,10 +399,10 @@ void DrawInfo(void)
 	char text[96];
 	snprintf(text, sizeof(text), "Music (the radio): %s", menuOpen ? "paused" : "playing");
 	CP_Font_DrawText(text, x, y + 30.0f);
-	DrawBar("volume", CP_Sound_GetGroupVolume(GAME_MUSIC), x, y + 40.0f, CP_Color_Create(150, 200, 255, 255));
+	DrawBar("volume", CP_SoundGroup_GetVolume(GAME_MUSIC), x, y + 40.0f, CP_Color_Create(150, 200, 255, 255));
 	snprintf(text, sizeof(text), "Effects (steps, jumps, coins): %s", menuOpen ? "paused" : "playing");
 	CP_Font_DrawText(text, x, y + 80.0f);
-	DrawBar("volume", CP_Sound_GetGroupVolume(GAME_SFX), x, y + 90.0f, CP_Color_Create(255, 180, 60, 255));
+	DrawBar("volume", CP_SoundGroup_GetVolume(GAME_SFX), x, y + 90.0f, CP_Color_Create(255, 180, 60, 255));
 	snprintf(text, sizeof(text), "Menu (its notes and clicks): %s", menuOpen ? "playing" : "quiet");
 	CP_Font_DrawText(text, x, y + 130.0f);
 
@@ -414,7 +415,7 @@ void DrawInfo(void)
 	CP_Font_DrawText(text, x, y + 215.0f);
 	DrawBar("volume, by distance", radioVolume, x, y + 225.0f, CP_Color_Create(150, 200, 255, 255));
 	DrawBar("pitch (hold Shift)", radioPitch, x, y + 250.0f, CP_Color_Create(200, 150, 255, 255));
-	snprintf(text, sizeof(text), "Heard at: %.2f (instance x group volume)", radioVolume * CP_Sound_GetGroupVolume(GAME_MUSIC));
+	snprintf(text, sizeof(text), "Heard at: %.2f (instance x group volume)", radioVolume * CP_SoundGroup_GetVolume(GAME_MUSIC));
 	CP_Font_DrawText(text, x, y + 290.0f);
 
 	CP_Settings_Fill(CP_Color_Create(230, 230, 240, 255));
@@ -477,11 +478,11 @@ void game_update(void)
 	bool focused = CP_System_IsWindowFocused();
 	if (!focused && wasFocused)
 	{
-		CP_Sound_PauseAll();
+		CP_SoundGroup_Pause(CP_SOUND_GROUP_ALL);
 	}
 	if (focused && !wasFocused)
 	{
-		CP_Sound_ResumeAll();
+		CP_SoundGroup_Resume(CP_SOUND_GROUP_ALL);
 		ApplyPauses();
 	}
 	wasFocused = focused;
@@ -534,7 +535,7 @@ void game_update(void)
 
 void game_exit(void)
 {
-	CP_Sound_StopAll();
+	CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL);
 	CP_Sound_Free(&music);
 	CP_Sound_Free(&coinSound);
 	CP_Sound_Free(&jumpSound);

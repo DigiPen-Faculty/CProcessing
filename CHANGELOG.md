@@ -119,15 +119,44 @@ Each change says what to do in an existing project.
 - **A sound's volume and pitch combine with its group's, and stay combined.**
   A sound in a group is heard at its own volume times the group's (0.5 in a
   group at 0.5 is heard at 0.25), and plays at its own pitch times the group's.
-  Before, `CP_Sound_SetGroupVolume` and `CP_Sound_SetGroupPitch` *replaced*
+  Before, `CP_SoundGroup_SetVolume` and `CP_SoundGroup_SetPitch` *replaced*
   the value of every sound already playing in the group, and
-  `CP_Sound_SetVolume` and `CP_Sound_SetPitch` ignored the group, so a later
-  change of either one threw the other away. Now each sound keeps its own
+  `CP_SoundInstance_SetVolume` and `CP_SoundInstance_SetPitch` ignored the
+  group, so a later change of either one threw the other away. Now each sound keeps its own
   volume and pitch: a group set to 0 and back to 1.0 returns every sound to the
   volume it had. Programs that played sounds at 1.0 and changed only the group
   (the examples and lessons) sound the same. A program that set one sound's
   volume or pitch and then the group's relied on the group winning: set the
   sound's own value to what it should be inside the group.
+- **The group functions are `CP_SoundGroup_`, and "all" is a group.** Sound
+  now has three kinds of function, named for what they work on: `CP_Sound_`
+  (a loaded sound), `CP_SoundInstance_` (one play of it, new in 4.0) and
+  `CP_SoundGroup_` (a whole group). The same words work at each level:
+  `CP_SoundInstance_Pause` pauses one sound, `CP_SoundGroup_Pause` pauses a
+  group. Before, a group function and an instance function could not be told
+  apart by name, and the compiler can't tell a group from an instance either
+  (both are numbers), so mixing them up went unnoticed. The new
+  `CP_SOUND_GROUP_ALL` stands for every group, so pause, resume and stop of
+  everything are the group functions with it. In an existing project, search
+  and replace:
+
+  | Old | New |
+  |---|---|
+  | `CP_Sound_PauseGroup(group)` | `CP_SoundGroup_Pause(group)` |
+  | `CP_Sound_ResumeGroup(group)` | `CP_SoundGroup_Resume(group)` |
+  | `CP_Sound_StopGroup(group)` | `CP_SoundGroup_Stop(group)` |
+  | `CP_Sound_SetGroupVolume`, `CP_Sound_GetGroupVolume` | `CP_SoundGroup_SetVolume`, `CP_SoundGroup_GetVolume` |
+  | `CP_Sound_SetGroupPitch`, `CP_Sound_GetGroupPitch` | `CP_SoundGroup_SetPitch`, `CP_SoundGroup_GetPitch` |
+  | `CP_Sound_PauseAll()` | `CP_SoundGroup_Pause(CP_SOUND_GROUP_ALL)` |
+  | `CP_Sound_ResumeAll()` | `CP_SoundGroup_Resume(CP_SOUND_GROUP_ALL)` |
+  | `CP_Sound_StopAll()` | `CP_SoundGroup_Stop(CP_SOUND_GROUP_ALL)` |
+
+  `CP_SoundGroup_SetVolume` and `CP_SoundGroup_SetPitch` with
+  `CP_SOUND_GROUP_ALL` set a master volume and pitch over every group (each
+  group keeps its own), and the getters read them back. `CP_Sound_PlayAdvanced`
+  given `CP_SOUND_GROUP_ALL` plays the sound in `CP_SOUND_GROUP_SFX` and says
+  so once: a sound plays in one group. `CP_Sound_Load`, `Free`, `Play` and
+  `PlayAdvanced` keep their names. The compiler points at each old name.
 - **The `Assets` folder is now `assets`.** One naming rule now covers the
   repository and the release packages: every folder and file name is
   lowercase, with underscores between words (`CProcessing` and a short list of
@@ -267,13 +296,14 @@ Each change says what to do in an existing project.
   and then (the time) says so; the same seed every frame doesn't, since
   redrawing the same random picture that way is on purpose. The gamepad
   functions without "Advanced" stay quiet with no gamepad connected.
-- **A message for pausing or resuming a stopped sound.** `CP_Sound_Resume`
-  or `CP_Sound_Pause` given a sound that `CP_Sound_Stop` ended does nothing,
+- **A message for pausing or resuming a stopped sound.**
+  `CP_SoundInstance_Resume` or `CP_SoundInstance_Pause` given a sound that
+  `CP_SoundInstance_Stop` ended does nothing,
   as before, and now says so once: a stopped sound is over, so play it
   again, or pause it instead of stopping it. (The pilot of the lessons
   found Lesson 8's "change Pause to Stop" left the music silent with
   nothing said.) A sound that finished by itself, or was stopped by
-  `CP_Sound_StopAll` or `CP_Sound_StopGroup`, stays quiet, since pausing
+  `CP_SoundGroup_Stop`, stays quiet, since pausing
   every sound for a pause menu can reach those.
 - **`CP_Settings_Overlay` and `CP_Settings_NoOverlay`: a color mixed into
   everything drawn**, by the overlay's alpha (255 is all the way, 0 is
@@ -284,16 +314,17 @@ Each change says what to do in an existing project.
   gradients, images and text, like the tint. `sprite_animation.c` flashes
   with it, instead of drawing a white copy of the sprite sheet over the
   sprite (which also left a thin line of the sprite's color at its edges).
-- **Game states: pausing, and a clock for each state.** A pause is a state of
-  its own that you go to and come back from, and what keeps the game as it
-  was is not cleaning it up:
+- **Game states: pausing.** A pause is usually a `paused` variable the game
+  checks: while it is true, the game draws itself with a cover over it and
+  skips everything that moves (`examples/game_states.c`, lesson 9). A pause
+  that is a screen of its own, like a menu, can be a state you go to and come
+  back from, and what keeps the game as it was is not cleaning it up
+  (`examples/pause_menu.c`):
   - the game's exit function does nothing, so its values are kept, and the
     canvas still holds its last picture when the pause's init runs, so the
     pause can draw a cover over it or take a screenshot of it;
   - the way back is `CP_Engine_SetNextGameState(NULL, game_update,
     game_exit)`, with `NULL` where the game's init goes, so nothing is reset.
-  - `CP_Engine_GetGameStateTime` gives the seconds since the current state's
-    init ran, counted in `CP_System_GetDt`, so it follows the game.
   - A change asked for in an init or exit function now happens in the next
     frame. Before, it was lost.
 - **Drawing into an image:** `CP_Image_Create(width, height)` makes a blank,
@@ -313,8 +344,7 @@ Each change says what to do in an existing project.
   box (a time scale of your own, and the sound's pitch), and turning the
   music down under a pause, with the frozen game blurred or pixelated
   behind it (a screenshot in the pause's init, drawn small and stretched
-  back up). `examples/game_states.c` now pauses with a state of its own, not
-  with a flag.
+  back up). `examples/game_states.c` pauses with a flag in the game.
 - **Window and frame rate options:** `CP_System_SetWindowResizable` lets the
   player resize the window (drawing follows the new size), `CP_System_SetVSync`
   turns vsync on, `CP_System_IsFullscreen` tells if the window is fullscreen,
@@ -377,7 +407,7 @@ Each change says what to do in an existing project.
   between pixels, anti-aliased edges, a sprite sheet's neighbors bleeding
   in, `CP_IMAGE_WRAP_CLAMP`) and each fix (whole pixels, a rounded camera,
   sharp pixels, a padded sheet, anti-aliasing off, overdraw, a shape
-  behind, one image fill), with a magnifier from `CP_Image_Screenshot`. The
+  behind), with a magnifier from `CP_Image_Screenshot`. The
   wiki has a guide to go with it, "Tiles without seams".
 - **Vectors, `examples/vectors.c`:** a turret that turns toward its target
   at a limited speed, the shorter way round (`CP_Vector_AngleCW`); a guard
@@ -427,16 +457,21 @@ Each change says what to do in an existing project.
     `CP_Input_GamepadTriggered` and `CP_Input_GamepadReleased`.
 - **Control one sound while it plays:** `CP_Sound_Play` and
   `CP_Sound_PlayAdvanced` now return a `CP_SoundInstance`, one play of the
-  sound (programs that ignore it work as before). `CP_Sound_Stop`,
-  `CP_Sound_Pause`, `CP_Sound_Resume`, `CP_Sound_IsPlaying`,
-  `CP_Sound_SetVolume` and `CP_Sound_SetPitch` take an instance, so one
-  looping song can be stopped without stopping its whole group.
+  sound (programs that ignore it work as before). `CP_SoundInstance_Stop`,
+  `CP_SoundInstance_Pause`, `CP_SoundInstance_Resume`,
+  `CP_SoundInstance_IsPlaying`, `CP_SoundInstance_SetVolume`,
+  `CP_SoundInstance_GetVolume`, `CP_SoundInstance_SetPitch` and
+  `CP_SoundInstance_GetPitch` take an instance, so one looping song can be
+  stopped without stopping its whole group. The getters give the sound's own
+  volume and pitch, before its group's.
 - **Measuring text:** `CP_Font_GetTextWidth`, `CP_Font_GetTextSize` (width and
   line height) and `CP_Font_GetTextBoxSize` (the size of wrapped text), so you
   can center text, right-align it, or draw a box around it.
 - **Math helpers:** `CP_Math_Map` (convert a value from one range to another)
   and the constants `CP_PI`, `CP_TWO_PI` and `CP_HALF_PI`. For vectors: `CP_Vector_Lerp`,
-  `CP_Vector_Rotate`, `CP_Vector_FromAngle` and `CP_Vector_Clamp`.
+  `CP_Vector_Rotate`, `CP_Vector_FromAngle` and `CP_Vector_Clamp` (keeps a
+  vector's length between a minimum and a maximum, like `CP_Math_ClampFloat`
+  does for a number).
 - **Round corners and open shapes:** `CP_Graphics_DrawRoundedRect` draws a
   rectangle with round corners (a button, a panel), and
   `CP_Graphics_EndShapeOpen` ends a shape without closing its outline.
@@ -461,8 +496,11 @@ Each change says what to do in an existing project.
   `CP_Settings_FillRadialGradient` fill shapes with colors that blend along a
   line or out from a point: a sky, a glow, a lit button, a health bar. A
   gradient is a fill, like `CP_Settings_Fill`, and works on every filled
-  shape. Its points are placed when each shape is drawn, so it moves and turns
-  with the shapes; radial sizes are diameters, as in `CP_Graphics_DrawCircle`.
+  shape. Its points are in the coordinates (and under the `Translate`,
+  `Rotate` and `Scale`) of the moment it is set, so one set before a transform
+  stays where it is and shapes move through it, changing color as they go,
+  while one set after the transform goes with the shape; radial sizes are
+  diameters, as in `CP_Graphics_DrawCircle`.
   Text and outlines keep plain colors (text the gradient's first color, which
   `CP_Settings_GetFill` returns). `examples/gradients.c` draws a sunset.
 - **Clipping:** `CP_Settings_Clip(x, y, w, h)` cuts off everything drawn
@@ -493,18 +531,6 @@ Each change says what to do in an existing project.
   a dialog box that fits its text. Letters that the font's kerning pulls
   together are now placed to the nearest pixel, so some pairs, like "AV", sit
   a pixel closer than before.
-- **Image fills:** `CP_Settings_FillImage(img, x, y, w, h, alpha)` fills the
-  shapes after it with tiles of an image: one tile at (x, y), w by h, repeated
-  in every direction. It works on any shape (circles, rounded rectangles,
-  your own shapes with curves and holes), and the tiles move, turn and grow
-  with the transform, so they stay put in a world the camera moves through.
-  Moving (x, y) scrolls them. Unlike drawing an image many times, it leaves
-  no seams between the tiles. Text keeps the last plain fill color, and a
-  NULL or freed image fills nothing. `examples/tiled_fill.c` has hills of
-  dirt, brick walls with windows, a moving platform, clouds, water in a
-  porthole, a striped loading bar and pixel art, with every tile drawn in
-  code. Space makes it night: the scene is drawn under a dark blue
-  `CP_Settings_Tint`, and the lit windows after `CP_Settings_NoTint`.
 - **Saving images:** `CP_Image_Save(img, "picture.png")` saves any image as
   a PNG file: one loaded, one drawn into, or a screenshot. It returns
   `true` when the file was written, and when it can't save (no image, a
@@ -644,7 +670,7 @@ Each change says what to do in an existing project.
   dragged) or a long load was seconds long, so anything moved by speed times
   dt jumped, even through walls. Below 10 frames per second the game now slows
   down instead. `CP_System_GetSeconds` and `GetMillis` still tell the real
-  time; `CP_Engine_GetGameStateTime` adds up dt, so it follows the game.
+  time.
 - **`CP_System_GetFrameRate` is averaged over half a second,** so a frame rate
   drawn on the screen can be read instead of flickering every frame.
 - **`CP_Random_Noise` and `CP_Random_NoiseOctaves` use the whole range from 0

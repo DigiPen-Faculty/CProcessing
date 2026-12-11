@@ -182,6 +182,7 @@ typedef enum CP_TEXT_ALIGN_VERTICAL
 //---------------------------------------------------------
 // SOUND GROUP:
 //		Organize sounds into separate groups to play/pause and control pitch and volume separately
+//		A sound plays in one group; CP_SOUND_GROUP_ALL is only for CP_SoundGroup_ functions
 typedef enum CP_SOUND_GROUP
 {
 	CP_SOUND_GROUP_0,
@@ -194,7 +195,8 @@ typedef enum CP_SOUND_GROUP
 	CP_SOUND_GROUP_7,
 	CP_SOUND_GROUP_8,
 	CP_SOUND_GROUP_9,
-	CP_SOUND_GROUP_MAX,
+	CP_SOUND_GROUP_MAX,					// How many groups there are, not a group
+	CP_SOUND_GROUP_ALL,					// Every group at once, for the CP_SoundGroup_ functions
 	CP_SOUND_GROUP_SFX = CP_SOUND_GROUP_0,
 	CP_SOUND_GROUP_MUSIC = CP_SOUND_GROUP_1
 } CP_SOUND_GROUP;

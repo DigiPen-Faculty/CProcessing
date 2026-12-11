@@ -105,9 +105,13 @@ int main(void)
 	RUN_TEST(test_vector_rotate_a_full_turn_is_the_same_vector);
 	RUN_TEST(test_vector_fromangle_zero_points_right_and_ninety_points_down);
 	RUN_TEST(test_vector_fromangle_is_a_unit_vector_that_rotate_agrees_with);
-	RUN_TEST(test_vector_limit_shortens_a_long_vector_keeping_direction);
-	RUN_TEST(test_vector_limit_leaves_a_short_vector_alone);
-	RUN_TEST(test_vector_limit_zero_or_negative_gives_zero);
+	RUN_TEST(test_vector_clamp_shortens_a_long_vector_keeping_direction);
+	RUN_TEST(test_vector_clamp_leaves_a_short_vector_alone);
+	RUN_TEST(test_vector_clamp_zero_or_negative_gives_zero);
+	RUN_TEST(test_vector_clamp_lengthens_a_short_vector_keeping_direction);
+	RUN_TEST(test_vector_clamp_keeps_a_length_inside_the_range);
+	RUN_TEST(test_vector_clamp_zero_vector_has_no_direction_so_stays_zero);
+	RUN_TEST(test_vector_clamp_minimum_wins_over_a_smaller_maximum);
 
 	// test_cp_matrix.c
 	RUN_TEST(test_matrix_set);
@@ -237,21 +241,6 @@ int main(void)
 	RUN_TEST(test_monitor_letterbox_whole_number_scales_are_found);
 	RUN_TEST(test_monitor_letterbox_ignores_bad_sizes);
 	RUN_TEST(test_monitor_letterbox_mouse_position_on_the_canvas);
-
-	// test_internal_game_state_logic.c
-	RUN_TEST(test_gamestate_first_set_runs_init);
-	RUN_TEST(test_gamestate_set_exits_then_inits);
-	RUN_TEST(test_gamestate_the_new_state_is_current_after_a_set);
-	RUN_TEST(test_gamestate_set_to_the_same_state_does_nothing);
-	RUN_TEST(test_gamestate_forced_set_restarts_the_same_state);
-	RUN_TEST(test_gamestate_nothing_is_applied_until_something_is_asked);
-	RUN_TEST(test_gamestate_the_last_request_wins);
-	RUN_TEST(test_gamestate_a_forced_request_replaces_an_earlier_set);
-	RUN_TEST(test_gamestate_requests_without_update_are_ignored);
-	RUN_TEST(test_gamestate_an_ignored_request_keeps_the_one_before_it);
-	RUN_TEST(test_gamestate_a_request_made_while_applying_waits_for_the_next_frame);
-	RUN_TEST(test_gamestate_end_runs_the_exit_once);
-	RUN_TEST(test_gamestate_end_with_no_state_does_nothing);
 
 	// test_internal_sound_logic.c
 	RUN_TEST(test_soundlogic_combine_multiplies);

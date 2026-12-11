@@ -18,7 +18,7 @@ The finished program is in your template, and on GitHub, as [examples/lessons/11
 
 ## Step 1: Why build one
 
-CProcessing has game states, one at a time. You have used them: `SetNextGameState` clears the table and puts down a card, and a pause is a card you go to and come back from without starting the game over (lesson 9). They work, and **for most games you should use them.** What they don't have is a *stack*: a pause doesn't remember what it was put on top of, or a "really quit?" box on top of the pause. The manager you build here does.
+CProcessing has game states, one at a time. You have used them: `SetNextGameState` clears the table and puts down a card, and a pause is a flag the game checks (lesson 9). They work, and **for most games you should use them.** What they don't have is a *stack*: a pause that is a screen of its own doesn't remember what it was put on top of, and nor does a "really quit?" box on top of the pause. The manager you build here does.
 
 So why build your own? Three reasons:
 
@@ -188,7 +188,7 @@ The manager you wrote has the same ideas as the engine's, but not everything. Wh
 
 | | Your manager | CProcessing's states |
 |---|---|---|
-| A paused game stays visible | Every screen's draw is called every frame | The canvas keeps the last picture, so a state can draw in its update, and the pause draws over what's there |
+| A paused game stays visible | Every screen's draw is called every frame | The game draws itself again under the pause's cover (as in lesson 9), or the canvas keeps the last picture for a state to draw over |
 | Several at once | A stack: a box on top of a pause on top of a game | One at a time. Anything more you build, like this |
 | Drawing settings | Save and Restore around each draw | Kept as they are from one state to the next |
 | Starting and ending | `Screens_ExitAll` when the program ends | The engine ends the current state |
