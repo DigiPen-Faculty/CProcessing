@@ -108,6 +108,8 @@ The mouth becomes:
 
 The order of the lines matters. **Translate first, then Rotate.** Swap those two lines, with the angle at 30, to see what changes.
 
+> **A shortcut:** when you know the point to turn around, [CP_Settings_RotateAround](Settings/#CP_Settings_RotateAround) does the move, the turn and the move back in one line, and the shape is drawn at its own numbers: `CP_Settings_RotateAround(400.0f, 370.0f, 30.0f);` and then `CP_Graphics_DrawRoundedRect(400.0f, 370.0f, 120.0f, 24.0f, 12.0f);` turns the mouth around its middle just the same. It is the same three steps, so you still need `Save` and `Restore` around it. Try it in place of the `Translate` and `Rotate` lines.
+
 ## Step 4: Make it wobble
 
 A mouth that is tilted by 30 is stuck at 30. For it to move, the angle has to change as time goes by. A **sine wave** is a number that swings smoothly back and forth between -1 and 1, over and over, which is what a wobble is. `sinf` is in `<math.h>`, and [CP_System_GetSeconds](System/#CP_System_GetSeconds) is the time since the program started, so:

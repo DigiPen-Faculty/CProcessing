@@ -193,7 +193,10 @@ Each change says what to do in an existing project.
   A rectangle, ellipse or image in the default CENTER mode then turns around
   its middle, as `DrawRectAdvanced` did in CENTER mode. Give a triangle's or
   quad's corners around (0, 0). To turn around another point, draw the shape
-  away from (0, 0): `examples/rotation.c` shows how, with helpers to copy.
+  away from (0, 0): `examples/rotation.c` shows how, with helpers to copy. To
+  turn around a point and draw the shape at its own numbers,
+  `CP_Settings_RotateAround(x, y, degrees)` does the Translate, Rotate and
+  Translate back in one call.
   `DrawRectAdvanced(x, y, w, h, 0, radius)` becomes
   `CP_Graphics_DrawRoundedRect(x, y, w, h, radius)`.
 - **`CP_Graphics_EndShape` always closes the outline**, back to the first
@@ -485,6 +488,14 @@ Each change says what to do in an existing project.
   to use: an arm with two joints, a sprite rocking on its feet and a cannon
   facing the mouse. Its `BeginRotation`, `EndRotation` and `DrawRectRotated`
   helpers save writing Save, Translate, Rotate and Restore each time.
+- **Turning around a point:** `CP_Settings_RotateAround(x, y, degrees)` turns
+  everything drawn after it, clockwise, around the point (x, y), with the
+  shapes drawn at the numbers they would have if nothing were turned. It is
+  `Translate(x, y)`, `Rotate(degrees)` and `Translate(-x, -y)` in one call,
+  and like them it adds to the transform, so turns nest, `Save` and `Restore`
+  undo it, and `CP_Math_ScreenToWorld` and `WorldToScreen` see it.
+  `examples/rotate_around.c` shows a shape turned around its middle, a corner,
+  a pin, an orbit, a sprite, a group and a pair of joints.
 - **Typed text:** `CP_Input_GetTypedText` gives the text the player typed
   during the last frame, as UTF-8 (including accented letters and other
   languages), so a game can ask for a name for a high score.

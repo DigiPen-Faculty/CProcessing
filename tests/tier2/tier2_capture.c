@@ -1006,6 +1006,45 @@ static void Scn_GradientTextAndStroke(void)
 	CP_Font_DrawText("I", 100, 120); // in the middle, where the gradient is purple
 }
 
+// ---- Turning around a point (CP_Settings_RotateAround) ----
+
+// RotateAround(x, y, degrees) turns what is drawn after it around (x, y),
+// with the shapes drawn at their own numbers:
+// - a bar drawn across its own middle stands up
+// - a box 50 to the right of the pivot swings to 50 below it
+// - two turns of 90 add up to 180, and the box ends 50 to the left
+// - Restore undoes it: the last bar is flat
+// CP_Math_WorldToScreen sees it too
+static void Scn_RotateAround(void)
+{
+	CP_Graphics_ClearBackground(WHITE);
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(RED);
+
+	CP_Settings_Save();
+	CP_Settings_RotateAround(50, 50, 90);
+	CP_Graphics_DrawRect(50, 50, 80, 20); // on screen: x 40 to 60, y 10 to 90
+	CP_Settings_Restore();
+
+	CP_Settings_Save();
+	CP_Settings_RotateAround(100, 50, 90);
+	CP_Graphics_DrawRect(150, 50, 40, 20); // on screen: x 90 to 110, y 30 to 70 around its middle (100, 100)
+	CP_Settings_Restore();
+
+	CP_Settings_Save();
+	CP_Settings_RotateAround(100, 170, 90);
+	CP_Settings_RotateAround(100, 170, 90);
+	CP_Graphics_DrawRect(150, 170, 20, 20); // on screen: x 40 to 60, y 160 to 180
+	CP_Settings_Restore();
+
+	CP_Graphics_DrawRect(160, 130, 30, 10); // not turned: x 145 to 175, y 125 to 135
+
+	CP_Settings_Save();
+	CP_Settings_RotateAround(100, 100, 90);
+	CP_Math_WorldToScreen(150, 100, &tier2_scalars.rotateAroundScreenX, &tier2_scalars.rotateAroundScreenY);
+	CP_Settings_Restore();
+}
+
 // Red fading to transparent black, over white: blended with premultiplied
 // alpha the middle is a light pink, with no dark band
 static void Scn_GradientFadeToTransparent(void)
@@ -2815,6 +2854,7 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_GRADIENT_RADIAL] = Scn_GradientRadial,
 	[SCN_GRADIENT_TURNED] = Scn_GradientTurned,
 	[SCN_GRADIENT_FIXED] = Scn_GradientFixed,
+	[SCN_ROTATE_AROUND] = Scn_RotateAround,
 	[SCN_GRADIENT_FILL_SAVE_RESTORE] = Scn_GradientFillSaveRestore,
 	[SCN_GRADIENT_TEXT_AND_STROKE] = Scn_GradientTextAndStroke,
 	[SCN_GRADIENT_FADE_TO_TRANSPARENT] = Scn_GradientFadeToTransparent,

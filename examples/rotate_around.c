@@ -1,7 +1,7 @@
 //---------------------------------------------------------
 // file:	rotate_around.c
 //
-// Example (an experiment to try out): turning with RotateAround(x, y, degrees).
+// Example: turning with RotateAround(x, y, degrees).
 //
 // CP_Settings_RotateAround(x, y, degrees) turns everything drawn after it
 // around the point (x, y), clockwise. Draw the shapes at the numbers they
@@ -23,7 +23,8 @@
 // - Make the moon in the orbit box turn on its own too, around itself.
 // - Turn the sprite around its middle instead of its feet.
 //
-// See also: rotation.c, for turning with Translate and Rotate.
+// See also: rotation.c, for turning with Translate and Rotate, which is what
+// RotateAround does for you, and for the pivot being (0, 0) while you draw.
 //
 // To run it, copy all of this text and paste it in place of everything in
 // the template's main.c, then save and run ("Running an example" in
