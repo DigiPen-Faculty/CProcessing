@@ -109,6 +109,7 @@ void CP_Settings_InitDefaults(CP_DrawInfoPtr DI)
 	DI->text_line_spacing = 0.0f;
 	DI->font = NULL;
 	DI->fill_kind = CP_FILL_COLOR;
+	nvgTransformIdentity(DI->fill_transform);
 }
 
 void CP_Settings_ApplyAll(void)
@@ -140,6 +141,27 @@ void CP_Settings_ApplyAll(void)
 // Public Functions:
 //------------------------------------------------------------------------------
 
+// A gradient's numbers are in the coordinates they were given in, so they stay
+// put while a shape moves, turns or grows through them. nvgFillPaint puts the
+// paint through the transform as it is now; to have it go through the
+// transform it was set under instead, the paint is first sent through
+// "set transform, then the inverse of the current one", so that the two
+// cancel and the set transform is what's left.
+static void CP_Settings_PlaceGradient(NVGcontext* vg, const CP_DrawInfo* DI, NVGpaint paint)
+{
+	float now[6];
+	float inverse[6];
+	nvgCurrentTransform(vg, now);
+	if (memcmp(now, DI->fill_transform, sizeof(now)) != 0 && nvgTransformInverse(inverse, now))
+	{
+		float sentBack[6];
+		memcpy(sentBack, DI->fill_transform, sizeof(sentBack));
+		nvgTransformMultiply(sentBack, inverse);
+		nvgTransformMultiply(paint.xform, sentBack);
+	}
+	nvgFillPaint(vg, paint);
+}
+
 // NanoVG's fill is set only here and in CP_Settings_ApplyTextFill, from the
 // DrawInfo, right before something is filled; CP_Settings_Fill and the
 // gradients only store the setting. Whatever else fills with NanoVG (images,
@@ -158,12 +180,10 @@ void CP_Settings_FillPath(void)
 	switch (DI->fill_kind)
 	{
 	case CP_FILL_LINEAR_GRADIENT:
-		// nvgFillPaint places the gradient with the current transform, so its
-		// numbers mean the same place the shape's numbers do
-		nvgFillPaint(vg, nvgLinearGradient(vg, p[0], p[1], p[2], p[3], c1, c2));
+		CP_Settings_PlaceGradient(vg, DI, nvgLinearGradient(vg, p[0], p[1], p[2], p[3], c1, c2));
 		break;
 	case CP_FILL_RADIAL_GRADIENT:
-		nvgFillPaint(vg, nvgRadialGradient(vg, p[0], p[1], p[2] * 0.5f, p[3] * 0.5f, c1, c2));
+		CP_Settings_PlaceGradient(vg, DI, nvgRadialGradient(vg, p[0], p[1], p[2] * 0.5f, p[3] * 0.5f, c1, c2));
 		break;
 	case CP_FILL_COLOR:
 	default:
@@ -191,13 +211,18 @@ CP_API void CP_Settings_Fill(CP_Color c)
 }
 
 // A gradient is a fill: Fill, NoFill and the other gradient replace it, and
-// Save and Restore keep it. The numbers are placed when each shape is
-// drawn, in the coordinates of that moment, like the shape's own numbers.
+// Save and Restore keep it. Its numbers are in the coordinates of the moment
+// it is set, with the transform then (CP_Settings_PlaceGradient): shapes
+// drawn later, even after a Translate, Rotate or Scale, go through it.
 static void CP_Settings_FillPoints(CP_FILL_KIND kind, float a, float b, float c, float d)
 {
 	CP_DrawInfoPtr DI = GetDrawInfo();
 	DI->fill = true;
 	DI->fill_kind = kind;
+	if (GetCPCore()->nvg)
+		nvgCurrentTransform(GetCPCore()->nvg, DI->fill_transform);
+	else
+		nvgTransformIdentity(DI->fill_transform);
 	DI->fill_points[0] = a;
 	DI->fill_points[1] = b;
 	DI->fill_points[2] = c;

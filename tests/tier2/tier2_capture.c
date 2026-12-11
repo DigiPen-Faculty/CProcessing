@@ -928,18 +928,40 @@ static void Scn_GradientRadial(void)
 	CP_Graphics_DrawRect(100, 100, 200, 200);
 }
 
-// The gradient's numbers are placed when the shape is drawn, so they turn
-// and move with it: red at local x = 0 to blue at local x = 40, set before
-// the Translate and Rotate. Turned 90 degrees, local x runs down the screen.
+// A gradient is placed with the transform it is set under, so one set after
+// the Translate and Rotate turns and moves with the shape: red at local x = 0
+// to blue at local x = 40. Turned 90 degrees, local x runs down the screen.
 static void Scn_GradientTurned(void)
 {
 	CP_Graphics_ClearBackground(WHITE);
 	CP_Settings_NoStroke();
-	CP_Settings_FillLinearGradient(0, 0, RED, 40, 0, BLUE);
 	CP_Settings_Translate(100, 100);
 	CP_Settings_Rotate(90);
+	CP_Settings_FillLinearGradient(0, 0, RED, 40, 0, BLUE);
 	CP_Settings_RectMode(CP_POSITION_CORNER);
 	CP_Graphics_DrawRect(0, -20, 40, 40); // on screen: x 80 to 120, y 100 to 140
+}
+
+// One set before the transforms stays where it is on the screen, red at
+// x = 0 to blue at x = 200, and shapes that are turned, moved or scaled go
+// through it, taking the color of where they are
+static void Scn_GradientFixed(void)
+{
+	CP_Graphics_ClearBackground(WHITE);
+	CP_Settings_NoStroke();
+	CP_Settings_FillLinearGradient(0, 0, RED, 200, 0, BLUE);
+
+	CP_Settings_Save();
+	CP_Settings_Translate(100, 60);
+	CP_Settings_Rotate(90);
+	CP_Graphics_DrawRect(0, 0, 100, 20); // on screen: x 90 to 110, y 10 to 110
+	CP_Settings_Restore();
+
+	CP_Settings_Save();
+	CP_Settings_Translate(150, 160);
+	CP_Settings_Scale(2, 2);
+	CP_Graphics_DrawRect(0, 0, 20, 20); // on screen: x 130 to 170, y 140 to 180
+	CP_Settings_Restore();
 }
 
 // Fill replaces a gradient, and Save and Restore bring back whichever fill
@@ -2792,6 +2814,7 @@ static const ScenarioFunc kScenarios[SCN_COUNT] = {
 	[SCN_GRADIENT_LINEAR] = Scn_GradientLinear,
 	[SCN_GRADIENT_RADIAL] = Scn_GradientRadial,
 	[SCN_GRADIENT_TURNED] = Scn_GradientTurned,
+	[SCN_GRADIENT_FIXED] = Scn_GradientFixed,
 	[SCN_GRADIENT_FILL_SAVE_RESTORE] = Scn_GradientFillSaveRestore,
 	[SCN_GRADIENT_TEXT_AND_STROKE] = Scn_GradientTextAndStroke,
 	[SCN_GRADIENT_FADE_TO_TRANSPARENT] = Scn_GradientFadeToTransparent,
