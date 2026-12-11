@@ -3,36 +3,39 @@
 //
 // Example: turning shapes and sprites around any point you choose.
 //
-// Turning something takes five steps:
+// CP_Settings_RotateAround(x, y, degrees) turns everything drawn after it,
+// clockwise, around the point (x, y). Draw the shapes at the numbers they
+// would have if nothing were turned: the pivot stays where it is, and the
+// shapes swing around it.
 //
-//     CP_Settings_Save();             // remember the settings
-//     CP_Settings_Translate(x, y);    // move (0, 0) to the point to turn around
-//     CP_Settings_Rotate(degrees);    // turn everything drawn after this
-//     CP_Graphics_DrawRect(0, 0, w, h);
-//     CP_Settings_Restore();          // back to how it was before Save
+//     CP_Settings_Save();                    // remember the settings
+//     CP_Settings_RotateAround(x, y, a);     // turn what is drawn after this
+//     CP_Graphics_DrawRect(x, y, w, h);      // drawn where it would be
+//     CP_Settings_Restore();                 // back to how it was before Save
 //
-// After Translate and Rotate, (0, 0) is the pivot: the point things turn
-// around. Where you draw, compared with (0, 0), decides which part of the
-// shape sits on the pivot. Draw a centered rectangle at (0, 0) and it turns
-// around its center; draw it from its corner at (0, 0) and it turns around
-// that corner; draw it at (-20, -40) and it turns around the point 20 across
-// and 40 down from its corner. Draw it at (80, 0) and it circles around the
-// pivot without touching it.
+// Where you draw, compared with the pivot, decides which part of the shape
+// sits on it. A rectangle drawn at the pivot in CENTER mode turns around its
+// middle, and in CORNER mode around its corner. One drawn away from the
+// pivot circles around it without touching it.
 //
-// The top row shows those basics, and the bottom row uses them: an orbit,
-// an arm with two joints, a sprite rocking on its feet, and a cannon facing
-// the mouse. In every box the yellow dot is the pivot, and the orange line
-// goes from the pivot to the point the shape is drawn at.
+// A turn adds to the turns before it, so turns nest (the arm's elbow turns
+// inside its shoulder), and Restore undoes it, so Save and Restore make it
+// turn only what is between them. CP_Math_ScreenToWorld sees it too.
 //
-// BeginRotation, EndRotation and DrawRectRotated below save writing the
-// five steps every time: copy them into your own game. (When the pivot is a
-// point you know, CP_Settings_RotateAround(x, y, degrees) is Translate, Rotate
-// and Translate back in one call, and the shapes are drawn at their own
-// numbers: rotate_around.c shows it.)
+// The top row is the basics: the two rect modes, a pin you place, an orbit,
+// and a button that turns and still knows when the mouse is over it. The
+// bottom row uses them: a sprite on its feet, a ship that is drawn around its
+// own origin (the other way to turn things, with Translate and Rotate), an
+// arm with joints, and a cannon that faces the mouse. In every box the yellow
+// dot is the pivot, and the orange line goes from the pivot to what turns
+// around it.
+//
+// DrawRectRotated below draws a rectangle turned around any point of it:
+// copy it into your own game.
 //
 // Everything turns on its own until Space stops it (Space again starts it).
-// Hold Left or Right to turn back or forward. Drag in the fourth box to slide
-// its rectangle across the pivot, or off it.
+// Hold Left or Right to turn back or forward. Click in the second box to move
+// the pin. M changes how the button finds the mouse.
 //
 // Try this:
 // - Make the moon in the orbit box spin around itself as it goes round.
@@ -41,6 +44,7 @@
 //   CP_Settings_ImageMode(CP_POSITION_CORNER).
 // - Turn a ship with the arrow keys, and move it forward the way it faces
 //   with CP_Vector_FromAngle.
+// - Turn the sprite around its middle instead of its feet.
 //
 // See also: camera.c, for moving and zooming the whole world; shapes.c,
 // for shapes worth turning.
@@ -55,43 +59,6 @@
 
 #include "cprocessing.h"
 #include <math.h>
-#include <stdio.h>
-
-//---------------------------------------------------------
-// Helpers to copy into your own game
-
-// Moves (0, 0) to (x, y) and turns everything drawn after it by degrees
-// (clockwise) around that point, until EndRotation. In between, draw as if
-// (x, y) were (0, 0) and nothing were turned. Settings changed in between,
-// like colors or the rect mode, go back to how they were at EndRotation.
-// Each BeginRotation needs its EndRotation; they can go inside each other.
-void BeginRotation(float x, float y, float degrees)
-{
-	CP_Settings_Save();
-	CP_Settings_Translate(x, y);
-	CP_Settings_Rotate(degrees);
-}
-
-void EndRotation(void)
-{
-	CP_Settings_Restore();
-}
-
-// Draws a w by h rectangle turned by degrees around its pivot, and puts the
-// pivot at (x, y). The pivot is pivotX across and pivotY down from the
-// rectangle's top-left corner: (w / 2, h / 2) turns it around its center,
-// (0, 0) around its top-left corner, (w / 2, h) around the middle of its
-// bottom edge. At 0 degrees, the corner is at (x - pivotX, y - pivotY).
-void DrawRectRotated(float x, float y, float w, float h, float degrees, float pivotX, float pivotY)
-{
-	BeginRotation(x, y, degrees);
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Graphics_DrawRect(-pivotX, -pivotY, w, h);
-	EndRotation();
-}
-
-//---------------------------------------------------------
-// What the boxes share
 
 #define COLUMNS    4
 #define BOX_WIDTH  230.0f
@@ -105,19 +72,40 @@ const float turnSpeed = 45.0f; // degrees per second
 CP_Image slimeSheet; // 8 frames in a row, each 64x64
 const float frameSize = 64.0f;
 
-// The fourth box's rectangle, its pivot from its top-left corner (which can
-// be off the rectangle), and whether the mouse is dragging it
-const float chooseWidth = 64.0f;
-const float chooseHeight = 40.0f;
-float choosePivotX = 16.0f;
-float choosePivotY = 10.0f;
-bool dragging = false;
+// The second box's pin, on the screen
+float pinX = 0.0f;
+float pinY = 0.0f;
+bool pinPlaced = false;
+
+// How the button in the fourth box finds out if the mouse is over it
+bool askTheMatrix = false;
 
 CP_Color shapeColor;
 CP_Color pivotColor;
 CP_Color offsetColor;
 
-// The pivot: a yellow dot. (0, 0) is the pivot after BeginRotation.
+//---------------------------------------------------------
+// Helper to copy into your own game
+
+// Draws a w by h rectangle turned by degrees around its pivot, and puts the
+// pivot at (x, y). The pivot is pivotX across and pivotY down from the
+// rectangle's top-left corner: (w / 2, h / 2) turns it around its center,
+// (0, 0) around its top-left corner, (w / 2, h) around the middle of its
+// bottom edge. At 0 degrees, the corner is at (x - pivotX, y - pivotY).
+// The rect mode and the other settings are back as they were afterwards.
+void DrawRectRotated(float x, float y, float w, float h, float degrees, float pivotX, float pivotY)
+{
+	CP_Settings_Save();
+	CP_Settings_RotateAround(x, y, degrees);
+	CP_Settings_RectMode(CP_POSITION_CORNER);
+	CP_Graphics_DrawRect(x - pivotX, y - pivotY, w, h);
+	CP_Settings_Restore();
+}
+
+//---------------------------------------------------------
+// What the boxes share
+
+// The pivot: a yellow dot
 void DrawPivot(float x, float y)
 {
 	CP_Settings_NoStroke();
@@ -125,19 +113,17 @@ void DrawPivot(float x, float y)
 	CP_Graphics_DrawCircle(x, y, 10.0f);
 }
 
-// An orange line from the pivot to the point a shape is drawn at
-void DrawOffset(float x, float y)
+// An orange line between two points
+void DrawLink(float x1, float y1, float x2, float y2)
 {
 	CP_Settings_StrokeWeight(2.0f);
 	CP_Settings_Stroke(offsetColor);
-	CP_Graphics_DrawLine(0.0f, 0.0f, x, y);
+	CP_Graphics_DrawLine(x1, y1, x2, y2);
 	CP_Settings_NoStroke();
-	CP_Settings_Fill(offsetColor);
-	CP_Graphics_DrawCircle(x, y, 7.0f);
 }
 
-// The box itself, its title and two lines of code at the bottom
-void DrawBox(float left, float top, const char* title, const char* code1, const char* code2)
+// The box itself, its title and three lines of code at the bottom
+void DrawBox(float left, float top, const char* title, const char* code1, const char* code2, const char* code3)
 {
 	CP_Settings_NoStroke();
 	CP_Settings_Fill(CP_Color_Create(40, 44, 60, 255));
@@ -149,9 +135,10 @@ void DrawBox(float left, float top, const char* title, const char* code1, const 
 	CP_Font_DrawText(title, left + 12.0f, top + 26.0f);
 
 	CP_Settings_Fill(CP_Color_Create(150, 200, 255, 255));
-	CP_Settings_TextSize(16.0f);
-	CP_Font_DrawText(code1, left + 12.0f, top + BOX_HEIGHT - 32.0f);
-	CP_Font_DrawText(code2, left + 12.0f, top + BOX_HEIGHT - 12.0f);
+	CP_Settings_TextSize(15.0f);
+	CP_Font_DrawText(code1, left + 12.0f, top + BOX_HEIGHT - 52.0f);
+	CP_Font_DrawText(code2, left + 12.0f, top + BOX_HEIGHT - 32.0f);
+	CP_Font_DrawText(code3, left + 12.0f, top + BOX_HEIGHT - 12.0f);
 }
 
 // The middle of the picture in a box, between the title and the code
@@ -162,136 +149,230 @@ float PictureX(float left)
 
 float PictureY(float top)
 {
-	return top + 150.0f;
+	return top + 140.0f;
 }
 
 //---------------------------------------------------------
-// The top row: where you draw is what it turns around
+// The top row
 
-const float rectWidth = 88.0f;
-const float rectHeight = 56.0f;
-
-void DrawAroundCenter(float left, float top, float angle)
+// Two rectangles, drawn at the same point, in the two modes. In CENTER mode
+// the point is the middle, so it turns around its middle. In CORNER mode the
+// point is the corner, so it turns around its corner. (For a rectangle drawn
+// from its corner to turn around its middle, the pivot is the corner plus
+// half the size: DrawRectRotated does that sum for you.)
+void DrawAroundWhereYouDraw(float left, float top, float angle)
 {
-	DrawBox(left, top, "Around its center", "RectMode CENTER", "DrawRect(0, 0, w, h)");
+	DrawBox(left, top, "Where you draw", "RotateAround(x, y, angle);", "DrawRect(x, y, w, h);", "CENTER mode, then CORNER");
 
-	BeginRotation(PictureX(left), PictureY(top), angle);
+	const float y = PictureY(top);
+	const float centerX = PictureX(left) - 55.0f;
+	const float cornerX = PictureX(left) + 25.0f;
+	CP_Settings_Fill(shapeColor);
+
 	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_Save();
+	CP_Settings_RotateAround(centerX, y, angle);
+	CP_Graphics_DrawRect(centerX, y, 60.0f, 40.0f);
+	CP_Settings_Restore();
+	DrawPivot(centerX, y);
+
 	CP_Settings_Fill(shapeColor);
-	CP_Graphics_DrawRect(0.0f, 0.0f, rectWidth, rectHeight);
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
-}
-
-void DrawAroundCorner(float left, float top, float angle)
-{
-	DrawBox(left, top, "Around its corner", "RectMode CORNER", "DrawRect(0, 0, w, h)");
-
-	BeginRotation(PictureX(left), PictureY(top), angle);
 	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_Fill(shapeColor);
-	CP_Graphics_DrawRect(0.0f, 0.0f, rectWidth, rectHeight);
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
+	CP_Settings_Save();
+	CP_Settings_RotateAround(cornerX, y, angle);
+	CP_Graphics_DrawRect(cornerX, y, 60.0f, 40.0f);
+	CP_Settings_Restore();
+	DrawPivot(cornerX, y);
 }
 
-void DrawAroundAnyPoint(float left, float top, float angle)
+// The rectangle stays where it is, and the pin goes where you click
+void DrawAroundAPin(float left, float top, float angle)
 {
-	DrawBox(left, top, "Around any point", "RectMode CORNER", "DrawRect(-22, -40, w, h)");
+	DrawBox(left, top, "Around a pin", "RotateAround(pinX, pinY, angle);", "DrawRect(x, y, w, h);", "Click to move the pin");
 
-	// The pivot is 22 across and 40 down from the corner, so draw the corner
-	// 22 left and 40 up from the pivot
-	BeginRotation(PictureX(left), PictureY(top), angle);
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Settings_Fill(shapeColor);
-	CP_Graphics_DrawRect(-22.0f, -40.0f, rectWidth, rectHeight);
-	DrawOffset(-22.0f, -40.0f);
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
-}
-
-void DrawChosenPivot(float left, float top, float angle)
-{
-	char code[40];
-	snprintf(code, sizeof(code), "   angle, %.0f, %.0f)", roundf(choosePivotX), roundf(choosePivotY));
-	DrawBox(left, top, "Drag it on its pin", "DrawRectRotated(x, y, w, h,", code);
-
-	// The pin stays in the middle of the box. Dragging slides the rectangle
-	// across it, which changes where the pin goes through the rectangle:
-	// its pivot. Slide it off the pin and it swings around the pin, like the
-	// moon or the forearm below. The mouse moves on the screen, so turn its
-	// movement back by the angle to get the movement along the turned
-	// rectangle.
+	const float x = PictureX(left);
+	const float y = PictureY(top);
+	if (!pinPlaced)
+	{
+		pinX = x + 28.0f;
+		pinY = y - 18.0f;
+		pinPlaced = true;
+	}
 	const float mouseX = CP_Input_GetMouseX();
 	const float mouseY = CP_Input_GetMouseY();
-	if (CP_Input_MouseTriggered(CP_MOUSE_LEFT))
+	if (CP_Input_MouseTriggered(CP_MOUSE_LEFT) && mouseX >= left && mouseX < left + BOX_WIDTH && mouseY >= top + 36.0f && mouseY < top + BOX_HEIGHT - 66.0f)
 	{
-		dragging = mouseX >= left && mouseX < left + BOX_WIDTH && mouseY >= top && mouseY < top + BOX_HEIGHT;
-	}
-	if (!CP_Input_MouseDown(CP_MOUSE_LEFT))
-	{
-		dragging = false;
-	}
-	if (dragging)
-	{
-		CP_Vector moved = CP_Vector_Rotate(CP_Vector_Set(CP_Input_GetMouseDeltaX(), CP_Input_GetMouseDeltaY()), -angle);
-		choosePivotX -= moved.x;
-		choosePivotY -= moved.y;
-
-		// Keep the pin within 62 pixels of the rectangle's middle, so the
-		// rectangle stays in the box as it swings around
-		const CP_Vector middle = CP_Vector_Set(chooseWidth / 2.0f, chooseHeight / 2.0f);
-		CP_Vector fromMiddle = CP_Vector_Subtract(CP_Vector_Set(choosePivotX, choosePivotY), middle);
-		fromMiddle = CP_Vector_Clamp(fromMiddle, 0.0f, 62.0f);
-		choosePivotX = middle.x + fromMiddle.x;
-		choosePivotY = middle.y + fromMiddle.y;
+		pinX = mouseX;
+		pinY = mouseY;
 	}
 
-	const float x = PictureX(left);
-	const float y = PictureY(top);
-	CP_Settings_NoStroke();
+	// What swings far from the pin stays inside the box
+	CP_Settings_RectMode(CP_POSITION_CORNER);
+	CP_Settings_Clip(left, top, BOX_WIDTH, BOX_HEIGHT);
+	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Settings_Fill(shapeColor);
-	DrawRectRotated(x, y, chooseWidth, chooseHeight, angle, choosePivotX, choosePivotY);
-
-	BeginRotation(x, y, angle);
-	DrawOffset(-choosePivotX, -choosePivotY);
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
+	CP_Settings_Save();
+	CP_Settings_RotateAround(pinX, pinY, angle);
+	CP_Graphics_DrawRect(x, y, 64.0f, 40.0f);
+	DrawLink(pinX, pinY, x, y);
+	CP_Settings_Restore();
+	DrawPivot(pinX, pinY);
+	CP_Settings_NoClip();
 }
 
-//---------------------------------------------------------
-// The bottom row: putting it to use
-
+// The planet doesn't turn. The moon is drawn 80 to its right, and turning
+// around the planet carries it round.
 void DrawOrbit(float left, float top, float angle)
 {
-	DrawBox(left, top, "Pivot outside: orbit", "Rotate, then draw away", "DrawCircle(80, 0, d)");
+	DrawBox(left, top, "Pivot outside: orbit", "RotateAround(px, py, angle);", "DrawCircle(px + 80, py, d);", "");
 
 	const float x = PictureX(left);
 	const float y = PictureY(top);
-
-	// The planet doesn't turn
 	CP_Settings_NoStroke();
 	CP_Settings_Fill(CP_Color_Create(90, 160, 255, 255));
 	CP_Graphics_DrawCircle(x, y, 60.0f);
 
-	// The moon is drawn 80 pixels to the right of the pivot, so turning
-	// carries it around the planet
-	BeginRotation(x, y, angle * 2.0f);
-	DrawOffset(80.0f, 0.0f);
 	CP_Settings_Fill(CP_Color_Create(220, 220, 230, 255));
-	CP_Graphics_DrawCircle(80.0f, 0.0f, 24.0f);
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
+	CP_Settings_Save();
+	CP_Settings_RotateAround(x, y, angle * 2.0f);
+	DrawLink(x, y, x + 80.0f, y);
+	CP_Graphics_DrawCircle(x + 80.0f, y, 24.0f);
+	CP_Settings_Restore();
+	DrawPivot(x, y);
 }
 
+// A button that turns, and highlights when the mouse is over it. Two ways to
+// find out if the mouse is over it (M switches):
+//  - the vector way: take the mouse from the pivot, turn that back by the
+//    angle, and check it against the button as if it weren't turned
+//  - the matrix way: ask CP_Math_ScreenToWorld for the mouse in the
+//    coordinates the button is drawn in, while the turn is on
+void DrawHoverButton(float left, float top, float angle)
+{
+	DrawBox(left, top, "Hover a turned button", askTheMatrix ? "ScreenToWorld test" : "Vector test", "M: the other test", "ScreenToWorld sees the turn");
+
+	const float x = PictureX(left);
+	const float y = PictureY(top);
+	const float halfWidth = 65.0f;
+	const float halfHeight = 26.0f;
+	const float mouseX = CP_Input_GetMouseX();
+	const float mouseY = CP_Input_GetMouseY();
+
+	bool over = false;
+	if (!askTheMatrix)
+	{
+		CP_Vector fromPivot = CP_Vector_Rotate(CP_Vector_Set(mouseX - x, mouseY - y), -angle);
+		over = fabsf(fromPivot.x) <= halfWidth && fabsf(fromPivot.y) <= halfHeight;
+	}
+
+	CP_Settings_RectMode(CP_POSITION_CENTER);
+	CP_Settings_Save();
+	CP_Settings_RotateAround(x, y, angle);
+	if (askTheMatrix)
+	{
+		float localX = 0.0f;
+		float localY = 0.0f;
+		CP_Math_ScreenToWorld(mouseX, mouseY, &localX, &localY);
+		over = fabsf(localX - x) <= halfWidth && fabsf(localY - y) <= halfHeight;
+	}
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(over ? CP_Color_Create(120, 220, 140, 255) : shapeColor);
+	CP_Graphics_DrawRect(x, y, halfWidth * 2.0f, halfHeight * 2.0f);
+	CP_Settings_Fill(CP_Color_Create(30, 30, 40, 255));
+	CP_Settings_TextSize(22.0f);
+	CP_Font_DrawText("Button", x - 31.0f, y + 7.0f);
+	CP_Settings_Restore();
+	DrawPivot(x, y);
+}
+
+//---------------------------------------------------------
+// The bottom row
+
+// The pivot is the middle of the bottom edge: the sprite rocks on its feet
+void DrawSprite(float left, float top, float seconds)
+{
+	DrawBox(left, top, "A sprite on its feet", "RotateAround(footX, groundY, a);", "ImageMode CORNER", "DrawSubImage(x, y, w, h, ...);");
+
+	const float size = frameSize * 2.0f;
+	const float footX = PictureX(left);
+	const float groundY = PictureY(top) + 60.0f;
+	const float wobble = 25.0f * sinf(seconds * 3.0f);
+
+	CP_Settings_StrokeWeight(2.0f);
+	CP_Settings_Stroke(CP_Color_Create(90, 96, 120, 255));
+	CP_Graphics_DrawLine(left + 20.0f, groundY, left + BOX_WIDTH - 20.0f, groundY);
+	CP_Settings_NoStroke();
+
+	int frame = (int)(seconds * 8.0f) % 8;
+	if (frame < 0)
+	{
+		frame += 8;
+	}
+	const float frameLeft = (float)frame * frameSize;
+
+	CP_Settings_ImageMode(CP_POSITION_CORNER);
+	CP_Settings_Save();
+	CP_Settings_RotateAround(footX, groundY, wobble);
+	CP_Image_DrawSubImage(slimeSheet, footX - size / 2.0f, groundY - size, size, size, frameLeft, 0.0f, frameLeft + frameSize, frameSize, 255);
+	CP_Settings_Restore();
+	DrawPivot(footX, groundY);
+}
+
+// A ship drawn around (0, 0), its nose along x: it knows nothing about where
+// it is. Whoever calls it moves (0, 0) to where the ship goes with Translate,
+// turns with Rotate, and sizes it with Scale, and all of it comes along.
+void DrawShipAtItsOrigin(void)
+{
+	const float flame = (CP_System_GetFrameCount() / 4) % 2 == 0 ? 30.0f : 44.0f;
+
+	CP_Settings_NoStroke();
+	CP_Settings_Fill(CP_Color_Create(255, 190, 60, 255));
+	CP_Graphics_DrawTriangle(-28.0f, -10.0f, -28.0f, 10.0f, -flame - 8.0f, 0.0f);
+	CP_Settings_Fill(shapeColor);
+	CP_Graphics_DrawTriangle(45.0f, 0.0f, -30.0f, -28.0f, -30.0f, 28.0f);
+}
+
+// The other way to turn things: Translate moves (0, 0) to the ship, Rotate
+// turns around it, Scale sizes everything, and the ship is drawn at (0, 0),
+// the same way wherever it goes. RotateAround is for turning around a point
+// in the picture you already have; this is for a thing that has a place of
+// its own.
+void DrawOwnOrigin(float left, float top, float angle, float seconds)
+{
+	DrawBox(left, top, "Its own origin", "Translate(x, y); Rotate(a);", "Scale(s, s);", "DrawShip() at (0, 0)");
+
+	const float x = PictureX(left);
+	const float y = PictureY(top);
+	const float size = 1.0f + 0.25f * sinf(seconds * 2.0f);
+
+	CP_Settings_Save();
+	CP_Settings_Translate(x, y);
+	CP_Settings_Rotate(angle);
+	CP_Settings_Scale(size, size);
+	DrawShipAtItsOrigin();
+	CP_Settings_Restore();
+	DrawPivot(x, y);
+
+	// The same ship again, smaller and elsewhere, turning the other way
+	CP_Settings_Save();
+	CP_Settings_Translate(x - 55.0f, y + 90.0f);
+	CP_Settings_Rotate(-angle);
+	CP_Settings_Scale(0.45f, 0.45f);
+	DrawShipAtItsOrigin();
+	CP_Settings_Restore();
+}
+
+// An arm: the forearm turns by its own angle, inside the upper arm's turn
 void DrawArm(float left, float top, float seconds)
 {
-	DrawBox(left, top, "Joints: turns add up", "Begin at the shoulder,", "Begin again at the elbow");
+	DrawBox(left, top, "Joints", "RotateAround(shoulder...);", "  RotateAround(elbow...);", "turns nest inside each other");
 
 	const float shoulderX = left + 60.0f;
 	const float shoulderY = PictureY(top) - 30.0f;
 	const float shoulderAngle = -20.0f + 35.0f * sinf(seconds * 1.3f);
 	const float elbowAngle = 60.0f + 45.0f * sinf(seconds * 2.1f);
+	float elbowOnScreenX = 0.0f;
+	float elbowOnScreenY = 0.0f;
 
 	// The body the arm hangs from, not turned
 	CP_Settings_NoStroke();
@@ -299,63 +380,32 @@ void DrawArm(float left, float top, float seconds)
 	CP_Settings_RectMode(CP_POSITION_CENTER);
 	CP_Graphics_DrawRect(shoulderX - 22.0f, shoulderY + 50.0f, 40.0f, 130.0f);
 
-	BeginRotation(shoulderX, shoulderY, shoulderAngle);
 	CP_Settings_RectMode(CP_POSITION_CORNER);
+	// The arm is drawn flat, at its own numbers. The elbow is 70 along the
+	// upper arm, and its turn is inside the shoulder's.
+	CP_Settings_Save();
+	CP_Settings_RotateAround(shoulderX, shoulderY, shoulderAngle);
 	CP_Settings_Fill(shapeColor);
-	CP_Graphics_DrawRect(-10.0f, -10.0f, 90.0f, 20.0f); // upper arm: the pivot 10 in from its end
+	CP_Graphics_DrawRect(shoulderX - 10.0f, shoulderY - 10.0f, 90.0f, 20.0f);
+	CP_Math_WorldToScreen(shoulderX + 70.0f, shoulderY, &elbowOnScreenX, &elbowOnScreenY);
 
-	// The elbow is 70 along the upper arm. Inside the shoulder's turn, so
-	// the forearm turns with the upper arm, and then by its own angle too.
-	BeginRotation(70.0f, 0.0f, elbowAngle);
+	CP_Settings_Save();
+	CP_Settings_RotateAround(shoulderX + 70.0f, shoulderY, elbowAngle);
 	CP_Settings_Fill(CP_Color_Create(255, 150, 110, 255));
-	CP_Graphics_DrawRect(-8.0f, -8.0f, 78.0f, 16.0f);
+	CP_Graphics_DrawRect(shoulderX + 62.0f, shoulderY - 8.0f, 78.0f, 16.0f);
 	CP_Settings_Fill(CP_Color_Create(255, 200, 160, 255));
-	CP_Graphics_DrawCircle(70.0f, 0.0f, 22.0f); // the hand, at the end
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
-
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
+	CP_Graphics_DrawCircle(shoulderX + 140.0f, shoulderY, 22.0f);
+	CP_Settings_Restore();
+	CP_Settings_Restore();
+	DrawPivot(shoulderX, shoulderY);
+	DrawPivot(elbowOnScreenX, elbowOnScreenY);
 }
 
-void DrawSprite(float left, float top, float seconds)
-{
-	DrawBox(left, top, "A sprite on its feet", "ImageMode CORNER", "DrawSubImage(-w/2, -h, ...)");
-
-	const float size = frameSize * 2.0f; // drawn twice as big
-	const float groundY = PictureY(top) + 60.0f;
-	const float wobble = 25.0f * sinf(seconds * 3.0f);
-
-	CP_Settings_StrokeWeight(2.0f);
-	CP_Settings_Stroke(CP_Color_Create(90, 96, 120, 255));
-	CP_Graphics_DrawLine(left + 20.0f, groundY, left + BOX_WIDTH - 20.0f, groundY);
-
-	// The frame to show, 8 a second
-	int frame = (int)(seconds * 8.0f) % 8;
-	if (frame < 0)
-	{
-		frame += 8; // below 0 after turning back by hand
-	}
-	const float frameLeft = (float)frame * frameSize;
-
-	// The pivot is the middle of the bottom edge, so draw the corner half
-	// the width to the left and the whole height up
-	BeginRotation(PictureX(left), groundY, wobble);
-	CP_Settings_ImageMode(CP_POSITION_CORNER);
-	CP_Image_DrawSubImage(slimeSheet, -size / 2.0f, -size, size, size, frameLeft, 0.0f, frameLeft + frameSize, frameSize, 255);
-	CP_Settings_NoFill(); // the outline of the frame: its corner is where it's drawn
-	CP_Settings_StrokeWeight(1.0f);
-	CP_Settings_Stroke(CP_Color_Create(90, 96, 120, 255));
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Graphics_DrawRect(-size / 2.0f, -size, size, size);
-	DrawOffset(-size / 2.0f, -size);
-	DrawPivot(0.0f, 0.0f);
-	EndRotation();
-}
-
+// A barrel that faces the mouse, drawn with DrawRectRotated, its pivot the
+// middle of its left end
 void DrawCannon(float left, float top)
 {
-	DrawBox(left, top, "Facing the mouse", "a = Degrees(atan2f(dy, dx))", "DrawRect(0, -h/2, len, h)");
+	DrawBox(left, top, "Facing the mouse", "a = Degrees(atan2f(dy, dx));", "DrawRectRotated(x, y, len, h,", "  a, 0, h / 2);");
 
 	const float x = PictureX(left);
 	const float y = PictureY(top) + 40.0f;
@@ -366,15 +416,9 @@ void DrawCannon(float left, float top)
 	const float dy = CP_Input_GetMouseY() - y;
 	const float aim = CP_Math_Degrees(atan2f(dy, dx));
 
-	// The barrel starts at the pivot and points along x, the way 0 degrees
-	// points, so it faces wherever it's turned
-	BeginRotation(x, y, aim);
 	CP_Settings_NoStroke();
 	CP_Settings_Fill(shapeColor);
-	CP_Settings_RectMode(CP_POSITION_CORNER);
-	CP_Graphics_DrawRect(0.0f, -9.0f, 80.0f, 18.0f);
-	DrawOffset(0.0f, -9.0f);
-	EndRotation();
+	DrawRectRotated(x, y, 80.0f, 18.0f, aim, 0.0f, 9.0f);
 
 	// The base, on top of the barrel, not turned
 	CP_Settings_Fill(CP_Color_Create(110, 120, 150, 255));
@@ -387,7 +431,7 @@ void DrawCannon(float left, float top)
 void game_init(void)
 {
 	CP_System_SetWindowSize((int)(COLUMNS * (BOX_WIDTH + MARGIN) + MARGIN), 720);
-	CP_System_SetWindowTitle("Rotation and pivots");
+	CP_System_SetWindowTitle("Turning around a point");
 	CP_Settings_TextAlignment(CP_TEXT_ALIGN_H_LEFT, CP_TEXT_ALIGN_V_BASELINE);
 	slimeSheet = CP_Image_Load("assets/SlimeSheet.png");
 
@@ -403,6 +447,10 @@ void game_update(void)
 	if (CP_Input_KeyTriggered(CP_KEY_SPACE))
 	{
 		turningOnItsOwn = !turningOnItsOwn;
+	}
+	if (CP_Input_KeyTriggered(CP_KEY_M))
+	{
+		askTheMatrix = !askTheMatrix;
 	}
 	if (CP_Input_KeyDown(CP_KEY_LEFT))
 	{
@@ -420,21 +468,20 @@ void game_update(void)
 	const float topRow = MARGIN;
 	const float bottomRow = MARGIN * 2.0f + BOX_HEIGHT;
 
-	DrawAroundCenter(column[0], topRow, angle);
-	DrawAroundCorner(column[1], topRow, angle);
-	DrawAroundAnyPoint(column[2], topRow, angle);
-	DrawChosenPivot(column[3], topRow, angle);
+	DrawAroundWhereYouDraw(column[0], topRow, angle);
+	DrawAroundAPin(column[1], topRow, angle);
+	DrawOrbit(column[2], topRow, angle);
+	DrawHoverButton(column[3], topRow, angle);
 
-	DrawOrbit(column[0], bottomRow, angle);
-	DrawArm(column[1], bottomRow, turnTime);
-	DrawSprite(column[2], bottomRow, turnTime);
+	DrawSprite(column[0], bottomRow, turnTime);
+	DrawOwnOrigin(column[1], bottomRow, angle, turnTime);
+	DrawArm(column[2], bottomRow, turnTime);
 	DrawCannon(column[3], bottomRow);
 
+	CP_Settings_NoStroke();
 	CP_Settings_Fill(CP_Color_Create(170, 170, 190, 255));
 	CP_Settings_TextSize(20.0f);
-	char help[100];
-	snprintf(help, sizeof(help), "Space: %s    Left/Right: turn back/forward    Drag the fourth box", turningOnItsOwn ? "stop" : "turn on its own");
-	CP_Font_DrawText(help, MARGIN, 705.0f);
+	CP_Font_DrawText("Space: stop or start    Left/Right: turn back/forward    M: hover test    Click box 2: move the pin", MARGIN, 705.0f);
 }
 
 void game_exit(void)
