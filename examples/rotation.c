@@ -194,8 +194,8 @@ void DrawAroundAPin(float left, float top, float angle)
 	const float y = PictureY(top);
 	if (!pinPlaced)
 	{
-		pinX = x + 28.0f;
-		pinY = y - 18.0f;
+		pinX = x + 20.0f;
+		pinY = y - 40.0f;
 		pinPlaced = true;
 	}
 	const float mouseX = CP_Input_GetMouseX();
