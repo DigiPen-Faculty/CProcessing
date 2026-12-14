@@ -14,7 +14,7 @@ Studio template instead (`CProcessingTemplate.zip` on the
 | `assets/` | Images, sounds and fonts. Each build copies it next to the game. `assets/icon.png` is the window's icon (see `CP_System_SetWindowIcon` in `main.c`). |
 | `icon.ico` and `MyGame.rc` | The game's icon on Windows: in Explorer, the taskbar and the title bar. Replace `icon.ico` with your own. See "Giving your game an icon" in the documentation. |
 | `CMakeLists.txt` | The build. Change `MyGame` in `project(MyGame C)` to rename the game. |
-| `CProcessing/` | The CProcessing library, already built. Only in the Linux and macOS release packages. |
+| `CProcessing/` | The CProcessing library, already built. Only in the release packages. |
 | `examples/` | Small complete programs to read, run and copy from. Only in the release packages. |
 
 ## What you need
@@ -79,7 +79,8 @@ result needs a cast: `(CP_Color*)malloc(...)`.
 
 - **Linux and macOS:** run the game from a terminal, as above.
 - **Windows:** call `CP_System_ShowConsole(true);` (it's in `main.c`,
-  commented out) to open a console window.
+  commented out) to open a console window. In CLion, the output also goes to
+  its Run window.
 
 ## Visual Studio Code
 
@@ -87,6 +88,27 @@ Open this folder in VS Code and install the recommended C/C++ and CMake
 Tools extensions when asked. Pick a compiler ("kit") when CMake Tools asks.
 Then use **Build** and **Debug** in the status bar. The debugger starts the
 game in `build/bin`, so assets load.
+
+## CLion
+
+Open this folder in CLion (File > Open) and let it load the CMake project.
+Then choose `MyGame` in the run configurations at the top, and Run or Debug.
+CProcessing finds the assets in `build/bin` (CLion's own build folder is
+`cmake-build-debug`, with the same `bin` inside), whatever working directory
+the run configuration uses.
+
+On Windows, CLion starts with the MinGW toolchain, but the prebuilt
+CProcessing library is built with Visual Studio's compiler. Add a Visual
+Studio toolchain (Settings > Build, Execution, Deployment > Toolchains, the
+`+`, Visual Studio, architecture `amd64`), move it to the top, and choose it
+in the CMake profile (Settings > Build, Execution, Deployment > CMake). The
+configure step stops with a message about this if the toolchain is wrong.
+Visual Studio needs to be installed, with the "Desktop development with C++"
+workload.
+
+To write the game in C++ in CLion, rename `main.c` to `main.cpp` (see above).
+To choose the C++ standard, add `CXX_STANDARD 20` to the
+`set_target_properties` line that sets `C_STANDARD` in `CMakeLists.txt`.
 
 ## macOS
 

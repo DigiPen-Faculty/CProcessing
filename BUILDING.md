@@ -215,8 +215,11 @@ The easiest start is the CMake starter project in
 [`templates/cmake/`](templates/cmake/). Copy the folder and
 follow its README. It's also on the
 [Releases page](https://github.com/DigiPen-Faculty/CProcessing/releases) for
-Linux and macOS, with the library already built:
-`CProcessingTemplate-linux-x64.zip` and `CProcessingTemplate-macos.zip`.
+Windows, Linux and macOS, with the library already built:
+`CProcessingTemplate-windows-cmake.zip`, `CProcessingTemplate-linux-x64.zip`
+and `CProcessingTemplate-macos.zip`. On Windows the library is built with
+Visual Studio's compiler, so a program built from the package needs it too:
+Visual Studio, or CLion with its Visual Studio toolchain (not MinGW).
 
 To add CProcessing to an existing CMake project, download it with
 `FetchContent`:
@@ -296,11 +299,13 @@ To build against a local copy of CProcessing instead of the download, add
    - The newest section heading in `CHANGELOG.md`, with the release date
      replacing "(unreleased)".
 2. **Optionally, check the packages** by running the Release workflow by hand
-   (Actions > Release > Run workflow). It builds all three packages and
+   (Actions > Release > Run workflow). It builds all four packages and
    checks them, without releasing anything.
 3. **Push a tag** named after the version, such as `v3.0.0`. The Release
    workflow checks that the version matches everywhere and builds:
    - `CProcessingTemplate.zip` (the Visual Studio template)
+   - `CProcessingTemplate-windows-cmake.zip` (the CMake starter, for CLion and
+     other CMake tools, with the library built from the Visual Studio template's)
    - `CProcessingTemplate-linux-x64.zip`
    - `CProcessingTemplate-macos.zip`
 

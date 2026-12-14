@@ -2,13 +2,18 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 DigiPen Institute of Technology and CProcessing contributors
 
-# Assemble a Linux or macOS release package: the CMake starter project
-# (templates/cmake) with a prebuilt CProcessing library.
+# Assemble a release package: the CMake starter project (templates/cmake)
+# with a prebuilt CProcessing library.
 #
-#   tools/make_starter_package.sh <built library> <output .zip>
+#   tools/make_starter_package.sh <built library or folder> <output .zip>
 #
-# For example, after a Release build of the repository with CMake:
+# For Linux and macOS, give the built library, for example after a Release
+# build of the repository with CMake:
 #   tools/make_starter_package.sh build/bin/libCProcessing.so CProcessingTemplate-linux-x64.zip
+# For Windows, give a folder with x64 and x86 subfolders, each holding
+# CProcessing.dll, CProcessing.lib, CProcessingd.dll and CProcessingd.lib (the
+# CProcessing/lib folder of the Visual Studio template package):
+#   tools/make_starter_package.sh CProcessingTemplate/CProcessing/lib CProcessingTemplate-windows-cmake.zip
 #
 # The zip holds one folder, CProcessingTemplate/:
 #   CMakeLists.txt, main.c, README.md, .vscode/,
@@ -16,7 +21,8 @@
 #   assets/                                       the template's sample assets
 #   examples/                                     the example programs (source)
 #   CProcessing/inc/cprocessing*.h                the public headers
-#   CProcessing/lib/<library>                     the prebuilt library
+#   CProcessing/lib/<library>                     the prebuilt library (or the
+#                                                 x64 and x86 folders)
 #   CProcessing/Exo2_license.txt                  license of the built-in font
 set -euo pipefail
 
@@ -39,7 +45,11 @@ rm -rf "$pkg/build"
 cp -R "$repo/templates/vs/assets/." "$pkg/assets/"
 cp -R "$repo/examples" "$pkg/examples"
 cp "$repo"/CProcessing/inc/cprocessing*.h "$pkg/CProcessing/inc/"
-cp "$lib" "$pkg/CProcessing/lib/"
+if [ -d "$lib" ]; then
+    cp -R "$lib/." "$pkg/CProcessing/lib/"
+else
+    cp "$lib" "$pkg/CProcessing/lib/"
+fi
 cp "$repo/templates/vs/assets/Exo2_license.txt" "$pkg/CProcessing/"
 
 rm -f "$out"

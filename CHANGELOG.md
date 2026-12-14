@@ -252,6 +252,14 @@ Each change says what to do in an existing project.
 
 ### Added
 
+- **A CMake starter project for Windows:** `CProcessingTemplate-windows-cmake.zip`
+  on the Releases page, with the library already built, like the Linux and
+  macOS packages. It is for CLion and other CMake tools (the Visual Studio
+  template stays the usual start on Windows). The starter's `CMakeLists.txt`
+  now uses a prebuilt library on Windows too (Debug builds use
+  `CProcessingd.dll`, as in the Visual Studio template) and says what to do
+  when the compiler isn't Visual Studio's, such as CLion's default MinGW
+  toolchain. Its README has a CLion section.
 - **A window icon: `CP_System_SetWindowIcon`, and an icon in the templates.**
   `CP_System_SetWindowIcon("assets/icon.png")` gives the window an icon from
   a PNG, JPEG, BMP or TGA file (a PNG is best), and can be called before

@@ -12,8 +12,10 @@
 # working directory, and then next to the game, so it finds them there.
 #
 # Where CProcessing comes from:
-#   - The Linux and macOS release packages include a CProcessing folder next
-#     to this file, with the library already built. It's used when it's there.
+#   - The release packages include a CProcessing folder next to this file,
+#     with the library already built. It's used when it's there. (On
+#     Windows it is built for Visual Studio's compiler, so use CLion's
+#     Visual Studio toolchain, not MinGW.)
 #   - Otherwise CProcessing is downloaded and built from source the first time
 #     you configure. That needs an internet connection and, on Linux, the
 #     development packages listed in CProcessing's BUILDING.md.
@@ -67,8 +69,31 @@ if(EXISTS "${CPROCESSING_DIR}/inc/cprocessing.h")
     # Prebuilt CProcessing from a release package
     add_library(CProcessing SHARED IMPORTED)
     set_target_properties(CProcessing PROPERTIES
-        IMPORTED_LOCATION "${CPROCESSING_DIR}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}CProcessing${CMAKE_SHARED_LIBRARY_SUFFIX}"
         INTERFACE_INCLUDE_DIRECTORIES "${CPROCESSING_DIR}/inc")
+    if(WIN32)
+        # lib/x64 and lib/x86, as in the Visual Studio template: the library
+        # and its import library, with a Debug build named CProcessingd
+        if(NOT MSVC)
+            message(FATAL_ERROR
+                "The prebuilt CProcessing is built with Visual Studio's compiler, "
+                "and this build uses ${CMAKE_C_COMPILER_ID}. In CLion, add a Visual Studio "
+                "toolchain (Settings > Build, Execution, Deployment > Toolchains) and "
+                "choose it in the CMake profile.")
+        endif()
+        if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            set(CPROCESSING_LIB_DIR "${CPROCESSING_DIR}/lib/x64")
+        else()
+            set(CPROCESSING_LIB_DIR "${CPROCESSING_DIR}/lib/x86")
+        endif()
+        set_target_properties(CProcessing PROPERTIES
+            IMPORTED_LOCATION "${CPROCESSING_LIB_DIR}/CProcessing.dll"
+            IMPORTED_IMPLIB "${CPROCESSING_LIB_DIR}/CProcessing.lib"
+            IMPORTED_LOCATION_DEBUG "${CPROCESSING_LIB_DIR}/CProcessingd.dll"
+            IMPORTED_IMPLIB_DEBUG "${CPROCESSING_LIB_DIR}/CProcessingd.lib")
+    else()
+        set_target_properties(CProcessing PROPERTIES
+            IMPORTED_LOCATION "${CPROCESSING_DIR}/lib/${CMAKE_SHARED_LIBRARY_PREFIX}CProcessing${CMAKE_SHARED_LIBRARY_SUFFIX}")
+    endif()
 else()
     # Download CProcessing's source for this release and build it
     enable_language(CXX)    # CProcessing's audio library, SoLoud, is C++
