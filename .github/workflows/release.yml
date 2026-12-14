@@ -4,6 +4,10 @@ name: Release
 # draft GitHub Release:
 #
 #   CProcessingTemplate.zip            Windows: the Visual Studio template
+#   CProcessingTemplate-windows-cmake.zip
+#                                      Windows: the CMake starter project (for
+#                                      CLion, Visual Studio's CMake support
+#                                      and so on) with the prebuilt library
 #   CProcessingTemplate-linux-x64.zip  Linux: the CMake starter project with
 #                                      a prebuilt libCProcessing.so
 #   CProcessingTemplate-macos.zip      macOS (Apple silicon and Intel): the
@@ -125,6 +129,49 @@ jobs:
           path: Releases/CProcessingTemplate.zip
           if-no-files-found: error
 
+  # The CMake starter project for Windows, with the library already built
+  # (the same files as the Visual Studio template's CProcessing/lib folder).
+  # Check it the way a student would: configure and build Debug and Release.
+  windows-cmake:
+    needs: windows
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: windows
+          path: vs-package
+
+      - name: Package the CMake starter project
+        shell: pwsh
+        run: |
+          Expand-Archive vs-package/CProcessingTemplate.zip -DestinationPath vs-template
+          bash tools/make_starter_package.sh vs-template/CProcessingTemplate/CProcessing/lib CProcessingTemplate-windows-cmake.zip
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Build the starter project from the package
+        shell: pwsh
+        run: |
+          Expand-Archive CProcessingTemplate-windows-cmake.zip -DestinationPath check
+          Set-Location check/CProcessingTemplate
+          cmake -B build
+          if ($LASTEXITCODE) { exit 1 }
+          foreach ($c in 'Debug', 'Release') {
+            cmake --build build --config $c
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          foreach ($f in 'MyGame.exe', 'CProcessing.dll', 'CProcessingd.dll', 'assets') {
+            if (-not (Test-Path "build/bin/$f")) { Write-Error "missing build/bin/$f"; exit 1 }
+          }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows-cmake
+          path: CProcessingTemplate-windows-cmake.zip
+          if-no-files-found: error
+
   linux:
     needs: version
     runs-on: ubuntu-24.04
@@ -223,7 +270,7 @@ jobs:
           if-no-files-found: error
 
   release:
-    needs: [version, windows, linux, linux-check, macos]
+    needs: [version, windows, windows-cmake, linux, linux-check, macos]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
